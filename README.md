@@ -6,12 +6,11 @@ visitante precisa para ver as peças e comprar:
 - `loja/index.html` — a loja. É a vitrine.
 - `index.html` — só o endereço curto do site: abre e manda para `loja/`. Existe
   para o link antigo não morrer.
-- `studio/index.html` — o Studio, o painel completo do ateliê. Abre de qualquer
-  aparelho. Ele não guarda dado dentro do arquivo: mostra o que estiver no
-  aparelho e o que vier da central. Desde a rodada p322s o **Publicar**, dentro
-  do Studio, grava este arquivo junto com a loja e o painel — não é preciso
-  subir nada à mão.
-- `painel/index.html` — a porta curta: os pedidos do dia e os avisos.
+- `studio/index.html` — o Studio, o painel completo do ateliê. É por aqui que
+  se trabalha. Abre de qualquer aparelho. Ele não guarda dado dentro do
+  arquivo: mostra o que estiver no aparelho e o que vier da central. O botão
+  **Publicar**, dentro do Studio, grava este arquivo junto com a loja — não é
+  preciso subir nada à mão.
 - `app.html` — a porta de entrada do celular; mostra o logo e abre a loja.
 - `manifest.json` — o nome, o ícone e o ponto de partida que o celular usa ao
   instalar.
@@ -22,7 +21,7 @@ visitante precisa para ver as peças e comprar:
 
 Cada arquivo diz o que é. No primeiro comentário, no `data-blackbird` do
 `<html>` e numa meta `blackbird-papel` aparecem os papéis: `loja`, `studio`,
-`painel`, `redireciona-loja`.
+`redireciona-loja`.
 
 Nenhum arquivo daqui começa com ponto, e isso é de propósito: o GitHub marca
 esse tipo de arquivo como oculto (*This file is hidden*) e o arrasto pelo
@@ -47,8 +46,7 @@ vazia, é só apagar as peças no Studio e publicar de novo.
 
 ## O que nunca entra aqui
 
-Token do GitHub, token do Mercado Pago, senha do painel, senha da central,
-dados de cliente. Este repositório é público: qualquer pessoa lê o que está
+Token do GitHub, token do Mercado Pago, senha da central, dados de cliente. Este repositório é público: qualquer pessoa lê o que está
 aqui. Os dados das clientes ficam no repositório **privado** do cofre.
 
 ## Endereços
@@ -56,5 +54,4 @@ aqui. Os dados das clientes ficam no repositório **privado** do cofre.
 - Loja: `https://blackbirdtextil.github.io/site/loja/`
 - Endereço curto (cai na loja): `https://blackbirdtextil.github.io/site/`
 - Atalho do celular: `https://blackbirdtextil.github.io/site/app.html`
-- Painel curto: `https://blackbirdtextil.github.io/site/painel/index.html`
 - Studio: `https://blackbirdtextil.github.io/site/studio/index.html`
