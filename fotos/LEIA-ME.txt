@@ -1,8 +1,0 @@
-Esta pasta é das fotos das peças.
-
-Quem preenche é o Studio, no botão "Subir as fotos" (Ajustes → GitHub).
-Cada peça vira um arquivo com o nome dela: pano-de-copa-0.jpg, pano-de-copa-1.jpg,
-e assim por diante. O -0 é a foto principal, a que aparece na vitrine.
-
-Este arquivo existe só para a pasta não ficar vazia: o GitHub não guarda
-pasta vazia. Pode ficar aqui para sempre.
