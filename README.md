@@ -4,7 +4,7 @@ Este é o repositório **público** do site do ateliê. Ele guarda só o que o
 visitante precisa para ver as peças e comprar:
 
 - `index.html` — a loja.
-- `studio/painel.html` — o painel do ateliê (abre com senha).
+- `painel/index.html` — o painel do ateliê (abre com senha).
 - `app.html` — a porta de entrada do celular; mostra o logo e abre a loja.
 - `manifest.json` — o nome e o ícone que o celular usa ao instalar.
 - `ico-192.png`, `ico-512.png` — os ícones.
@@ -42,4 +42,4 @@ aqui. Os dados das clientes ficam no repositório **privado** do cofre.
 
 - Loja: `https://blackbirdtextil.github.io/site/`
 - Atalho do celular: `https://blackbirdtextil.github.io/site/app.html`
-- Painel: `https://blackbirdtextil.github.io/site/studio/painel.html`
+- Painel: `https://blackbirdtextil.github.io/site/painel/index.html`

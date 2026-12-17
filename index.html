@@ -1384,7 +1384,7 @@ html[data-tema="escuro"] .pe-col button:hover,html[data-tema="escuro"] .pe-col a
       <button type="button" data-info="termos">Termos de uso</button>
       <button type="button" data-novidades="1" id="btnNovidades" hidden>Novidades do ateliê</button>
       <button type="button" data-info="instalar">Instalar o app</button>
-      <a href="studio/painel.html" rel="nofollow">Painel do ateliê</a>
+      <a href="painel/index.html" rel="nofollow">Painel do ateliê</a>
     </div>
   </div>
 </footer>
@@ -7476,7 +7476,7 @@ document.addEventListener('click', function(ev){
     return;
   }
   if (el.id === 'btnFimConfere') { conferePagamentoAgora(); return; }
-  /* p125: o painel nao abre daqui. Ele tem endereco proprio: studio/painel.html */
+  /* p125: o painel nao abre daqui. Ele tem endereco proprio: painel/index.html */
   if (el.id === 'btnRastro') {
     var campoR = $('#rCodigo');
     var cv = String(campoR ? campoR.value : '').toUpperCase().replace(/[^A-Za-z0-9#\-]/g, '').slice(0, 24);
@@ -7771,7 +7771,7 @@ document.addEventListener('keydown', function(ev){
    ============================================================ */
 var ADM = { sessao: '', aba: 'pedidos', dados: null, cfg: null, zapDica: null, pend: '', restaura: '', apaga: '' };
 
-/* p125: o painel mora em studio/painel.html. O codigo dele nao viaja com a loja. */
+/* p125: o painel mora em painel/index.html. O codigo dele nao viaja com a loja. */
 /* ------- WhatsApp: abre a conversa com o texto pronto -------
    O atelie nao paga API. O painel monta a mensagem e abre o wa.me.
    A dona so aperta enviar. */
@@ -9023,7 +9023,7 @@ function ogNome(){
   if (g) g.setAttribute('content', n);
 }
 try { ogNome(); } catch (e) {}
-/* p125: o painel abre em studio/painel.html, nao aqui. */
+/* p125: o painel abre em painel/index.html, nao aqui. */
 try { desenhaVistos(); } catch (e) {}
 try { desenhaFav(); } catch (e) {}
 try { ligaZap(); } catch (e) {}
@@ -9047,6 +9047,51 @@ try { desenhaNota(); } catch (e) {}
 try { buscaNotas(); } catch (e) {}
 try { desenhaNovidades(); abreNovidades(); } catch (e) {}
 try { desenhaJogo(); } catch (e) {}
+/* ---------- p318l: a prateleira ao vivo ----------
+
+   A prateleira é a lista de peças que a cliente vê: nome, tamanho, preço e a
+   pasta das fotos. Ela é montada pelo Studio na hora de publicar e vai assada
+   dentro do index.html — por isso preço novo só aparecia depois de publicar
+   de novo.
+
+   Agora o Studio grava a mesma prateleira em dados/prateleira.json, no
+   repositório privado, e a central do ateliê entrega esse arquivo aqui. A
+   loja pergunta uma vez, ao abrir, e desenha de novo. Se a central não
+   responder, fica o que já estava no index.html: a loja nunca fica vazia por
+   causa disso.
+
+   O repositório privado não é lido por esta página — quem lê é a central, com
+   a chave que mora no Apps Script. Aqui não existe token nenhum. */
+function prateleiraPinta(d){
+  if (!d || !d.pecas || !d.pecas.length) return false;
+  var loja = d.loja || {}, k;
+  /* a configuração pública é a mesma que o Publicar assa no index.html */
+  for (k in loja) { if (Object.prototype.hasOwnProperty.call(loja, k)) CFG[k] = loja[k]; }
+  /* a peça é trocada no lugar: a sacola, os favoritos e o "você olhou"
+     guardam o id, e o id continua o mesmo */
+  PECAS.length = 0;
+  for (k = 0; k < d.pecas.length; k++) PECAS.push(d.pecas[k]);
+  try { montaTopo(); } catch (e) {}
+  try { ogNome(); } catch (e) {}
+  try { desenhaChips(); } catch (e) {}
+  try { desenhaTamCor(); } catch (e) {}
+  try { desenhaGrade(); } catch (e) {}
+  try { desenhaSaco(); } catch (e) {}
+  try { desenhaJogo(); } catch (e) {}
+  try { desenhaFav(); } catch (e) {}
+  try { desenhaVistos(); } catch (e) {}
+  return true;
+}
+function prateleiraAoVivo(){
+  /* na demonstração não há central: fica a prateleira de exemplo */
+  if (BB_SIM || !window.fetch) return;
+  if (!CFG.api || !CFG.api.url) return;
+  mandaCentral('prateleira', {}).then(function(r){
+    if (!r || !r.ok || !r.dados) return;
+    prateleiraPinta(r.dados);
+  }).catch(function(){});
+}
+try { prateleiraAoVivo(); } catch (e) {}
 try { bbSimPainel(); } catch (e) {}
 
 })();
