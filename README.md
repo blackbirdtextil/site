@@ -5,6 +5,11 @@ visitante precisa para ver as peças e comprar:
 
 - `index.html` — a loja.
 - `painel/index.html` — o painel do ateliê (abre com senha).
+- `studio/index.html` — o Studio, para entrar de qualquer aparelho. É o destino
+  do link **Painel do ateliê** no pé da loja. Ele não guarda dado dentro do
+  arquivo: mostra o que estiver no aparelho e o que vier da central. Desde a
+  rodada p322s o **Publicar**, dentro do Studio, grava este arquivo junto com a
+  loja e o painel — não é preciso subir nada à mão.
 - `app.html` — a porta de entrada do celular; mostra o logo e abre a loja.
 - `manifest.json` — o nome e o ícone que o celular usa ao instalar.
 - `ico-192.png`, `ico-512.png` — os ícones.
