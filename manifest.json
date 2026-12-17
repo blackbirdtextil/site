@@ -2,7 +2,7 @@
   "name": "BLACK BIRD \u00b7 artigos t\u00eaxteis \u00b7 ateli\u00ea",
   "short_name": "BLACK BIRD",
   "lang": "pt-BR",
-  "start_url": "./",
+  "start_url": "./loja/",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
