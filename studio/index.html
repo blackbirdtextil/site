@@ -1848,6 +1848,7 @@ label.chk input{width:16px;height:16px;accent-color:var(--anil);flex:none;cursor
       <section class="view" data-view="dinheiro"><div id="viewDinheiro"></div></section>
       <section class="view" data-view="tarefas"><div id="viewTarefas"></div></section>
       <section class="view" data-view="mural"><div id="viewMural"></div></section>
+      <section class="view" data-view="conexoes"><div id="viewConexoes"></div></section>
     </div>
   </div>
 
@@ -2239,6 +2240,7 @@ const ICON = {
   fornecedores: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h10v9H3z"/><path d="M13 10h4l3 3.4V16h-7z"/><circle cx="7" cy="18" r="1.5"/><circle cx="17.4" cy="18" r="1.5"/></svg>',
   tarefas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5l1.8 1.8L9 5"/><path d="M4 16.5l1.8 1.8L9 15"/><path d="M12 7h8M12 17h8"/></svg>',
   mural: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H4z"/><path d="M8 8h8M8 12h5"/><path d="M9 16v4M15 16v4"/></svg>',
+  conexoes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v5M15 3v5"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v4"/></svg>',
   vazio: '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M4 4h16v16H4z"/><path d="M8 10h8M8 14h5"/></svg>'
 };
 
@@ -3422,7 +3424,7 @@ function sai() {
    Cada coleção do ateliê vira um arquivo no repositório:
      pecas.json  pedidos.json  clientes.json ...
      config.json  usuarios.json  estado.json
-     (na raiz do repositório, ou na pasta escrita em Ajustes → GitHub)
+     (na raiz do repositório, ou na pasta escrita na aba Conexões)
      backups/AAAA-MM-DD.json     (a cópia inteira, todo dia)
      conflitos/...              (a versão que perdeu, nunca se perde)
      fotos/<peca>-<n>.jpg       (foto fora do JSON, que fica leve)
@@ -3886,7 +3888,7 @@ async function ghSobeUm(caminho, pac, col) {
 
 async function ghSobe(calado) {
   if (GH_ENVIANDO) return false;
-  if (!ghLigado()) { if (!calado) toast('Ligue o cofre em Ajustes → GitHub.', 'err'); return false; }
+  if (!ghLigado()) { if (!calado) toast('Ligue o cofre na aba Conexões.', 'err'); return false; }
   const conf = await ghConfere(true);
   if (!conf) return false;
   if (!conf.privado) {
@@ -3933,7 +3935,8 @@ async function ghSobe(calado) {
   salvaCru();
   GH_ENVIANDO = false;
   try { renderTopbar(); } catch (e) {}
-  try { if (MOD.tipo === 'ajustes' && MOD.aba === 'nuvem') renderAjustes(); } catch (e) {}
+  try { if (MOD.tipo === 'ajustes') renderAjustes(); } catch (e) {}
+  try { if (S.view === 'conexoes') viewConexoes(); } catch (e) {}
   if (!calado) {
     if (deuErro) toast('Não subiu: ' + deuErro, 'err');
     else if (conflito) toast(conflito + ' coleção se juntou com a do outro aparelho.', 'ok');
@@ -3967,7 +3970,7 @@ async function ghBackupDoDia(calado) {
    ============================================================ */
 async function ghPuxa(calado) {
   if (GH_PUXANDO) return false;
-  if (!ghLigado()) { if (!calado) toast('Ligue o cofre em Ajustes → GitHub.', 'err'); return false; }
+  if (!ghLigado()) { if (!calado) toast('Ligue o cofre na aba Conexões.', 'err'); return false; }
   GH_PUXANDO = true;
   try { await ghPastaAcha(); } catch (e0) {}
   var achou = 0, novos = 0;
@@ -4300,7 +4303,7 @@ async function ghFonteDoStudio() {
 async function ghPublica(calado) {
   const diz = (m, t) => { if (!calado) toast(m, t || ''); };
   if (GH_PUBLICANDO.on) return false;
-  if (!ghTemToken()) { diz('Cole o token do GitHub em Ajustes → GitHub.', 'err'); return false; }
+  if (!ghTemToken()) { diz('Cole o token do GitHub na aba Conexões.', 'err'); return false; }
   if (!ghSiteBom()) { diz('Escreva o repositório do site. Exemplo: blackbirdtextil/site', 'err'); return false; }
   if (ghSiteIgual()) { diz('O site precisa de repositório separado do cofre. O cofre é privado; o site é público.', 'err'); return false; }
   if (DB.cfg.lojaRascunho === true) { diz('A loja está em prévia. Em Ajustes → Loja, escolha "Sim — o cliente pode comprar".', 'err'); return false; }
@@ -4308,7 +4311,7 @@ async function ghPublica(calado) {
      O pedido não entra, o estoque não desce e a vitrine fica velha. Por isso
      o Publicar para aqui e diz onde arrumar. */
   if (!/^https?:\/\//.test(String(DB.cfg.url || '').trim())) {
-    diz('A loja precisa do endereço da central. Em Ajustes → Central, cole o endereço que abre no navegador e diz “A central do ateliê está no ar”. Sem ele, o pedido do site não chega aqui.', 'err');
+    diz('A loja precisa do endereço da central. Na aba Conexões, cole o endereço que abre no navegador e diz “A central do ateliê está no ar”. Sem ele, o pedido do site não chega aqui.', 'err');
     return false;
   }
   if (!calado) toast('Montando a loja...', '');
@@ -4404,7 +4407,7 @@ async function ghPublica(calado) {
          não tem nada que o processador do GitHub precise pular. Se der erro
          aqui, a loja já subiu, então isso não derruba a publicação. */
       try {
-        await ghGravaEm(repo, 'fotos/LEIA-ME.txt', 'Esta pasta é das fotos das peças.\n\nQuem preenche é o Studio, no botão "Subir as fotos" (Ajustes → GitHub).\nCada peça vira um arquivo com o nome dela: pano-de-copa-0.jpg, pano-de-copa-1.jpg,\ne assim por diante. O -0 é a foto principal, a que aparece na vitrine.\n\nEste arquivo existe só para a pasta não ficar vazia: o GitHub não guarda\npasta vazia. Pode ficar aqui para sempre.\n', 'Black Bird · pasta das fotos', ramo);
+        await ghGravaEm(repo, 'fotos/LEIA-ME.txt', 'Esta pasta é das fotos das peças.\n\nQuem preenche é o Studio, no botão "Subir as fotos" (aba Conexões).\nCada peça vira um arquivo com o nome dela: pano-de-copa-0.jpg, pano-de-copa-1.jpg,\ne assim por diante. O -0 é a foto principal, a que aparece na vitrine.\n\nEste arquivo existe só para a pasta não ficar vazia: o GitHub não guarda\npasta vazia. Pode ficar aqui para sempre.\n', 'Black Bird · pasta das fotos', ramo);
       } catch (e3) { /* sem problema: o Studio cria fotos/ na primeira foto */ }
       const ic = (typeof DB !== 'undefined' && DB.cfg && DB.cfg.logo) ? DB.cfg.logo : (typeof LOGO !== 'undefined' ? LOGO.escuro : '');
       const i192 = await ghIcone(ic, 192);
@@ -4622,7 +4625,9 @@ async function ghGravaBin(repo, caminho, dataUrl, msg, ramo) {
    VISTAS
    ============================================================ */
 /* p208c (item 100): no modo simples sobram só as abas do dia a dia. */
-const TELAS_SIMPLES = ['agenda', 'pecas', 'quadro', 'pedidos', 'clientes', 'dinheiro'];
+/* p366: a aba Conexões entra também no modo simples. É ali que se liga a
+   central e o cofre, e sem ela um ateliê começando não teria por onde. */
+const TELAS_SIMPLES = ['agenda', 'pecas', 'quadro', 'pedidos', 'clientes', 'dinheiro', 'conexoes'];
 function telas() {
   /* p340: o mural virou parte das tarefas, não é aba */
   const todas = Object.keys(TITULOS).filter(v => v !== 'mural');
@@ -4643,7 +4648,8 @@ const TITULOS = {
   fornecedores: ['Fornecedores', 'Quem vende, o contato e o que cada um fornece'],
   tarefas: ['Tarefas e mural', 'O que fazer hoje, com quem faz e o que é urgente'],
   mural: ['Mural', 'Recados entre você e quem ajuda no ateliê'],
-  dinheiro: ['Dinheiro', 'Faturamento, custo e lucro por período']
+  dinheiro: ['Dinheiro', 'Faturamento, custo e lucro por período'],
+  conexoes: ['Conexões', 'Um lugar só para ligar, conferir e testar cada serviço do ateliê']
 };
 
 /* ---- p233: cada secao abre e fecha, e o sistema lembra ----
@@ -4823,6 +4829,331 @@ function pgLiga() {
   } catch (e) {}
 }
 
+/* ============================ CONEXÕES (p366) ============================
+   Até esta rodada cada ligação morava na aba que combinava com ela: o GitHub
+   em Ajustes → GitHub, a central em Ajustes → Loja, o Mercado Pago em
+   Ajustes → Mercado Pago, a entrada pelo Google em Ajustes → Loja. Para saber
+   se o ateliê estava inteiro ligado era preciso andar por três abas e testar
+   cada uma de um jeito. Esta aba junta as sete ligações num lugar só: cada
+   bloco mostra o estado, deixa escrever o que falta e tem o seu botão de
+   teste. As abas antigas ficaram sem esses campos, para não haver dois
+   lugares com o mesmo dado.
+   ========================================================================= */
+
+const CX_NOMES = {
+  central: 'Central do ateliê',
+  cofre: 'Cofre dos dados',
+  site: 'Site da loja',
+  mp: 'Mercado Pago',
+  email: 'Avisos por e-mail',
+  painel: 'Painel de vendas',
+  google: 'Entrada pelo Google'
+};
+const CX_ORDEM = ['central', 'cofre', 'site', 'mp', 'email', 'painel', 'google'];
+
+/* verde = respondeu, vermelho = não respondeu, cinza = ainda não testado */
+function cxLuz(qual) {
+  const r = (S.cx && S.cx[qual]) || null;
+  if (!r) return { cor: '#8a8a8a', txt: 'Ainda não testado' };
+  return { cor: r.ok ? '#3fbf7f' : '#e05c5c', txt: r.txt || (r.ok ? 'Ligado e respondendo' : 'Não respondeu') };
+}
+
+function cxMarca(qual, ok, txt) {
+  S.cx = Object.assign({}, S.cx || {}, { [qual]: { ok: !!ok, txt: String(txt || '') } });
+  if (S.view === 'conexoes') viewConexoes();
+}
+
+/* um cartão por ligação, com a bolinha do estado no título */
+function cxBloco(qual, corpo) {
+  const l = cxLuz(qual);
+  return `
+  <div class="panel" style="margin-top:12px">
+    <div class="panel-head">
+      <h2><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${l.cor};margin-right:8px;vertical-align:middle"></span>${CX_NOMES[qual]}</h2>
+      <span class="sub">${esc(l.txt)}</span>
+    </div>
+    <div class="panel-body">${corpo}</div>
+  </div>`;
+}
+
+let CX_BUSCA = false;
+/* A central guarda o token do Mercado Pago, o e-mail e a senha do painel.
+   Ela é perguntada uma vez por visita à aba, não a cada desenho da tela. */
+function cxCarrega() {
+  if (CX_BUSCA || S.cxInfo || !centralLigada()) return;
+  CX_BUSCA = true;
+  centralPede('ajustesEstado', null).then(r => {
+    CX_BUSCA = false;
+    if (r && r.ok) { S.cxInfo = r; if (S.view === 'conexoes') viewConexoes(); }
+  }).catch(() => { CX_BUSCA = false; });
+}
+
+function viewConexoes() {
+  const alvo = $('#viewConexoes');
+  if (!alvo) return;
+  cxCarrega();
+  const c = DB.cfg || {};
+  const info = S.cxInfo || null;
+  const verdes = CX_ORDEM.filter(q => S.cx && S.cx[q] && S.cx[q].ok).length;
+
+  const linhas = CX_ORDEM.map(q => {
+    const l = cxLuz(q);
+    return `<div style="display:flex;align-items:center;gap:9px;padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.07)">
+      <span style="width:9px;height:9px;border-radius:50%;background:${l.cor};flex:none"></span>
+      <b style="min-width:160px;font-size:13px">${CX_NOMES[q]}</b>
+      <span class="hint" style="margin:0">${esc(l.txt)}</span></div>`;
+  }).join('');
+
+  let h = `<div class="notice anil"><div><b>As ligações do ateliê, todas aqui.</b>
+    Escreva o que falta, aperte <b>Testar</b> e veja a bolinha mudar de cor:
+    verde respondeu, vermelho não respondeu, cinza ainda não foi testado.
+    O que é segredo fica guardado fora da página — no aparelho ou na central.</div></div>`;
+
+  h += `<div class="panel" style="margin-top:12px"><div class="panel-head">
+      <h2>Como está agora</h2><span class="sub">${verdes} de ${CX_ORDEM.length} responderam</span></div>
+    <div class="panel-body">${linhas}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn" data-act="cxTestaTudo">Testar tudo</button>
+        <span class="sp"></span>
+        ${info ? `<span class="hint" style="margin:0">A central respondeu${info.mp ? ' · Mercado Pago com token' : ''}${info.painel ? ' · painel com senha' : ''}</span>` : ''}
+      </div></div></div>`;
+
+  /* ---- central ---- */
+  h += cxBloco('central', `
+    <div class="fgrid">
+      <div><label class="lbl">Endereço da central</label>
+        <input class="field" data-c="url" value="${esc(c.url || '')}" placeholder="https://script.google.com/macros/s/.../exec" inputmode="url" autocapitalize="none" spellcheck="false"></div>
+      <div><label class="lbl">Senha da central</label>
+        <input class="field" id="centralSenha" type="password" value="" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${centralSenha() ? 'guardada neste aparelho — escreva outra para trocar' : 'a mesma do menu da planilha'}"></div>
+    </div>
+    <p class="hint">O endereço é o do aplicativo da central, o que você abre no navegador. A senha fica só neste aparelho: não vai para a loja, não entra no cofre e não sobe para o GitHub. Escreva e aperte Enter para guardar.</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px">
+      <button class="btn btn-2" data-act="cxTesta" data-q="central">Testar a central</button>
+      <button class="btn btn-2 btn-sm" data-act="centralTeste">Ver o teste completo</button>
+    </div>`);
+
+  /* ---- cofre ---- */
+  h += cxBloco('cofre', `
+    <div><label class="lbl">Repositório do cofre — os dados</label>
+      <input class="field" data-c="ghRepo" value="${esc(c.ghRepo || '')}" placeholder="blackbirdtextil/dados" autocapitalize="none" spellcheck="false"></div>
+    <div class="mt8"><label class="lbl">Token do GitHub</label>
+      <input class="field" id="ghTok" type="password" value="" placeholder="${ghTemToken() ? 'guardado neste aparelho — cole outro para trocar' : 'github_pat_...'}" autocapitalize="none" spellcheck="false">
+      <p class="hint">Guarde aqui e aperte Enter. Ele não sobe para o repositório, não vai para a loja e não entra na cópia.</p></div>
+    <div class="fgrid mt8">
+      <div><label class="lbl">Pasta dentro do repositório</label><input class="field" data-c="ghCaminho" value="${esc(c.ghCaminho || '')}" placeholder="vazio = raiz do repositório"></div>
+      <div><label class="lbl">Ramo</label><input class="field" data-c="ghRamo" value="${esc(c.ghRamo || 'main')}" placeholder="main"></div>
+    </div>
+    <p class="hint">O cofre é um repositório <b style="color:inherit">privado</b> e guarda tudo: peças, pedidos, clientes, fotos. Cada coleção é um arquivo.</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px">
+      <button class="btn btn-2" data-act="cxTesta" data-q="cofre">Testar o cofre</button>
+      <button class="btn btn-sm" data-act="ghSobe">Enviar para o GitHub</button>
+      <button class="btn btn-2 btn-sm" data-act="ghPuxa">Puxar do GitHub</button>
+      <button class="btn btn-2 btn-sm" data-act="ghBackup">Cópia do dia</button>
+      <button class="btn btn-2 btn-sm" data-act="ghFotosSobem">Subir fotos</button>
+      <button class="btn btn-2 btn-sm" data-act="ghFotosDescem">Baixar fotos</button>
+      <button class="btn btn-2 btn-sm" data-act="ghSaiToken">Esquecer token</button>
+    </div>
+    <div class="fgrid mt8">
+      <div><label class="lbl">Enviar sozinho</label>
+        <select class="sel" data-c="ghAuto">
+          <option value="1"${c.ghAuto !== false ? ' selected' : ''}>Ligado — sobe a cada mudança</option>
+          <option value="0"${c.ghAuto === false ? ' selected' : ''}>Desligado — só no botão</option>
+        </select></div>
+      <div><label class="lbl">Cópia do dia</label>
+        <select class="sel" data-c="ghBackup">
+          <option value="1"${c.ghBackup !== false ? ' selected' : ''}>Ligada — uma cópia inteira por dia</option>
+          <option value="0"${c.ghBackup === false ? ' selected' : ''}>Desligada</option>
+        </select></div>
+    </div>
+    <p class="hint mt8">${c.ghSinc ? 'Último envio: ' + fmtD(c.ghSinc) : 'Ainda não enviou nada.'}${c.ghUltimo ? ' · às ' + new Date(c.ghUltimo).toLocaleTimeString('pt-BR').slice(0, 5) : ''}${ghLigado() ? ' · cofre ligado' : ' · cofre desligado'}</p>
+    ${c.ghErro ? `<div class="notice carm" style="margin-top:10px"><span>${esc(c.ghErro)}</span></div>` : ''}`);
+
+  /* ---- site ---- */
+  h += cxBloco('site', `
+    <label class="lbl">Repositório do site — a loja no ar</label>
+    <input class="field" data-c="ghSite" value="${esc(c.ghSite || '')}" placeholder="blackbirdtextil/site" autocapitalize="none" spellcheck="false">
+    <p class="hint">O site é <b style="color:inherit">público</b> e leva uma coisa só: a página da loja, com as fotos. Os dados das clientes ficam no cofre.</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px">
+      <button class="btn btn-2" data-act="cxTesta" data-q="site">Testar o site</button>
+      <button class="btn btn-sm" data-act="ghPublica">Publicar o site</button>
+      ${c.ghSiteUrl ? `<button class="btn btn-2 btn-sm" data-act="ghAbreSite">Abrir o site</button>
+      <button class="btn btn-2 btn-sm" data-act="ghCopiaSite">Copiar o endereço</button>
+      <button class="btn btn-2 btn-sm" data-act="ghCartaoQr">Cartão com QR</button>` : ''}
+    </div>
+    ${c.ghSiteErro ? `<div class="notice carm" style="margin-top:10px"><span>${esc(c.ghSiteErro)}</span></div>` : ''}
+    ${c.ghSiteUrl ? `<div class="notice anil" style="margin-top:10px"><span>A loja no ar: <a href="${esc(ghLojaUrl())}" target="_blank" rel="noopener">${esc(ghLojaUrl())}</a><br>O Studio: <a href="${esc(ghStudioUrl())}" target="_blank" rel="noopener">${esc(ghStudioUrl())}</a><br>O app do celular: <a href="${esc(ghAppUrl())}" target="_blank" rel="noopener">${esc(ghAppUrl())}</a></span></div>` : ''}`);
+
+  /* ---- Mercado Pago ---- */
+  h += cxBloco('mp', `
+    <div class="fgrid">
+      <div><label class="lbl">Cobrança pelo Mercado Pago</label>
+        <select class="sel" data-c="mpAtivo">
+          <option value="0"${!c.mpAtivo ? ' selected' : ''}>Desligado — a loja não fecha a compra</option>
+          <option value="1"${c.mpAtivo ? ' selected' : ''}>Ligado — Pix e cartão pelo Mercado Pago</option>
+        </select></div>
+      <div><label class="lbl">Modo</label>
+        <select class="sel" data-c="mpSandbox">
+          <option value="0"${!c.mpSandbox ? ' selected' : ''}>De verdade — cobra dinheiro</option>
+          <option value="1"${c.mpSandbox ? ' selected' : ''}>Teste — dinheiro de mentira</option>
+        </select></div>
+    </div>
+    <p class="hint">O token do Mercado Pago fica na central, nunca na página da loja. Para trocá-lo, use o menu da planilha: <b style="color:inherit">Black Bird → Mercado Pago → ligar</b>. Aqui o botão só pergunta ao Mercado Pago se o token guardado ainda responde.</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px">
+      <button class="btn btn-2" data-act="cxTesta" data-q="mp">Testar o Mercado Pago</button>
+      <span class="hint" style="margin:0">${info ? (info.mp ? 'Token guardado na central' + (info.mpTeste ? ' · ambiente de teste' : '') : 'A central está sem token') : 'Pergunte à central para ver o estado'}</span>
+    </div>`);
+
+  /* ---- e-mail ---- */
+  h += cxBloco('email', `
+    <div class="fgrid">
+      <div><label class="lbl">E-mail que responde</label>
+        <input class="field" id="cxEmail" type="email" value="${esc(info ? (info.emailResposta || '') : '')}" placeholder="voce@exemplo.com.br" autocapitalize="none" spellcheck="false"></div>
+      <div><label class="lbl">Avisos</label>
+        <select class="sel" id="cxEmailOn">
+          <option value="1"${!info || info.emailOn !== false ? ' selected' : ''}>Ligados — a cliente recebe</option>
+          <option value="0"${info && info.emailOn === false ? ' selected' : ''}>Desligados</option>
+        </select></div>
+    </div>
+    <p class="hint">Os avisos de cada etapa do pedido saem da central em nome do ateliê. Este é o endereço que recebe as respostas das clientes. Guardar aqui grava na central, não neste aparelho.</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px">
+      <button class="btn" data-act="cxSalvaEmail">Guardar na central</button>
+      <button class="btn btn-2" data-act="cxTesta" data-q="email">Mandar um teste</button>
+    </div>`);
+
+  /* ---- painel de vendas ---- */
+  h += cxBloco('painel', `
+    <label class="lbl">Senha do painel de vendas</label>
+    <input class="field" id="cxPainelSenha" type="password" value="" autocomplete="new-password" autocapitalize="none" spellcheck="false" placeholder="${info && info.painel ? 'já existe uma senha guardada — escreva outra para trocar' : '10 letras ou mais'}">
+    <p class="hint">O painel abre dentro da loja publicada, então a senha não pode estar na página: ela fica só na central, como um selo. Uma frase serve: <b style="color:inherit">bordado-azul-janeiro</b>. Trocar a senha derruba as sessões abertas.</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px">
+      <button class="btn" data-act="cxSalvaPainel">Guardar na central</button>
+      <span class="hint" style="margin:0">${info ? (info.painel ? 'A central tem senha do painel' : 'A central está sem senha do painel') : ''}</span>
+    </div>`);
+
+  /* ---- Google ---- */
+  h += cxBloco('google', `
+    <label class="lbl">Entrar com o Google (chave do Google)</label>
+    <input class="field" data-c="googleId" value="${esc(c.googleId || '')}" placeholder="ex.: 123456789012-abc.apps.googleusercontent.com" spellcheck="false">
+    <p class="hint">A chave que o Google dá ao criar a entrada pelo Google. Em branco, a loja pede CPF e PIN, e o botão do Google explica que ainda não está ligado.</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px">
+      <button class="btn btn-2" data-act="cxTesta" data-q="google">Conferir a chave</button>
+    </div>`);
+
+  h += `<p class="hint" style="margin-top:14px">O que fica guardado onde: o endereço e a senha da central, o repositório, o token do cofre e a chave do Google ficam neste aparelho (e o token nunca sobe). O token do Mercado Pago, o e-mail dos avisos e a senha do painel ficam na central, porque é ela que cobra, avisa e abre o painel.</p>`;
+
+  alvo.innerHTML = h;
+  ligaCampos(alvo);
+  /* trocar o endereço da central joga fora o que ela contou antes: o que
+     está guardado lá pode ser de outra central. */
+  const fu = $('[data-c="url"]', alvo);
+  if (fu) fu.addEventListener('change', () => { S.cxInfo = null; viewConexoes(); cxCarrega(); });
+  /* o token do cofre e a senha da central não moram em DB.cfg: ficam neste
+     aparelho, por isso têm o seu próprio jeito de guardar. */
+  const gt = $('#ghTok');
+  if (gt) gt.addEventListener('change', () => {
+    ghTokenGrava(gt.value);
+    gt.value = '';
+    toast(ghTemToken() ? 'Token guardado neste aparelho' : 'Token apagado', 'ok');
+    ghConfere(false);
+    if (S.view === 'conexoes') viewConexoes();
+  });
+  const cs = $('#centralSenha');
+  if (cs) cs.addEventListener('change', () => {
+    centralSenhaGrava(cs.value);
+    cs.value = '';
+    S.cxInfo = null;
+    toast(centralSenha() ? 'Senha da central guardada neste aparelho' : 'Senha da central apagada', 'ok');
+    if (S.view === 'conexoes') { viewConexoes(); cxCarrega(); }
+    else centralTeste();
+  });
+}
+
+/* Um teste de cada vez, com a mesma resposta que a pessoa veria na tela. */
+async function cxTesta(qual) {
+  if (qual === 'central') {
+    if (!centralLigada()) { cxMarca('central', false, 'Falta o endereço da central'); return; }
+    try {
+      const t0 = Date.now();
+      const r = await centralPede('ping', null);
+      const ms = Math.max(1, Date.now() - t0);
+      if (r && r.ok) cxMarca('central', true, 'Respondeu em ' + ms + ' ms');
+      else cxMarca('central', false, String((r && (r.error || r.erro)) || 'A central não disse o motivo'));
+    } catch (e) { cxMarca('central', false, (e && e.message) || 'Não respondeu'); }
+    return;
+  }
+  if (qual === 'cofre') {
+    if (!ghLigado()) { cxMarca('cofre', false, 'Falta o repositório ou o token'); return; }
+    try {
+      const r = await ghLeEm(ghRepoLimpo(), 'estado.json', ghRamo());
+      cxMarca('cofre', true, r && r.texto ? 'Respondeu · estado.json lido' : 'Respondeu · o cofre ainda está vazio');
+    } catch (e) { cxMarca('cofre', false, (e && e.message) || 'Não respondeu'); }
+    return;
+  }
+  if (qual === 'site') {
+    if (!ghSiteBom()) { cxMarca('site', false, 'Falta o repositório do site'); return; }
+    try {
+      const r = await ghLeEm(ghSiteLimpo(), 'loja/index.html', ghRamo());
+      cxMarca('site', !!(r && r.texto), r && r.texto ? 'A loja está publicada' : 'O repositório respondeu, mas a loja ainda não foi publicada');
+    } catch (e) { cxMarca('site', false, (e && e.message) || 'Não respondeu'); }
+    return;
+  }
+  if (qual === 'google') {
+    const g = String((DB.cfg || {}).googleId || '').trim();
+    cxMarca('google', !!g, g ? 'Chave escrita' : 'Sem chave: a loja usa CPF e PIN');
+    return;
+  }
+  if (!centralLigada()) { cxMarca(qual, false, 'Sem central não há como perguntar'); return; }
+  try {
+    const r = await centralPede('ajustesEstado', null);
+    if (!r || !r.ok) { cxMarca(qual, false, String((r && (r.erro || r.error)) || 'A central não respondeu')); return; }
+    S.cxInfo = r;
+    if (qual === 'mp') {
+      const t = await centralPede('ajustesMPTeste', null);
+      const ok = !!(t && t.ok);
+      cxMarca('mp', ok, ok ? 'Conta ' + (t.conta || 'do Mercado Pago') + (t.teste ? ' · ambiente de teste' : '') : String((t && t.erro) || 'O Mercado Pago não respondeu'));
+      return;
+    }
+    if (qual === 'painel') {
+      cxMarca('painel', !!r.painel, r.painel ? 'A central tem senha do painel' : 'A central está sem senha do painel');
+      return;
+    }
+    if (qual === 'email') {
+      if (!r.email) { cxMarca('email', false, 'Falta o e-mail de resposta — escreva e guarde'); return; }
+      const t = await centralPede('ajustesEmailTeste', { para: r.emailResposta || '' });
+      const ok = !!(t && t.ok);
+      cxMarca('email', ok, ok ? 'Mandei um teste para ' + (t.para || r.emailResposta) : String((t && t.erro) || 'Não consegui mandar'));
+      return;
+    }
+  } catch (e) { cxMarca(qual, false, (e && e.message) || 'Não respondeu'); }
+}
+
+async function cxTestaTudo() {
+  S.cx = {};
+  for (const q of CX_ORDEM) { try { await cxTesta(q); } catch (e) {} }
+  const verdes = CX_ORDEM.filter(q => S.cx[q] && S.cx[q].ok).length;
+  toast(verdes + ' de ' + CX_ORDEM.length + ' ligações responderam.', verdes === CX_ORDEM.length ? 'ok' : '');
+}
+
+function cxSalvaEmail() {
+  if (!centralLigada()) { toast('Preencha primeiro o endereço da central.', ''); return; }
+  const para = String((($('#cxEmail') || {}).value) || '').trim();
+  const on = String((($('#cxEmailOn') || {}).value) || '1') === '1';
+  centralPede('ajustesSalva', { emailResposta: para, emailOn: on }).then(r => {
+    if (r && r.ok) { S.cxInfo = Object.assign({}, S.cxInfo || {}, { email: !!r.email, emailResposta: para, emailOn: on }); toast('Guardado na central.', 'ok'); viewConexoes(); }
+    else toast(String((r && (r.erro || r.error)) || 'A central não aceitou.'), '');
+  }).catch(e => toast((e && e.message) || 'Sem resposta da central.', ''));
+}
+
+function cxSalvaPainel() {
+  if (!centralLigada()) { toast('Preencha primeiro o endereço da central.', ''); return; }
+  const senha = String((($('#cxPainelSenha') || {}).value) || '');
+  if (senha.length < 10) { toast('A senha do painel precisa de 10 letras ou mais.', ''); return; }
+  centralPede('ajustesSalva', { admSenha: senha }).then(r => {
+    if (r && r.ok) { S.cxInfo = Object.assign({}, S.cxInfo || {}, { painel: true }); toast('Senha do painel guardada na central.', 'ok'); viewConexoes(); }
+    else toast(String((r && (r.erro || r.error)) || 'A central não aceitou.'), '');
+  }).catch(e => toast((e && e.message) || 'Sem resposta da central.', ''));
+}
+
 function render() {
   if (S.view === 'mural') S.view = 'tarefas';
   if (!telas().includes(S.view)) S.view = 'agenda';
@@ -4831,7 +5162,7 @@ function render() {
   aplicaTema();
   const v = S.view;
   $$('.view').forEach(el => el.classList.toggle('on', el.dataset.view === v));
-  ({ agenda: viewAgenda, pecas: viewPecas, quadro: viewQuadro, pedidos: viewPedidos, clientes: viewClientes, estoque: viewEstoque, compras: viewCompras, sobras: viewSobras, fornecedores: viewFornecedores, dinheiro: viewDinheiro, tarefas: viewTarefas, mural: viewMural }[v])();
+  ({ agenda: viewAgenda, pecas: viewPecas, quadro: viewQuadro, pedidos: viewPedidos, clientes: viewClientes, estoque: viewEstoque, compras: viewCompras, sobras: viewSobras, fornecedores: viewFornecedores, dinheiro: viewDinheiro, tarefas: viewTarefas, mural: viewMural, conexoes: viewConexoes }[v])();
   try { painelAplica(); } catch (e) {}
   $$('[data-navbtn]').forEach(b => b.setAttribute('aria-current', b.dataset.view === v ? 'page' : 'false'));
   /* p339: as páginas entram depois que a tela está desenhada */
@@ -12291,10 +12622,38 @@ function abreAjustes(aba) {
   renderAjustes();
 }
 
+/* p366b: o mesmo ligador serve os campos da janela de Ajustes e os da aba
+   Conexões. Antes ele só existia dentro de renderAjustes, e por isso a aba
+   nova gravaria no vazio. */
+function ligaCampos(raiz) {
+  $$('[data-c]', raiz).forEach(el => {
+    const f = el.dataset.c;
+    const aplica = e => {
+      const num = ['margemPadrao', 'cartaoPct', 'indiretoPct', 'valorHora', 'capKanban', 'prazoPadrao', 'metaMes', 'custoFixo', 'impostoPct', 'custoEmbalagem',
+        'maqPix', 'maqDebito', 'maqCredito', 'maqParcelado', 'maqTaxaFixa', 'maqJuros', 'maqParcelas',
+        'lojaFrete', 'lojaFreteGratis', 'ddaDias', 'embrulhoPadrao', 'lojaJogoDesconto'].includes(f);
+      DB.cfg[f] = ['lojaAberta', 'mpAtivo', 'mpSandbox', 'autoSync', 'copiaAuto', 'ghAuto', 'ghBackup', 'lojaRascunho', 'reservaAuto', 'modoSimples'].includes(f) ? e.target.value !== '0' : (num ? N(e.target.value) : e.target.value);
+      if (f === 'tema') aplicaTema();
+      save();
+      if (f === 'nome' || f === 'sub') renderTopbar();
+      if (f === 'modoSimples') render();
+      if (f === 'metaMes' || f === 'custoFixo' || f === 'impostoPct') { if (S.view === 'dinheiro') viewDinheiro(); }
+      if (f.indexOf('maq') === 0 && f !== 'maqModo') desenhaSimulador();
+      if (f === 'copiaAuto') armaCopia();
+      /* p331: trocar a pasta do cofre derruba a memória da última pasta
+         vista. Sem isso, o Studio continuava procurando onde estava. */
+      if (f === 'ghCaminho') { DB.cfg.ghPastaVista = ''; }
+      if (e.type === 'change' && (f === 'ghRepo' || f === 'ghRamo' || f === 'ghCaminho')) { try { ghConfere(false); } catch (e2) {} }
+    };
+    el.addEventListener('input', e => { if (!['tema', 'capKanban'].includes(f)) aplica(e); });
+    el.addEventListener('change', e => { aplica(e); if (f === 'capKanban' && MOD.tipo === 'ajustes') renderAjustes(); });
+  });
+  }
+
 function renderAjustes() {
   const c = DB.cfg;
   /* p205g (item 46): a aba do historico entra depois de Dados */
-  const abas = [['geral', 'Geral'], ['maquina', 'Mercado Pago'], ['loja', 'Loja'], ['usuarios', 'Usuários'], ['nuvem', 'GitHub'], ['marca', 'Marca'], ['dados', 'Dados'], ['historico', 'Histórico']];
+  const abas = [['geral', 'Geral'], ['maquina', 'Mercado Pago'], ['loja', 'Loja'], ['usuarios', 'Usuários'], ['marca', 'Marca'], ['dados', 'Dados'], ['historico', 'Histórico']];
   const corpo = {
     geral: () => `
       <div class="fgrid">
@@ -12376,20 +12735,7 @@ function renderAjustes() {
     maquina: () => `
       <div class="notice anil" style="margin-bottom:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
         <span>O ateliê não tem maquininha. O cartão, o parcelamento e o Pix passam pelo <b>Mercado Pago</b>, na página deles. Aqui ficam a liga/desliga e a <b>taxa</b> que eles descontam. Número de cartão nunca entra neste sistema.</span></div>
-      <div class="fgrid">
-        <div><label class="lbl">Cobrança pelo Mercado Pago</label>
-          <select class="sel" data-c="mpAtivo">
-            <option value="0"${!c.mpAtivo ? ' selected' : ''}>Desligado — a loja não fecha a compra</option>
-            <option value="1"${c.mpAtivo ? ' selected' : ''}>Ligado — Pix e cartão pelo Mercado Pago</option>
-          </select>
-          <p class="hint">Para ligar, o endereço da central precisa estar preenchido na aba <b>Loja</b>.</p></div>
-        <div><label class="lbl">Modo</label>
-          <select class="sel" data-c="mpSandbox">
-            <option value="0"${!c.mpSandbox ? ' selected' : ''}>De verdade — cobra dinheiro</option>
-            <option value="1"${c.mpSandbox ? ' selected' : ''}>Teste — dinheiro de mentira</option>
-          </select>
-          <p class="hint">Teste primeiro. Depois volte para "De verdade".</p></div>
-      </div>
+      <p class="hint"><b style="color:inherit">Ligar e testar o Mercado Pago</b> agora é na aba <b style="color:inherit">Conexões</b>. Aqui ficam só as formas de pagamento e o frete.</p>
       <div class="fgrid mt8">
         <div><label class="lbl">Formas de pagamento da loja</label>
           <p class="hint" style="margin:0 0 6px">São duas: <b>Pix</b>, montado na hora pelo Mercado Pago, e <b>cartão de crédito</b>, pela página segura do Mercado Pago. Quando a cliente diz que pagou, a loja pergunta ao Mercado Pago se o dinheiro entrou, no valor exato do pedido; só então o pedido segue como pago. Não há boleto, não há maquininha e não há link de pagamento à parte.</p>
@@ -12537,9 +12883,7 @@ function renderAjustes() {
         <p class="hint">Quando este texto muda, a loja abre um aviso no meio da tela. Cada cliente vê uma vez só.</p></div>
       <div class="mt8"><label class="lbl">Texto da capa</label>
         <textarea class="area" data-c="lojaTexto" rows="2" placeholder="duas linhas contando do ateliê">${esc(c.lojaTexto || '')}</textarea></div>
-      <div class="mt8"><label class="lbl">Entrar com o Google (chave do Google)</label>
-        <input class="field" data-c="googleId" value="${esc(c.googleId || '')}" placeholder="ex.: 123456789012-abc.apps.googleusercontent.com" spellcheck="false">
-        <p class="hint">A chave que o Google dá ao criar a entrada pelo Google. Em branco, a loja pede CPF e PIN, e o botão do Google explica que ainda não está ligado.</p></div>
+<p class="hint">A entrada pelo Google também se liga na aba <b style="color:inherit">Conexões</b>.</p>
       <div class="hr-dash"></div>
       <div class="mt8"><label class="lbl">Cupons de desconto</label>
         <textarea class="area" data-c="lojaCupons" rows="3" placeholder="NATAL = 10%&#10;BEMVINDA = 15,00 | 200" autocapitalize="characters" spellcheck="false">${esc(c.lojaCupons || '')}</textarea>
@@ -12573,17 +12917,7 @@ function renderAjustes() {
         <textarea class="area" data-c="lojaDepoimentos" rows="4" placeholder="(deixe em branco para não mostrar)">${esc(c.lojaDepoimentos || '')}</textarea>
         <p class="hint" style="margin-top:4px">Um depoimento, ponto e vírgula, outro. Opcional: <b>|</b> nome de quem falou <b>|</b> a peça. Exemplo: <b>O bordado ficou lindo. | Ana | Pano de copa</b>; <b>Chegou rapidinho. | Bia</b></p></div>
       <div class="hr-dash"></div>
-      <label class="lbl">Central do ateliê (a ponte)</label>
-      <input class="field" data-c="url" value="${esc(c.url || '')}" placeholder="https://atelie.seudominio.com.br" inputmode="url" autocapitalize="none" spellcheck="false">
-      <p class="hint">O endereço do aplicativo da central. Sem ele a loja mostra as peças, mas não recebe pedido, não abre o painel do ateliê e não fecha pagamento. É o endereço do seu servidor: o que você abre no navegador e diz “A central do ateliê está no ar”.</p>
-      <div class="fgrid" style="margin-top:10px">
-        <div><label class="lbl">Senha da central (se você pôs uma)</label>
-          <input class="field" id="centralSenha" type="password" value="" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${centralSenha() ? 'guardada neste aparelho — escreva outra para trocar' : 'deixe vazio se a central não pede senha'}"></div>
-        <div style="display:flex;align-items:flex-end">
-          <button class="btn btn-2 btn-full" data-act="centralTeste">Testar a central</button></div>
-      </div>
-      <p class="hint">A senha fica só neste aparelho. Ela não vai para a loja, não entra no cofre e não sobe para o GitHub. Escreva e aperte Enter para guardar e testar. Se o menu da central nunca pediu senha, deixe vazio.</p>
-      <div class="hr-dash"></div>
+      <p class="hint"><b style="color:inherit">A central do ateliê, o Mercado Pago e as outras ligações</b> agora ficam todas na aba <b style="color:inherit">Conexões</b>, com um botão de teste para cada uma.</p>
       <div class="fgrid">
         <div><label class="lbl">Transportadora padrão</label>
           <select class="sel" data-c="transportadora">${transpOpcoes(c.transportadora)}</select>
@@ -12639,59 +12973,6 @@ function renderAjustes() {
         <input class="field" id="pPass2" type="password" placeholder="repita">
         <button class="btn" data-act="passTrocar">Trocar</button>
       </div>`,
-    nuvem: () => `
-      <div class="notice ${DB.cfg.ghErro ? 'carm' : 'anil'}" style="margin-bottom:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
-        <span>${DB.cfg.ghErro ? esc(DB.cfg.ghErro) : 'Os dados ficam em arquivos no GitHub, num repositório <b>privado</b>. Cada coleção é um arquivo: pecas.json, pedidos.json, clientes.json. O token fica só neste aparelho.'}</span></div>
-      <div><label class="lbl">Repositório do cofre — os dados</label>
-        <input class="field" data-c="ghRepo" value="${esc(c.ghRepo || '')}" placeholder="blackbirdtextil/dados" autocapitalize="none" spellcheck="false"></div>
-      <div class="mt8"><label class="lbl">Token do GitHub</label>
-        <input class="field" id="ghTok" type="password" value="" placeholder="${ghTemToken() ? 'guardado neste aparelho — cole outro para trocar' : 'github_pat_...'}" autocapitalize="none" spellcheck="false">
-        <p class="hint">Guarde aqui e aperte Enter. Ele não sobe para o repositório, não vai para a loja e não entra na cópia.</p></div>
-      <div class="fgrid mt8">
-        <div><label class="lbl">Pasta dentro do repositório</label><input class="field" data-c="ghCaminho" value="${esc(c.ghCaminho || '')}" placeholder="vazio = raiz do repositório"></div>
-        <div><label class="lbl">Ramo</label><input class="field" data-c="ghRamo" value="${esc(c.ghRamo || 'main')}" placeholder="main"></div>
-      </div>
-      <div class="hr-dash" style="margin:14px 0 10px"></div>
-      <label class="lbl">Repositório do site — a loja no ar</label>
-      <div class="fgrid">
-        <div><input class="field" data-c="ghSite" value="${esc(c.ghSite || '')}" placeholder="blackbirdtextil/site" autocapitalize="none" spellcheck="false"></div>
-        <div><button class="btn" data-act="ghPublica" style="width:100%">Publicar o site</button></div>
-      </div>
-      <p class="hint">São dois repositórios. O cofre é <b style="color:inherit">privado</b> e guarda nome, WhatsApp e endereço das clientes. O site é <b style="color:inherit">público</b> e leva uma coisa só: a página da loja. O token fica neste aparelho e nunca entra na página.</p>
-      ${c.ghSiteErro ? `<div class="notice carm" style="margin-top:10px"><span>${esc(c.ghSiteErro)}</span></div>` : ''}
-      ${c.ghSiteUrl ? `<div class="notice anil" style="margin-top:10px"><span>A loja no ar: <a href="${esc(ghLojaUrl())}" target="_blank" rel="noopener">${esc(ghLojaUrl())}</a> — é este o endereço que você dá à cliente<br>O endereço curto do site também cai na loja: <a href="${esc(c.ghSiteUrl)}" target="_blank" rel="noopener">${esc(c.ghSiteUrl)}</a><br>O app do celular: <a href="${esc(ghAppUrl())}" target="_blank" rel="noopener">${esc(ghAppUrl())}</a><br>O Studio: <a href="${esc(ghStudioUrl())}" target="_blank" rel="noopener">${esc(ghStudioUrl())}</a> — guarde este endereço</span></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
-        <button class="btn btn-2 btn-sm" data-act="ghAbreSite">Abrir o site</button>
-        <button class="btn btn-2 btn-sm" data-act="ghCopiaSite">Copiar o endereço</button>
-        <button class="btn btn-2 btn-sm" data-act="ghAbreApp">Abrir o app</button>
-        <button class="btn btn-2 btn-sm" data-act="ghAbreStudio">Abrir o Studio</button>
-        <button class="btn btn-2 btn-sm" data-act="ghCartaoQr">Cartão com QR</button>
-      </div>` : ''}
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
-        <button class="btn btn-2 btn-sm" data-act="ghConfere">Conferir cofre</button>
-        <button class="btn btn-sm" data-act="ghSobe">Enviar para o GitHub</button>
-        <button class="btn btn-2 btn-sm" data-act="ghPuxa">Puxar do GitHub</button>
-        <button class="btn btn-2 btn-sm" data-act="ghBackup">Cópia do dia</button>
-        <button class="btn btn-2 btn-sm" data-act="ghFotosSobem">Subir fotos</button>
-        <button class="btn btn-2 btn-sm" data-act="ghFotosDescem">Baixar fotos</button>
-        <button class="btn btn-2 btn-sm" data-act="ghSaiToken">Esquecer token</button>
-      </div>
-      <p class="hint mt8"><b style="color:inherit">Dois aparelhos ao mesmo tempo</b> — pode mexer no celular e no computador no mesmo dia. As linhas se juntam sozinhas; nada é apagado sem querer.</p>
-      <div class="fgrid mt8">
-        <div><label class="lbl">Enviar sozinho</label>
-          <select class="sel" data-c="ghAuto">
-            <option value="1"${c.ghAuto !== false ? ' selected' : ''}>Ligado — sobe a cada mudança</option>
-            <option value="0"${c.ghAuto === false ? ' selected' : ''}>Desligado — só no botão</option>
-          </select>
-          <p class="hint">Espera você parar de digitar e envia.</p></div>
-        <div><label class="lbl">Cópia do dia</label>
-          <select class="sel" data-c="ghBackup">
-            <option value="1"${c.ghBackup !== false ? ' selected' : ''}>Ligada — uma cópia inteira por dia</option>
-            <option value="0"${c.ghBackup === false ? ' selected' : ''}>Desligada</option>
-          </select>
-          <p class="hint">Vai para a pasta backups do GitHub, com a data no nome.</p></div>
-      </div>
-      <p class="hint mt8">${c.ghSinc ? 'Último envio: ' + fmtD(c.ghSinc) : 'Ainda não enviou nada.'}${c.ghUltimo ? ' · às ' + new Date(c.ghUltimo).toLocaleTimeString('pt-BR').slice(0, 5) : ''}${ghLigado() ? ' · cofre ligado' : ' · cofre desligado'}</p>`,
     historico: () => {
       const de = String(S.logDe || '');
       const ate = String(S.logAte || '');
@@ -12837,28 +13118,7 @@ function renderAjustes() {
     <div class="modal-foot"><span class="sp"></span><button class="btn btn-2" data-act="fechar">Fechar</button></div>`, true);
 
   const m = $('#modal');
-  $$('[data-c]', m).forEach(el => {
-    const f = el.dataset.c;
-    const aplica = e => {
-      const num = ['margemPadrao', 'cartaoPct', 'indiretoPct', 'valorHora', 'capKanban', 'prazoPadrao', 'metaMes', 'custoFixo', 'impostoPct', 'custoEmbalagem',
-        'maqPix', 'maqDebito', 'maqCredito', 'maqParcelado', 'maqTaxaFixa', 'maqJuros', 'maqParcelas',
-        'lojaFrete', 'lojaFreteGratis', 'ddaDias', 'embrulhoPadrao', 'lojaJogoDesconto'].includes(f);
-      DB.cfg[f] = ['lojaAberta', 'mpAtivo', 'mpSandbox', 'autoSync', 'copiaAuto', 'ghAuto', 'ghBackup', 'lojaRascunho', 'reservaAuto', 'modoSimples'].includes(f) ? e.target.value !== '0' : (num ? N(e.target.value) : e.target.value);
-      if (f === 'tema') aplicaTema();
-      save();
-      if (f === 'nome' || f === 'sub') renderTopbar();
-      if (f === 'modoSimples') render();
-      if (f === 'metaMes' || f === 'custoFixo' || f === 'impostoPct') { if (S.view === 'dinheiro') viewDinheiro(); }
-      if (f.indexOf('maq') === 0 && f !== 'maqModo') desenhaSimulador();
-      if (f === 'copiaAuto') armaCopia();
-      /* p331: trocar a pasta do cofre derruba a memória da última pasta
-         vista. Sem isso, o Studio continuava procurando onde estava. */
-      if (f === 'ghCaminho') { DB.cfg.ghPastaVista = ''; }
-      if (e.type === 'change' && (f === 'ghRepo' || f === 'ghRamo' || f === 'ghCaminho')) { try { ghConfere(false); } catch (e2) {} }
-    };
-    el.addEventListener('input', e => { if (!['tema', 'capKanban'].includes(f)) aplica(e); });
-    el.addEventListener('change', e => { aplica(e); if (f === 'capKanban') renderAjustes(); });
-  });
+  ligaCampos(m);
   /* p203 (item 23): o perfil de cada usuario. Sempre sobra um administrador,
      senao ninguem mais consegue apagar nada. */
   /* p208c (item 99): a lista do fechamento do ano */
@@ -14531,7 +14791,7 @@ function centralPede(action, payload) {
     return r.text();
   }).then(txt => {
     try { return JSON.parse(txt); }
-    catch (e) { throw new Error('A central devolveu uma página em vez de dados. Confira o endereço dela em Ajustes → Loja.'); }
+    catch (e) { throw new Error('A central devolveu uma página em vez de dados. Confira o endereço dela na aba Conexões.'); }
   });
 }
 
@@ -17699,7 +17959,12 @@ async function trataAct(alvo) { if (!alvo) return; const act = alvo.dataset.act;
       copiar(u).then(ok => toast(ok ? 'Endereço copiado' : 'Não deu para copiar', ok ? 'ok' : 'err'));
       break;
     }
-    case 'ghSaiToken': confirmar('Esquecer o token?', 'Só este aparelho esquece. Os arquivos no GitHub ficam como estão.', 'Esquecer', () => { ghTokenApaga(); renderAjustes(); toast('Token apagado', 'ok'); }); break;
+    case 'ghSaiToken': confirmar('Esquecer o token?', 'Só este aparelho esquece. Os arquivos no GitHub ficam como estão.', 'Esquecer', () => {
+      ghTokenApaga();
+      if (MOD.tipo === 'ajustes') renderAjustes();
+      if (S.view === 'conexoes') viewConexoes();
+      toast('Token apagado', 'ok');
+    }); break;
     case 'sheetPing': ghConfere(false); break;
     case 'sheetPush': ghSobe(false); break;
     case 'sheetLoja': case 'sheetClientes': ghPuxa(false); break;
@@ -17716,6 +17981,11 @@ async function trataAct(alvo) { if (!alvo) return; const act = alvo.dataset.act;
       break;
     }
     case 'centralTeste': centralTeste(); break;
+    /* p366: a aba Conexões fala com a central e com o cofre por aqui */
+    case 'cxTesta': await cxTesta(alvo.dataset.q); break;
+    case 'cxTestaTudo': await cxTestaTudo(); break;
+    case 'cxSalvaEmail': cxSalvaEmail(); break;
+    case 'cxSalvaPainel': cxSalvaPainel(); break;
     case 'pixTeste': pixTeste(); break;
     case 'demoCheio': confirmar('Ateliê de exemplo?', 'O que está aqui agora será trocado por peças e pedidos de mentira. Nada vai para o GitHub.', 'Montar o exemplo', () => bbDemoSemeia('cheio')); break;
     case 'demoComeco': confirmar('Ateliê começando?', 'Começa pequeno: poucas peças e dois pedidos. O que está aqui agora será trocado.', 'Começar assim', () => bbDemoSemeia('comecando')); break;
@@ -19341,26 +19611,130 @@ document.addEventListener('submit', async ev => {
   }
 });
 
+/* --- p366: o resgate da senha deixou de ser um clique.
+   Antes, qualquer pessoa que alcançasse a tela deste aparelho apertava
+   "Esqueci a senha", confirmava e entrava como admin com a senha de fábrica.
+   A porta dos fundos ficava aberta para quem só precisava chegar perto.
+   Agora o resgate pede uma prova, conferida na hora e de verdade: a senha da
+   central, quando existe central, porque é ela quem valida; sem central, o
+   token do cofre, que o GitHub confere ao abrir o repositório privado.
+   Sem nenhuma das duas ligações configuradas não há dado guardado a
+   proteger, e o resgate segue direto para a escolha da senha nova.
+   Em nenhum caso a senha volta a ser a de fábrica: o admin fica trancado até
+   alguém escrever a senha nova, e cada resgate entra no histórico. Cinco
+   provas erradas: dez minutos de espera. */
+const RESGATE_TR = 'blackbird.resgate.v1';
+const RESGATE_MAX = 5;
+const RESGATE_ESPERA = 10 * 60 * 1000;
+
+function resgateLer() {
+  try { const o = JSON.parse(localStorage.getItem(RESGATE_TR) || '{}'); return (o && typeof o === 'object') ? o : {}; }
+  catch (e) { return {}; }
+}
+function resgateGrava(o) { try { localStorage.setItem(RESGATE_TR, JSON.stringify(o)); } catch (e) {} }
+
+/* a prova da central: o servidor diz se a senha serve. Vale mais do que
+   comparar com a cópia guardada neste aparelho, porque quem chegou agora
+   não escreveu senha nenhuma antes. */
+async function resgateCentralOk(txt) {
+  const url = centralUrl();
+  if (!centralLigada()) return false;
+  try {
+    const r = await fetch(url, {
+      method: 'POST', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'ajustesEstado', payload: {}, token: String(txt || '') })
+    });
+    if (!r.ok) return false;
+    const j = await r.json();
+    return !!(j && j.ok === true);
+  } catch (e) { return false; }
+}
+
+/* a prova do cofre: o repositório é privado e só responde ao token certo. */
+async function resgateCofreOk(txt) {
+  const repo = String((DB.cfg || {}).ghRepo || '').trim();
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) return false;
+  try {
+    const r = await fetch(GH_API + '/repos/' + repo, {
+      headers: {
+        'Authorization': 'Bearer ' + String(txt || ''),
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28'
+      }
+    });
+    return r.ok;
+  } catch (e) { return false; }
+}
+
+/* tranca o admin e abre o cartão de senha nova. Enquanto ninguém escrever a
+   senha nova, ninguém entra — a senha de fábrica não volta. */
+function resgateTranca(qual) {
+  let u = (DB.usuarios || []).find(x => x && x.user === 'admin');
+  if (!u) {
+    u = JSON.parse(JSON.stringify(DEFAULT_USERS[0]));
+    u.user = 'admin';
+    DB.usuarios = DB.usuarios || [];
+    DB.usuarios.push(u);
+  }
+  u.hash = '!resgate';
+  u.hashX = '!resgate';
+  save();
+  try {
+    bbLog('Resgate da senha do admin — prova: ' + String(qual || 'sem ligação'), 'resgate');
+    sai();
+  } catch (e) {}
+  mostraNova(u);
+  const err = $('#gErr'); if (err) { err.textContent = ''; err.style.color = ''; }
+  toast('Agora escreva a senha nova do admin.', 'ok');
+}
+
+function resgateFim(ok, qual) {
+  if (!ok) {
+    const tr = resgateLer();
+    const n = Number(tr.n || 0) + 1;
+    if (n >= RESGATE_MAX) {
+      resgateGrava({ n: 0, ate: Date.now() + RESGATE_ESPERA });
+      dizErro('A prova não confere. Cinco tentativas: espere 10 minutos e tente de novo.');
+    } else {
+      resgateGrava({ n: n, ate: 0 });
+      dizErro('A prova não confere. Tentativa ' + n + ' de ' + RESGATE_MAX + '.');
+    }
+    return;
+  }
+  resgateGrava({ n: 0, ate: 0 });
+  resgateTranca(qual);
+}
+
+async function resgateSenha() {
+  const tr = resgateLer();
+  const ate = Number(tr.ate || 0);
+  if (ate > Date.now()) {
+    const min = Math.max(1, Math.ceil((ate - Date.now()) / 60000));
+    dizErro('Muitas tentativas. Espere ' + min + ' minuto(s) para tentar de novo.');
+    return;
+  }
+  if (!DB || !Array.isArray(DB.usuarios)) { dizErro('Não consegui abrir os dados deste aparelho. Recarregue a página.'); return; }
+
+  if (centralLigada()) {
+    const txt = window.prompt('Esqueceu a senha do admin?\n\nPara trocar, escreva a SENHA DA CENTRAL DO ATELIÊ — a mesma da aba Conexões.\n\nEla é conferida no servidor agora. A senha do admin não volta a ser a de fábrica: você escolhe uma nova na sequência.', '');
+    if (txt === null) return;
+    return resgateFim(await resgateCentralOk(txt), 'senha da central');
+  }
+  if (String((DB.cfg || {}).ghRepo || '').trim()) {
+    const txt = window.prompt('Esqueceu a senha do admin?\n\nPara trocar, cole o TOKEN DO GITHUB — o mesmo que abre o cofre dos dados.\n\nEle é conferido agora, no GitHub. A senha do admin não volta a ser a de fábrica: você escolhe uma nova na sequência.', '');
+    if (txt === null) return;
+    return resgateFim(await resgateCofreOk(txt), 'token do cofre');
+  }
+  const ok = window.confirm('Esqueceu a senha do admin?\n\nEste aparelho ainda não tem central nem cofre ligados, então não há dado guardado a proteger: você vai direto escolher uma senha nova.\n\nContinuar?');
+  return resgateFim(ok, 'sem ligações');
+}
+
 document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('#gReset');
   if (!b) return;
   ev.preventDefault();
-  const ok = window.confirm('Voltar a senha do usuário admin para "blackbird"?\n\nUse só se ninguém lembrar a senha. Os pedidos e os materiais continuam salvos.');
-  if (!ok) return;
-  if (!DB || !Array.isArray(DB.usuarios)) { dizErro('Não consegui abrir os dados deste aparelho. Recarregue a página.'); return; }
-  let u = DB.usuarios.find(x => x && x.user === 'admin');
-  if (!u) { u = JSON.parse(JSON.stringify(DEFAULT_USERS[0])); DB.usuarios.push(u); }
-  u.hash = DEFAULT_USERS[0].hash;
-  u.hashX = DEFAULT_USERS[0].hashX;
-  save();
-  try { sai(); } catch (e) {}
-  mostraEntrada();
-  const gu = $('#gUser'), gp = $('#gPass');
-  if (gu) gu.value = 'admin';
-  if (gp) { gp.value = 'blackbird'; gp.focus(); }
-  const err = $('#gErr');
-  if (err) err.textContent = '';
-  toast('Senha do admin voltou para a de fábrica. Vai pedir uma nova ao entrar.', 'ok');
+  resgateSenha();
 });
 
 /* ------- instalar no celular ------- */
@@ -21039,7 +21413,7 @@ function linkRastreio(o) {
    com o mesmo desenho: nome, subtítulo, o QR grande e a frase da câmera. */
 function cartaoQrLoja() {
   const u = ghLojaUrl();
-  if (!u) { toast('Escreva o repositório do site em Ajustes → GitHub', 'err'); return; }
+  if (!u) { toast('Escreva o repositório do site na aba Conexões', 'err'); return; }
   const c = (DB && DB.cfg) || {};
   const nome = String(c.nome || 'BLACK BIRD');
   const sub = String(c.sub || 'artigos têxteis · ateliê');
