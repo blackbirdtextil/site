@@ -433,9 +433,16 @@ html[data-tema="escuro"] .switch input:checked + i::after{background:var(--card)
 .side-body{padding:0 10px 10px}
 .peca-list{display:flex;flex-direction:column;gap:2px;margin-top:9px;max-height:calc(100vh - 290px);overflow:auto}
 .peca-item{
-  text-align:left;padding:9px 10px;border-radius:4px;border:1px solid transparent;
-  display:grid;gap:1px;
+  text-align:left;padding:8px 9px;border-radius:4px;border:1px solid transparent;
+  display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:9px;row-gap:1px;align-items:center;
 }
+/* p344: a foto de capa fica ao lado do nome, do jeito que a dona reconhece
+   a peça antes de ler. Peça sem foto ganha um quadradinho vazio, para a
+   lista não ficar torta. */
+.peca-item > *:not(.peca-foto){grid-column:2}
+.peca-foto{grid-row:1 / span 4;width:40px;height:40px;border-radius:6px;object-fit:cover;
+  border:1px solid var(--line);background:var(--card-2);display:block}
+.peca-foto.vazia{border-style:dashed}
 .peca-item:hover{background:var(--card-2)}
 .peca-item[aria-selected="true"]{background:var(--anil-soft);border-color:color-mix(in srgb,var(--anil) 22%,transparent)}
 .peca-item b{font-weight:500;font-size:13.5px;line-height:1.25;display:block}
@@ -1398,6 +1405,61 @@ html[data-tema="escuro"] .fchip b{background:var(--card-2);color:var(--ink)}
 .st-op.on{border-color:var(--anil);box-shadow:inset 0 0 0 1px var(--anil)}
 
 /* p338: a ficha do PDM com a foto de capa e a descrição */
+.st-op.sug{border-color:var(--anil);background:var(--anil-soft)}
+.st-sug{font-style:normal;font-size:11px;font-weight:600;color:var(--anil);letter-spacing:.02em}
+/* p349: o quadro das tarefas e a agenda do dia */
+.tag.mp-ok{background:var(--okBg);border-color:color-mix(in srgb,var(--ok) 30%,transparent);color:var(--ok)}
+.tag.mp-pe{background:var(--card-2);border-color:var(--line2);color:var(--ink-2)}
+.tf-board .kcol-body{min-height:90px;gap:7px}
+.tf-card{background:var(--card-2);border:1px solid var(--line);border-left:3px solid var(--line2);
+  border-radius:6px;padding:8px 9px;display:flex;flex-direction:column;gap:2px;cursor:grab}
+.tf-card:hover{border-color:var(--line2);background:var(--card)}
+.tf-card b{font-weight:600;font-size:13.5px;line-height:1.3;overflow-wrap:anywhere}
+.tf-card .tf-m{font-size:11.5px;color:var(--muted)}
+.tf-card .tf-h{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--anil)}
+.tf-card.c-fazendo{border-left-color:var(--mostarda)}
+.tf-card.c-feito{border-left-color:var(--ok);opacity:.75}
+.tf-card.c-mural{border-left-color:var(--anil)}
+.tf-card.urg{border-left-color:var(--carmim)}
+.ag-lin{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;padding:7px 8px;
+  border:0;border-bottom:1px solid var(--line);background:none;font:inherit}
+.ag-lin:hover{background:var(--card-2)}
+.ag-h{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--anil);min-width:74px}
+.ag-t{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}
+.ag-q{font-size:11.5px;color:var(--muted)}
+.ag-semsol{font-size:13px;color:var(--ink-2);padding:8px 8px 2px}
+.ag-atras{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ag-atras>b{font-size:12px;color:var(--carmim)}
+.ag-at{font:inherit;font-size:12px;padding:3px 9px;border-radius:20px;border:1px solid var(--line);
+  background:var(--carmim-soft);color:var(--carmim);cursor:pointer}
+.ag-at span{opacity:.75;margin-left:5px}
+.ag-depois{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.ag-dia{font:inherit;display:flex;flex-direction:column;align-items:center;padding:6px 10px;border-radius:8px;
+  border:1px solid var(--line);background:var(--card-2);cursor:pointer;min-width:74px}
+.ag-dia b{font-size:11.5px;font-weight:600}
+.ag-dia span{font-family:var(--mono);font-size:14px;font-weight:700;color:var(--anil)}
+.rej-topo{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+.rej-lin{display:flex;gap:9px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(128,128,128,.2)}
+.rej-nm{flex:1;min-width:0;overflow-wrap:anywhere}
+.rej-pr{display:flex;gap:7px;align-items:center;white-space:nowrap;font-family:var(--mono);font-size:12.5px}
+.rej-pr i{font-style:normal;color:var(--muted)}
+.rej-pr b{font-weight:600;color:var(--muted)}
+.rej-pr .rej-novo{color:var(--ink);font-weight:700}
+.pdm-tabs{margin:0 0 12px}
+.pg-row{display:flex;align-items:center;gap:8px;padding:8px 8px;border-bottom:1px solid var(--line);
+  flex-wrap:wrap;border-radius:5px}
+.pg-row:hover{background:var(--card-2)}
+.pg-sub{margin-left:22px;border-left:2px solid var(--line2);padding-left:10px}
+.pg-ico{width:14px;color:var(--muted);flex:none;font-size:12px}
+.pg-nome{flex:1;min-width:120px;overflow-wrap:anywhere}
+.pg-cnt{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.pg-lista{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card)}
+.pg-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pg-chip{font-size:12px;padding:3px 8px;border:1px solid var(--line);border-radius:20px;background:var(--card-2);color:var(--ink-2)}
+.pg-sel{font-size:12.5px;min-height:30px;padding:2px 6px;max-width:190px}
+.pdm-pref{border:1px solid var(--line);border-radius:6px;background:var(--card-2);padding:12px 14px;margin:10px 0}
+.pdm-lin{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13.5px;flex-wrap:wrap}
+.pdm-lin input[type=checkbox]{width:17px;height:17px}
 .pdm-item{display:flex;align-items:center;gap:9px;min-width:0}
 .pdm-foto{width:42px;height:42px;flex:none;border-radius:4px;object-fit:cover;border:1px solid var(--line);background:var(--card-2)}
 .pdm-foto.vazia{display:grid;place-items:center;font-size:9px;color:var(--muted);text-align:center;line-height:1.1}
@@ -4792,6 +4854,7 @@ function viewPecas() {
             const pr = precoPeca(x, v0);
             const esg = esgotada(x);
             return `<button class="peca-item" data-act="pecaSel" data-id="${x.id}" aria-selected="${x.id === p.id}">
+              ${x.foto ? `<img class="peca-foto" src="${x.foto}" alt="" loading="lazy">` : '<span class="peca-foto vazia" aria-hidden="true"></span>'}
               <b>${esc(x.nome)}</b>
               <span>${esc(x.grupo || 'sem grupo')} · ${(x.variacoes || []).length} var.</span>
               <span class="preco">${R(pr.preco)}</span>
@@ -4861,7 +4924,7 @@ function pdmTabela(q) {
   const l = pdmLinhas(q);
   if (!l.length) return '<p class="hint" style="padding:10px">Nenhuma peça com esse código, nome ou tecido.</p>';
   return `<div class="tbl-card"><table class="tbl">
-    <thead><tr><th>Código</th><th>Peça</th><th>Grupo</th><th>Tecido</th><th>Cor</th><th>Medidas</th><th class="r">m/peça</th><th class="r">Preço</th></tr></thead>
+    <thead><tr><th>Código</th><th>Peça</th><th>Grupo</th><th>Pasta no PDM</th><th>Tecido</th><th>Cor</th><th>Medidas</th><th class="r">m/peça</th><th class="r">Preço</th></tr></thead>
     <tbody>${l.map(p => {
       const pr = precoPeca(p, (p.variacoes || [])[0]);
       const med = (p.comprimento || p.largura) ? Q(p.comprimento, 1) + ' × ' + Q(p.largura, 1) + ' cm' : '—';
@@ -4869,9 +4932,10 @@ function pdmTabela(q) {
         <td><b>${esc(p.codigo || '—')}</b></td>
         <td data-l="Peça"><div class="pdm-item">
           ${p.foto ? `<img class="pdm-foto" src="${p.foto}" alt="">` : '<span class="pdm-foto vazia">sem foto</span>'}
-          <div class="pdm-txt"><b>${esc(p.nome || 'sem nome')}</b><span>${esc(pdmDescricao(p))}</span></div>
+          <div class="pdm-txt"><b>${esc(pdmRotulo(p))}</b><span>${esc(pdmDescricao(p))}</span></div>
         </div></td>
         <td>${esc(p.grupo || '—')}</td>
+        <td data-l="Pasta">${pdmSeletorPasta(p)}</td>
         <td>${esc(p.composicao || '—')}</td>
         <td>${esc(p.cor || '—')}</td>
         <td>${med}</td>
@@ -4881,7 +4945,19 @@ function pdmTabela(q) {
     }).join('')}</tbody>
   </table></div>`;
 }
-function abrePdm() {
+function pdmSeletorPasta(p) {
+  const gs = pdmGrupos();
+  const atual = pdmGrupoDePeca(p);
+  const raizes = gs.filter(g => !g.pai);
+  const op = (g, dentro) => `<option value="${g.id}"${atual && atual.id === g.id ? ' selected' : ''}>${dentro ? '— ' : ''}${esc(g.nome)}</option>`
+    + gs.filter(x => x.pai === g.id).map(k => op(k, true)).join('');
+  return `<select class="field pg-sel" data-pgp="${esc(p.id)}" aria-label="Pasta desta peça">
+    <option value=""${atual ? '' : ' selected'}>sem pasta</option>
+    ${raizes.map(g => op(g, false)).join('')}
+  </select>`;
+}
+
+function pdmFichasAntigas() {
   MOD.tipo = 'pdm';
   abreModal(`${cabecalhoModal('PDM · as peças do ateliê', 'Cada ficha com foto de capa, descrição, medidas e preço')}
     <div class="modal-body">
@@ -5143,12 +5219,30 @@ function opcoesInsumo(sel, vazio) {
 /* p213: a transportadora e sempre os Correios, PAC ou Sedex, ou a entrega
    na mao, no atelie. Nao ha outra. O texto antigo, escrito a mao, e
    convertido para uma destas tres opcoes quando a tela abre. */
-const TRANSP = ['Correios PAC', 'Correios Sedex', 'Entrega presencial no ateliê'];
+/* p350: quem leva o pedido é o Melhor Envio ou os Correios. O Melhor Envio
+   compra a etiqueta no PAC ou no SEDEX e manda o código de rastreio para
+   cá; os Correios são o caminho direto. Retirar no ateliê não é envio:
+   é a cliente buscando, e por isso fica separado, sem frete. */
+const TRANSP = [
+  'Melhor Envio · PAC',
+  'Melhor Envio · SEDEX',
+  'Correios PAC',
+  'Correios Sedex',
+  'Retirar no ateliê (sem frete)'
+];
 function transpAtual(v) {
   const s = String(v || '');
-  if (/sedex/i.test(s)) return 'Correios Sedex';
-  if (/presenc|retirad|mao|mão|balc/i.test(s)) return 'Entrega presencial no ateliê';
-  return 'Correios PAC';
+  const sedex = /sedex|express/i.test(s);
+  if (/presenc|retirad|retirar|mao|mão|balc/i.test(s)) return 'Retirar no ateliê (sem frete)';
+  if (/melhor/i.test(s)) return sedex ? 'Melhor Envio · SEDEX' : 'Melhor Envio · PAC';
+  return sedex ? 'Correios Sedex' : 'Correios PAC';
+}
+/* quem leva, em uma palavra, para a etiqueta e para o rastreio */
+function transpQuem(v) {
+  const s = String(v || '');
+  if (/melhor/i.test(s)) return 'melhor';
+  if (/retirar|presenc|mao|mão|balc/i.test(s)) return 'retirada';
+  return 'correios';
 }
 function transpOpcoes(v) {
   const a = transpAtual(v);
@@ -5582,6 +5676,26 @@ function gruposEtapa(lista) {
   return fora;
 }
 
+/* p351: o Mercado Pago avisa a central quando o pagamento é aprovado. A
+   central guarda a resposta no pedido, e aqui ela vira uma frase curta. */
+function mpFrase(o) {
+  const st = String((o && o.mpStatus) || '').toLowerCase();
+  if (!st) return '';
+  if (st === 'aprovado' || st === 'approved' || st === 'pago') return 'Pix ou cartão aprovados pelo Mercado Pago';
+  if (st === 'pendente') return 'Esperando o Mercado Pago responder';
+  if (st === 'recusado' || st === 'rejected') return 'O Mercado Pago recusou o pagamento';
+  if (st === 'cancelado' || st === 'cancelled') return 'Pagamento cancelado no Mercado Pago';
+  return 'Mercado Pago: ' + st;
+}
+
+function mpChip(o) {
+  const st = String((o && o.mpStatus) || '').toLowerCase();
+  if (!st) return '';
+  const ok = (st === 'aprovado' || st === 'approved' || st === 'pago');
+  const ruim = (st === 'recusado' || st === 'rejected' || st === 'cancelado' || st === 'cancelled');
+  return `<span class="tag ${ok ? 'mp-ok' : (ruim ? 'late' : 'mp-pe')}" title="${esc(mpFrase(o))}">${ok ? 'MP aprovado' : (ruim ? 'MP recusou' : 'MP esperando')}</span>`;
+}
+
 function cardPedido(o, mob) {
   const pi = prazoInfo(o);
   const pa = paradoInfo(o);
@@ -5612,15 +5726,13 @@ function cardPedido(o, mob) {
       ${ads ? `<span class="tag">+${ads} adic.</span>` : ''}
       <button class="st-btn" data-act="statusAbre" data-id="${o.id}" aria-label="Mudar a situação deste pedido">situação</button>
       <span class="chip ${st}" style="font-size:11px;padding:0 7px">${st === 'pago' ? 'recebido' : st === 'parcial' ? 'parcial' : 'a receber'}</span>
+      ${mpChip(o)}
       <span class="prazo ${pi.cls ? 'late-txt' : ''}">${esc(pi.texto)}</span>
       ${pa ? `<span class="tag late-txt" title="Nenhum degrau novo há ${pa.dias} dias">${esc(pa.texto)}</span>` : ''}
     </div>
-    ${mob ? '' : `<div class="card-move">
-      ${o.status !== 'aguardando' ? `<button data-act="mover" data-id="${o.id}" data-para="${o.status === 'concluido' ? 'andamento' : 'aguardando'}">${ICON.l} voltar</button>` : ''}
-      ${o.status !== 'concluido' ? `<button data-act="mover" data-id="${o.id}" data-para="${o.status === 'aguardando' ? 'andamento' : 'concluido'}">${o.status === 'aguardando' ? 'iniciar' : 'concluir'} ${ICON.r}</button>` : ''}
-      <!-- p336: as setinhas de subir e descer saíram do cartão. Quem muda o
-           pedido de coluna é o arrastar. -->
-    </div>`}
+    <!-- p343: as setas grandes saíram de vez. Quem muda o pedido de coluna é
+         o arrastar no computador ou o botão "situação" no celular, e os dois
+         abrem a mesma pergunta: onde o pedido está de verdade. -->
   </article>`;
 }
 
@@ -5813,12 +5925,175 @@ function viewTarefas() {
   viewTarefasAntiga();
   const alvo = $('#viewTarefas');
   if (!alvo) return;
+  /* p349: as tarefas e os recados viram um quadro só, com a agenda do dia
+     em cima. É o Trello e o Google Agenda numa tela só, com as palavras
+     do ateliê. */
+  const cima = document.createElement('div');
+  cima.style.margin = '0 0 13px';
+  cima.innerHTML = painelAgendaDia();
+  alvo.insertBefore(cima, alvo.firstChild);
+
   const caixa = document.createElement('div');
   caixa.className = 'panel';
   caixa.style.marginTop = '13px';
-  caixa.innerHTML = '<div class="panel-head"><h2>Mural</h2><span class="sub">recados do ateliê</span></div><div class="panel-body" id="muralBox"></div>';
+  caixa.innerHTML = '<div class="panel-head"><h2>Quadro do ateliê</h2><span class="sub">arraste o cartão para mudar de coluna</span></div>'
+    + '<div class="panel-body">' + painelQuadroTarefas() + '</div>';
   alvo.appendChild(caixa);
-  viewMural('#muralBox');
+  ligaDropTf();
+}
+
+/* ---------- a agenda do dia, do jeito do Google Agenda ---------- */
+function tfColuna(t) {
+  if (!t) return 'afazer';
+  if (t.feito) return 'feito';
+  const c = String(t.col || '');
+  return (c === 'fazendo' || c === 'feito') ? c : 'afazer';
+}
+
+function tfHora(t) { return String((t && (t.hora || t.horaInicio)) || '').slice(0, 5); }
+function tfHoraFim(t) { return String((t && (t.horaFim || t.horaTermino)) || '').slice(0, 5); }
+
+function painelAgendaDia() {
+  const hoje = todayISO();
+  const vivas = (DB.tarefas || []).filter(t => t && !t.lixado);
+  const doDia = vivas.filter(t => !t.feito && String(t.prazo || '') === hoje);
+  const semHora = doDia.filter(t => !tfHora(t));
+  const comHora = doDia.filter(t => tfHora(t)).sort((a, b) => tfHora(a).localeCompare(tfHora(b)));
+  const atrasadas = vivas.filter(t => !t.feito && t.prazo && t.prazo < hoje)
+    .sort((a, b) => String(a.prazo).localeCompare(String(b.prazo)));
+
+  /* os próximos dias, só para ela saber o que vem */
+  const proximos = [];
+  for (let i = 1; i <= 6; i++) {
+    const d = (function () {
+      const x = new Date(hoje + 'T12:00:00');
+      x.setDate(x.getDate() + i);
+      return x.toISOString().slice(0, 10);
+    })();
+    const n = vivas.filter(t => !t.feito && String(t.prazo || '') === d).length;
+    if (n) proximos.push({ d: d, n: n });
+  }
+
+  const linha = (t) => `<button class="ag-lin" data-act="tarefaAbrir" data-id="${t.id}">
+    <span class="ag-h">${tfHora(t) ? esc(tfHora(t)) + (tfHoraFim(t) ? '–' + esc(tfHoraFim(t)) : '') : 'o dia'}</span>
+    <span class="ag-t">${esc(t.texto || 'sem nome')}${t.urgente ? ' <b class="selo-urg">urgente</b>' : ''}</span>
+    <span class="ag-q">${esc(nomeResp(t.resp) || '')}</span>
+  </button>`;
+
+  return `<div class="panel">
+    <div class="panel-head"><h2>Hoje · ${fmtD(hoje)}</h2>
+      <span class="sub">${doDia.length ? doDia.length + ' compromisso(s)' : 'nada marcado para hoje'}</span>
+      <button class="btn btn-sm" data-act="tarefaNova">${ICON.plus} Compromisso</button>
+    </div>
+    <div class="panel-body">
+      ${comHora.length || semHora.length
+        ? `${comHora.map(linha).join('')}${semHora.length ? `<div class="ag-semsol">sem hora: ${semHora.map(t => esc(t.texto || '')).join(' · ')}</div>` : ''}`
+        : '<p class="hint" style="margin:0">Dia livre. Toque em “Compromisso” para marcar o primeiro — com hora, se tiver.</p>'}
+      ${atrasadas.length ? `<div class="ag-atras">
+        <b>${atrasadas.length} atrasada(s)</b>
+        ${atrasadas.slice(0, 5).map(t => `<button class="ag-at" data-act="tarefaAbrir" data-id="${t.id}">${esc(t.texto || '')} <span>${fmtD(t.prazo)}</span></button>`).join('')}
+      </div>` : ''}
+      ${proximos.length ? `<div class="ag-depois">${proximos.map(p => `<button class="ag-dia" data-act="agDia" data-k="${p.d}"><b>${fmtD(p.d)}</b><span>${p.n}</span></button>`).join('')}</div>` : ''}
+    </div>
+  </div>`;
+}
+
+/* ---------- o quadro: tarefas e recados juntos ---------- */
+const TFCOLS = [
+  { k: 'recado', n: 'Recados', cor: 'var(--anil)', d: 'o que apareceu e ainda não virou tarefa' },
+  { k: 'afazer', n: 'A fazer', cor: 'var(--ink-2)', d: 'está na fila' },
+  { k: 'fazendo', n: 'Fazendo', cor: 'var(--mostarda)', d: 'está na mão agora' },
+  { k: 'feito', n: 'Feito', cor: 'var(--ok)', d: 'já resolvido' }
+];
+
+function cardTfTarefa(t) {
+  const h = tfHora(t);
+  return `<article class="tf-card c-${tfColuna(t)}${t.urgente && !t.feito ? ' urg' : ''}" draggable="true" data-t="t" data-id="${t.id}" data-act="tfAbrir" tabindex="0">
+    ${h ? `<span class="tf-h">${esc(h)}${tfHoraFim(t) ? '–' + esc(tfHoraFim(t)) : ''}</span>` : ''}
+    <b>${esc(t.texto || 'sem nome')}</b>
+    <span class="tf-m">${esc(nomeResp(t.resp) || 'sem dono')}${t.prazo && !t.feito ? ' · ' + fmtD(t.prazo) : ''}</span>
+  </article>`;
+}
+
+function cardTfMural(x) {
+  const resp = Array.isArray(x.respostas) ? x.respostas : [];
+  return `<article class="tf-card c-mural" draggable="true" data-t="m" data-id="${x.id}" data-act="tfAbrir" tabindex="0">
+    <b>${esc(x.texto || 'sem texto')}</b>
+    <span class="tf-m">${esc(x.autor || '—')}${resp.length ? ' · ' + resp.length + ' resposta(s)' : ''}</span>
+  </article>`;
+}
+
+function painelQuadroTarefas() {
+  const tars = (DB.tarefas || []).filter(t => t && !t.lixado);
+  const mur = (DB.mural || []).filter(x => x && !x.lixado);
+  const porCol = (k) => {
+    if (k === 'recado') return mur.filter(x => (x.col || 'recado') === 'recado').map(cardTfMural).join('');
+    const a = tars.filter(t => tfColuna(t) === k).map(cardTfTarefa);
+    const b = k === 'feito'
+      ? mur.filter(x => (x.col || 'recado') === 'feito').map(cardTfMural)
+      : (k === 'fazendo' ? mur.filter(x => (x.col || 'recado') === 'fazendo').map(cardTfMural) : []);
+    return a.join('') + b.join('');
+  };
+  return `<div class="board tf-board">
+    ${TFCOLS.map(c => {
+      const corpo = porCol(c.k);
+      const n = (corpo.match(/class="tf-card/g) || []).length;
+      return `<section class="kcol" data-tfk="${c.k}">
+        <div class="kcol-head"><span class="bar" style="background:${c.cor}"></span>
+          <h2>${c.n}</h2><span class="cnt">${n}</span>
+          ${c.k === 'recado' ? `<button class="btn btn-2 btn-sm" data-act="muralNovo" data-col="recado" title="Escrever um recado">${ICON.plus}</button>` : ''}
+          ${c.k === 'afazer' ? `<button class="btn btn-2 btn-sm" data-act="tarefaNova" title="Nova tarefa">${ICON.plus}</button>` : ''}
+        </div>
+        <div class="kcol-body" data-tfdrop="${c.k}">
+          ${corpo || `<p class="hint" style="margin:6px 3px">${esc(c.d)}</p>`}
+        </div>
+      </section>`;
+    }).join('')}
+  </div>
+  <p class="hint mt12">O cartão é a tarefa e o recado na mesma rua: da esquerda para a direita, o que era recado vira tarefa, o que estava na fila entra na mão e o que terminou fica no fim. No computador dá para arrastar; no celular, toque no cartão e mude a coluna na janela.</p>`;
+}
+
+function ligaDropTf() {
+  if (window.matchMedia('(max-width:760px)').matches) return;
+  let arrastando = null;
+  $$('.tf-card').forEach(c => {
+    c.addEventListener('dragstart', e => { arrastando = { t: c.dataset.t, id: c.dataset.id }; e.dataTransfer.setData('text/plain', c.dataset.id); e.dataTransfer.effectAllowed = 'move'; });
+    c.addEventListener('dragend', () => { arrastando = null; $$('.kcol').forEach(k => k.classList.remove('drop')); });
+  });
+  $$('[data-tfdrop]').forEach(k => {
+    k.addEventListener('dragover', e => { e.preventDefault(); k.closest('.kcol').classList.add('drop'); });
+    k.addEventListener('dragleave', () => k.closest('.kcol').classList.remove('drop'));
+    k.addEventListener('drop', e => {
+      e.preventDefault();
+      const col = k.closest('.kcol'); if (col) col.classList.remove('drop');
+      const id = e.dataTransfer.getData('text/plain') || (arrastando && arrastando.id);
+      const tipo = (arrastando && arrastando.t) || 't';
+      if (id) tfMover(tipo, id, k.dataset.tfdrop);
+    });
+  });
+}
+
+function tfMover(tipo, id, para) {
+  if (tipo === 'm') { moveMural(id, para === 'afazer' ? 'recado' : para); if (S.view === 'tarefas') viewTarefas(); return; }
+  const t = (DB.tarefas || []).find(x => x && x.id === id);
+  if (!t) return;
+  if (para === 'feito') {
+    t.feito = true;
+    t.feitoEm = todayISO();
+    t.col = 'feito';
+  } else if (para === 'recado') {
+    /* uma tarefa que volta para os recados vira recado de verdade */
+    DB.mural = DB.mural || [];
+    DB.mural.push({ id: uid('m'), texto: t.texto || 'sem texto', autor: nomeResp(t.resp) || 'eu mesma', em: todayISO() + 'T12:00', col: 'recado', respostas: [] });
+    t.lixado = true;
+  } else {
+    t.feito = false;
+    t.feitoEm = '';
+    t.col = para;
+  }
+  save();
+  if (S.view === 'tarefas') viewTarefas();
+  toast('Cartão movido', 'ok');
 }
 
 function viewTarefasAntiga() {
@@ -6352,7 +6627,11 @@ function ligaDrop() {
     k.addEventListener('drop', e => {
       e.preventDefault(); k.classList.remove('drop');
       const id = e.dataTransfer.getData('text/plain') || arrastando;
-      if (id) moveStatus(id, k.dataset.status);
+      const o = (DB.pedidos || []).find(x => x && x.id === id);
+      /* p343: soltar o cartão num lugar não muda o pedido sozinho. A janela
+         abre com a coluna que ela escolheu já marcada, e só vale quando
+         confirmar. Assim o quadro e a situação nunca discordam. */
+      if (id && o && o.status !== k.dataset.status) statusAbre(id, k.dataset.status);
     });
   });
 }
@@ -6366,14 +6645,17 @@ function descricaoStatus(k) {
   return 'Pronto e entregue. Sai da fila de produção.';
 }
 
-function statusAbre(id) {
+function statusAbre(id, soltou) {
   const o = DB.pedidos.find(x => x.id === id);
   if (!o) return;
+  const alvo = soltou || o.status;
+  const nomeAlvo = ((COLS.find(c => c.k === alvo) || {}).nome) || '';
   abreModal(`${cabecalhoModal('Situação do pedido', esc((o.cliente || 'sem nome') + ' · ' + R(totalPedido(o))))}
     <div class="modal-body">
+      ${soltou ? `<div class="notice" style="margin:0 0 12px"><span>Você soltou o cartão em <b>${esc(nomeAlvo)}</b>. Confirme abaixo onde o pedido está de verdade: a coluna, o rastreio da cliente e a ficha da produção mudam juntos.</span></div>` : ''}
       <p class="hint" style="margin:0 0 10px">O pedido fica na coluna que você escolher aqui. Vale para o Studio todo, não é só a coluna do quadro.</p>
-      ${COLS.map(c => `<button class="st-op${o.status === c.k ? ' on' : ''}" data-act="statusPoe" data-id="${o.id}" data-k="${c.k}"${o.status === c.k ? ' aria-current="true"' : ''}>
-        <b>${esc(c.nome)}</b><span>${esc(descricaoStatus(c.k))}</span>
+      ${COLS.map(c => `<button class="st-op${o.status === c.k ? ' on' : (alvo === c.k ? ' sug' : '')}" data-act="statusPoe" data-id="${o.id}" data-k="${c.k}"${o.status === c.k ? ' aria-current="true"' : ''}>
+        <b>${esc(c.nome)}${alvo === c.k && o.status !== c.k ? ' <i class="st-sug">onde você soltou</i>' : ''}</b><span>${esc(descricaoStatus(c.k))}</span>
       </button>`).join('')}
     </div>
     <div class="modal-foot"><span class="sp"></span><button class="btn btn-2" data-act="fechar">Fechar</button></div>`);
@@ -6425,6 +6707,16 @@ function renderTarefa() {
         <div><label class="lbl">Até quando</label><input type="date" class="field" id="tfPrazo" value="${d.prazo || ''}"></div>
       </div>
 
+      <div class="fgrid mt12">
+        <div><label class="lbl">Começa às</label><input type="time" class="field" id="tfHora" value="${esc(tfHora(d))}"></div>
+        <div><label class="lbl">Termina às</label><input type="time" class="field" id="tfHoraFim" value="${esc(tfHoraFim(d))}"></div>
+        <div><label class="lbl">Em que coluna</label>
+          <select class="sel" id="tfCol">
+            ${TFCOLS.filter(c => c.k !== 'recado').map(c => `<option value="${c.k}"${tfColuna(d) === c.k ? ' selected' : ''}>${c.n}</option>`).join('')}
+          </select></div>
+      </div>
+      <p class="hint">A hora é opcional. Com hora, o compromisso aparece na agenda do dia, na ordem do relógio.</p>
+
       <label class="lbl mt12">É urgente?</label>
       <select class="sel" id="tfUrgente">
         <option value="0"${!d.urgente ? ' selected' : ''}>Não</option>
@@ -6459,6 +6751,12 @@ function salvaTarefa() {
   d.prazo = String((($('#tfPrazo') || {}).value) || '');
   d.urgente = String((($('#tfUrgente') || {}).value) || '0') === '1';
   d.obs = String((($('#tfObs') || {}).value) || '').trim();
+  d.hora = String((($('#tfHora') || {}).value) || '').slice(0, 5);
+  d.horaFim = String((($('#tfHoraFim') || {}).value) || '').slice(0, 5);
+  const col = String((($('#tfCol') || {}).value) || '');
+  if (col) d.col = col;
+  if (d.col === 'feito') { d.feito = true; if (!d.feitoEm) d.feitoEm = todayISO(); }
+  else if (col) d.feito = false;
   if (!d.criadoEm) d.criadoEm = todayISO();
   DB.tarefas = DB.tarefas || [];
   const eu = (DB.tarefas || []).findIndex(x => x && x.id === d.id);
@@ -10809,6 +11107,10 @@ function salvaPedido() {
   if (d.status !== 'concluido') d.concluidoEm = '';
   if (d.status === 'andamento' || d.status === 'concluido') marcaInicio(d);
   if (d.status === 'concluido') marcaFim(d);
+  /* p350: a situação e o degrau contam a mesma história. Pedido concluído
+     é pedido entregue; ninguém precisa marcar duas vezes. */
+  if (d.status === 'concluido' && etapaDe(d) !== 'entregue') marcaEtapa(d, 'entregue');
+  if (d.status === 'andamento' && etapaDe(d) === 'recebido') marcaEtapa(d, 'producao');
   else { d.realFim = ''; d.custoReal = 0; }
   /* a cliente escritas no pedido vira ficha no banco, e o pedido
      fica ligado a ela: e por esse fio que o histórico de compra existe */
@@ -11019,11 +11321,319 @@ function pdmCaixa(d) {
   </div>`;
 }
 
-function abrePdm() {
+
+/* ============================================================
+   p345 — o PDM completo
+   O PDM e o cadastro de tudo que o atelie faz: as pecas, as pastas
+   (grupos e sub-grupos) e o jeito de escrever os nomes. E a mesma ideia
+   do ERP grande, so que com as palavras do atelie.
+   ============================================================ */
+function pdmDados() {
+  const c = DB.cfg = DB.cfg || {};
+  if (!c.pdm || typeof c.pdm !== 'object') c.pdm = {};
+  const d = c.pdm;
+  if (!Array.isArray(d.grupos)) d.grupos = [];
+  if (!d.nomeRegra || typeof d.nomeRegra !== 'object') {
+    d.nomeRegra = { maiusculas: false, codigo: false, grupo: false, sep: ' · ' };
+  }
+  return d;
+}
+
+function pdmGrupos() { return pdmDados().grupos; }
+
+/* Na primeira vez, as pastas nascem dos grupos que as pecas ja tinham
+   escritos na ficha. Ninguem precisa cadastrar de novo o que ja existe. */
+function pdmSemeia() {
+  const d = pdmDados();
+  if (d.semeado) return;
+  const nomes = [];
+  (DB.pecas || []).forEach(p => {
+    const g = String((p && p.grupo) || '').trim();
+    if (g && !nomes.some(n => n.toLowerCase() === g.toLowerCase())) nomes.push(g);
+  });
+  nomes.forEach(n => {
+    if (!d.grupos.some(g => !g.pai && String(g.nome || '').toLowerCase() === n.toLowerCase())) {
+      d.grupos.push({ id: uid('g'), nome: n, pai: '', em: todayISO() });
+    }
+  });
+  d.semeado = true;
+  save();
+}
+
+function pdmGrupoPorId(id) { return pdmGrupos().find(g => g.id === id) || null; }
+function pdmGrupoDePeca(p) {
+  const g = p && p.grupoId ? pdmGrupoPorId(p.grupoId) : null;
+  if (g) return g;
+  const nome = String((p && p.grupo) || '').trim().toLowerCase();
+  if (!nome) return null;
+  return pdmGrupos().find(x => String(x.nome || '').toLowerCase() === nome) || null;
+}
+function pdmNomeGrupo(g) {
+  if (!g) return 'sem pasta';
+  const pai = g.pai ? pdmGrupoPorId(g.pai) : null;
+  return pai ? String(pai.nome) + ' / ' + String(g.nome) : String(g.nome);
+}
+function pdmPecasDa(g) {
+  return (DB.pecas || []).filter(p => p && !p.lixado && pdmGrupoDePeca(p) === g);
+}
+function pdmSemPasta() {
+  return (DB.pecas || []).filter(p => p && !p.lixado && !pdmGrupoDePeca(p));
+}
+
+/* o nome que a lista, a etiqueta e a busca mostram, do jeito que ela preferiu */
+function pdmRotulo(p) {
+  const r = pdmDados().nomeRegra;
+  let nome = String((p && p.nome) || 'sem nome');
+  if (r.maiusculas) nome = nome.toUpperCase();
+  const partes = [];
+  if (r.grupo) {
+    const g = pdmGrupoDePeca(p);
+    if (g) partes.push(pdmNomeGrupo(g));
+  }
+  if (r.codigo && p && p.codigo) partes.push(String(p.codigo));
+  partes.push(nome);
+  return partes.join(String(r.sep || ' · '));
+}
+
+/* ---------------- a janela */
+function abrePdm(aba) {
+  MOD.tipo = 'pdm';
+  pdmSemeia();
+  S.pdmAba = aba || S.pdmAba || 'pecas';
+  abreModal(`${cabecalhoModal('PDM · o cadastro do ateliê', 'peças, grupos, sub-grupos e o jeito de nomear')}
+    <div class="modal-body">
+      <div class="seg pdm-tabs" role="tablist">
+        <button data-act="pdmAba" data-k="pecas" role="tab" aria-selected="${S.pdmAba === 'pecas'}">Peças</button>
+        <button data-act="pdmAba" data-k="grupos" role="tab" aria-selected="${S.pdmAba === 'grupos'}">Grupos e sub-grupos</button>
+        <button data-act="pdmAba" data-k="nomes" role="tab" aria-selected="${S.pdmAba === 'nomes'}">Nomes</button>
+      </div>
+      <div id="pdmCorpo">${pdmCorpo()}</div>
+    </div>
+    <div class="modal-foot"><span class="sp"></span><button class="btn btn-2" data-act="fechar">Fechar</button></div>`, true);
+  pdmLiga();
+}
+
+function pdmCorpo() {
+  pdmSemeia();
+  const a = S.pdmAba || 'pecas';
+  if (a === 'grupos') return pdmAbaGrupos();
+  if (a === 'nomes') return pdmAbaNomes();
+  return pdmAbaPecas();
+}
+
+function pdmTrocaAba(k) {
+  S.pdmAba = k || 'pecas';
+  const c = $('#pdmCorpo');
+  if (c) c.innerHTML = pdmCorpo();
+  pdmLiga();
+}
+
+function pdmLiga() {
+  const c = $('#pdmCorpo');
+  if (!c) return;
+  c.oninput = function (ev) {
+    const t = ev.target;
+    if (!t) return;
+    if (t.id === 'pdmQ') {
+      const corpo = $('#pdmLista');
+      if (corpo) corpo.innerHTML = pdmTabela(t.value);
+    }
+    if (t.id === 'pdmRegSep' || t.id === 'pdmRegMai' || t.id === 'pdmRegCod' || t.id === 'pdmRegGru') pdmRegPreview();
+  };
+  c.onchange = function (ev) {
+    const t = ev.target;
+    if (!t) return;
+    if (t.dataset && t.dataset.pgp) { pdmPoeGrupo(t.dataset.pgp, t.value); }
+  };
+}
+
+/* ---------------- aba 1: as peças */
+function pdmAbaPecas() {
+  const total = (DB.pecas || []).filter(p => p && !p.lixado).length;
+  return `
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px">
+      <input class="field" id="pdmQ" placeholder="Código, nome ou tecido" style="max-width:240px" autocomplete="off">
+      <button class="btn btn-2 btn-sm" data-act="pdmCsv">Baixar a lista</button>
+      <span class="hint" style="margin:0;align-self:center">${total} peça(s) no cadastro · escolha a pasta de cada uma na última coluna</span>
+    </div>
+    <div id="pdmLista">${pdmTabela('')}</div>`;
+}
+
+/* ---------------- aba 2: as pastas */
+function pdmAbaGrupos() {
+  const gs = pdmGrupos();
+  const raizes = gs.filter(g => !g.pai);
+  const novo = S.pdmNovo;
+  const ren = S.pdmRen;
+  const linha = (g, sub) => {
+    const n = pdmPecasDa(g).length;
+    const kids = !sub ? gs.filter(x => x.pai === g.id) : [];
+    const editando = ren === g.id;
+    return `
+    <div class="pg-row${sub ? ' pg-sub' : ''}">
+      <span class="pg-ico" aria-hidden="true">${sub ? '↳' : '▸'}</span>
+      ${editando
+        ? `<input class="field pg-nome" id="pdmRenIn" value="${esc(g.nome)}" aria-label="Nome da pasta">
+           <button class="btn btn-sm" data-act="pdmRenSalva" data-id="${g.id}">Salvar</button>
+           <button class="btn btn-2 btn-sm" data-act="pdmRenCancela">Cancelar</button>`
+        : `<b class="pg-nome">${esc(g.nome)}</b>
+           <span class="pg-cnt">${n} peça(s)</span>
+           ${sub ? '' : `<button class="btn btn-2 btn-sm" data-act="pdmNovoSub" data-id="${g.id}" title="Criar uma pasta dentro desta">+ sub</button>`}
+           <button class="btn btn-2 btn-sm" data-act="pdmRenomeia" data-id="${g.id}">Renomear</button>
+           <button class="btn btn-2 btn-sm" data-act="pdmApaga" data-id="${g.id}">Excluir</button>`}
+    </div>
+    ${kids.map(k => linha(k, true)).join('')}`;
+  };
+  const sem = pdmSemPasta();
+  return `
+    <p class="hint" style="margin:0 0 10px">A pasta é o grupo. Dentro dela pode haver sub-grupo, e dentro do sub-grupo ficam as peças. Renomear a pasta não mexe no nome das peças; a peça passa a aparecer com o caminho novo.</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+      <button class="btn btn-sm" data-act="pdmNovoGrupo">+ Grupo</button>
+    </div>
+    ${novo !== undefined && novo !== null ? `
+      <div class="pg-row pg-novo">
+        <span class="pg-ico" aria-hidden="true">+</span>
+        <input class="field pg-nome" id="pdmNovoIn" placeholder="${novo && novo.pai ? 'Nome do sub-grupo' : 'Nome do grupo'}" aria-label="Nome do grupo novo">
+        <button class="btn btn-sm" data-act="pdmNovoSalva">Salvar</button>
+        <button class="btn btn-2 btn-sm" data-act="pdmNovoCancela">Cancelar</button>
+      </div>` : ''}
+    <div class="pg-lista">
+      ${raizes.length ? raizes.map(g => linha(g, false)).join('') : '<p class="hint" style="padding:8px 0">Nenhum grupo ainda. Toque em “+ Grupo” e escreva o primeiro — pode ser “cozinha”.</p>'}
+    </div>
+    ${sem.length ? `<div class="pg-solta">
+      <p class="hint" style="margin:12px 0 6px"><b>${sem.length} peça(s) sem pasta.</b> Elas aparecem no catálogo, mas não têm grupo.</p>
+      <div class="pg-chips">${sem.slice(0, 40).map(p => `<span class="pg-chip">${esc(p.nome || 'sem nome')}</span>`).join('')}</div>
+      <p class="hint" style="margin:8px 0 0">Para colocar uma peça numa pasta, abra a aba “Peças” e escolha a pasta na última coluna.</p>
+    </div>` : ''}`;
+}
+
+/* ---------------- aba 3: os nomes */
+function pdmAbaNomes() {
+  const r = pdmDados().nomeRegra;
+  const p = (DB.pecas || []).find(x => x && !x.lixado) || {};
+  return `
+    <div class="pdm-regra">Como você prefere que os nomes apareçam
+      <span>Vale para a lista de peças, o catálogo, a etiqueta e a busca. O nome guardado na ficha não muda — só o jeito de mostrar.</span>
+    </div>
+    <div class="pdm-pref">
+      <label class="pdm-lin"><input type="checkbox" id="pdmRegMai"${r.maiusculas ? ' checked' : ''}> Nome da peça em maiúsculas</label>
+      <label class="pdm-lin"><input type="checkbox" id="pdmRegCod"${r.codigo ? ' checked' : ''}> Mostrar o código antes do nome</label>
+      <label class="pdm-lin"><input type="checkbox" id="pdmRegGru"${r.grupo ? ' checked' : ''}> Mostrar a pasta antes do nome</label>
+      <label class="pdm-lin">Entre as partes, use
+        <select class="field" id="pdmRegSep" style="max-width:150px">
+          ${[' · ', ' / ', ' - ', ' | '].map(x => `<option value="${esc(x)}"${String(r.sep) === x ? ' selected' : ''}>${x === ' · ' ? 'ponto do meio' : (x === ' / ' ? 'barra' : (x === ' - ' ? 'traço' : 'barra vertical'))}</option>`).join('')}
+        </select>
+      </label>
+      <p class="hint" id="pdmRegEx" style="margin:8px 0 0">Exemplo: ${esc(pdmRotulo(p))}</p>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn" data-act="pdmRegSalva">Guardar as preferências</button>
+      </div>
+    </div>
+    ${pdmMateriaisHtml()}`;
+}
+
+function pdmRegLida() {
+  const r = pdmDados().nomeRegra;
+  const mai = $('#pdmRegMai'), cod = $('#pdmRegCod'), gru = $('#pdmRegGru'), sep = $('#pdmRegSep');
+  return {
+    maiusculas: mai ? !!mai.checked : !!r.maiusculas,
+    codigo: cod ? !!cod.checked : !!r.codigo,
+    grupo: gru ? !!gru.checked : !!r.grupo,
+    sep: sep ? sep.value : (r.sep || ' · ')
+  };
+}
+
+function pdmRegPreview() {
+  const alvo = $('#pdmRegEx');
+  if (!alvo) return;
+  const antes = DB.cfg.pdm.nomeRegra;
+  DB.cfg.pdm.nomeRegra = pdmRegLida();
+  const p = (DB.pecas || []).find(x => x && !x.lixado) || {};
+  alvo.textContent = 'Exemplo: ' + pdmRotulo(p);
+  DB.cfg.pdm.nomeRegra = antes;
+}
+
+function pdmRegSalva() {
+  pdmDados().nomeRegra = pdmRegLida();
+  save();
+  toast('Preferências de nome guardadas', 'ok');
+  render();
+}
+
+/* ---------------- as ações das pastas */
+function pdmNovoGrupo() { S.pdmNovo = { pai: '' }; pdmTrocaAba('grupos'); }
+function pdmNovoSub(id) { S.pdmNovo = { pai: id }; pdmTrocaAba('grupos'); }
+function pdmNovoCancela() { S.pdmNovo = null; pdmTrocaAba('grupos'); }
+function pdmNovoSalva() {
+  const inp = $('#pdmNovoIn');
+  const nome = String((inp && inp.value) || '').trim();
+  if (!nome) { toast('Escreva o nome da pasta', 'err'); return; }
+  const d = pdmDados();
+  const pai = (S.pdmNovo && S.pdmNovo.pai) || '';
+  if (d.grupos.some(g => String(g.pai || '') === pai && String(g.nome || '').toLowerCase() === nome.toLowerCase())) {
+    toast('Já existe uma pasta com esse nome aqui', 'err'); return;
+  }
+  d.grupos.push({ id: uid('g'), nome: nome, pai: pai, em: todayISO() });
+  S.pdmNovo = null;
+  save();
+  toast('Pasta criada: ' + nome, 'ok');
+  pdmTrocaAba('grupos');
+}
+
+function pdmRenomeia(id) { S.pdmRen = id; pdmTrocaAba('grupos'); }
+function pdmRenCancela() { S.pdmRen = ''; pdmTrocaAba('grupos'); }
+function pdmRenSalva(id) {
+  const inp = $('#pdmRenIn');
+  const nome = String((inp && inp.value) || '').trim();
+  const g = pdmGrupoPorId(id);
+  if (!g || !nome) { toast('Escreva o nome da pasta', 'err'); return; }
+  const antes = String(g.nome || '');
+  g.nome = nome;
+  /* as pecas que apontavam para a pasta velha pelo nome tambem mudam */
+  (DB.pecas || []).forEach(p => {
+    if (!p) return;
+    if (p.grupoId === g.id || (!p.grupoId && String(p.grupo || '').trim().toLowerCase() === antes.toLowerCase())) p.grupo = nome;
+  });
+  S.pdmRen = '';
+  save();
+  toast('Pasta renomeada: ' + antes + ' → ' + nome, 'ok');
+  pdmTrocaAba('grupos');
+}
+
+function pdmApaga(id) {
+  const g = pdmGrupoPorId(id);
+  if (!g) return;
+  const kids = pdmGrupos().filter(x => x.pai === id);
+  const pecas = pdmPecasDa(g);
+  if (kids.length) { toast('Essa pasta tem sub-grupo dentro. Apague ou renomeie o de dentro primeiro.', 'err'); return; }
+  if (pecas.length) { toast('Essa pasta tem ' + pecas.length + ' peça(s). Mude as peças de pasta antes de apagar.', 'err'); return; }
+  confirmar('Apagar a pasta “' + g.nome + '”? Nenhuma peça está nela.', () => {
+    const d = pdmDados();
+    d.grupos = d.grupos.filter(x => x.id !== id);
+    save();
+    toast('Pasta apagada', 'ok');
+    pdmTrocaAba('grupos');
+  });
+}
+
+function pdmPoeGrupo(pecaId, gid) {
+  const p = pecaPorId(pecaId);
+  if (!p) return;
+  const g = gid ? pdmGrupoPorId(gid) : null;
+  p.grupoId = g ? g.id : '';
+  p.grupo = g ? String(g.nome || '') : '';
+  p.subId = g && g.pai ? g.id : '';
+  save();
+  toast(g ? 'Peça na pasta ' + pdmNomeGrupo(g) : 'Peça sem pasta', 'ok');
+  const c = $('#pdmCorpo');
+  if (c) c.innerHTML = pdmCorpo();
+}
+
+function pdmMateriaisHtml() {
   const fora = DB.insumos.filter(i => !pdmPadrao(i));
   const dentro = DB.insumos.length - fora.length;
-  abreModal(`${cabecalhoModal('Nome padrão dos materiais', fora.length ? fora.length + ' material(is) fora do padrão' : 'tudo no padrão')}
-    <div class="modal-body">
+  return `
+    <div>
       <div class="pdm-regra">TIPO · COMPOSIÇÃO · COR · MEDIDA
         <span>Exemplo: TECIDO · ALGODÃO CRU 100% · CRU · LARG. 1,40 M · todo nome em maiúsculas</span>
         <span>Do jeito que o ERP grande faz: o nome não é livre, é montado. Isso vale para a busca, a etiqueta, a ficha da peça e a nota.</span>
@@ -11040,7 +11650,7 @@ function abrePdm() {
         </div>`).join('')}
       </div>
       <button class="btn btn-2" style="margin-top:10px" data-act="pdmTodos">Corrigir todos os ${fora.length}</button>` : `<p class="hint" style="margin-top:12px">Todos os materiais estão no padrão. Nada a corrigir.</p>`}
-    </div>`);
+    </div>`;
 }
 
 function pdmCorrige(id) {
@@ -11687,7 +12297,7 @@ function renderAjustes() {
       <div class="fgrid">
         <div><label class="lbl">Cobrança pelo Mercado Pago</label>
           <select class="sel" data-c="mpAtivo">
-            <option value="0"${!c.mpAtivo ? ' selected' : ''}>Desligado — só Pix direto</option>
+            <option value="0"${!c.mpAtivo ? ' selected' : ''}>Desligado — a loja não fecha a compra</option>
             <option value="1"${c.mpAtivo ? ' selected' : ''}>Ligado — Pix e cartão pelo Mercado Pago</option>
           </select>
           <p class="hint">Para ligar, o endereço da central precisa estar preenchido na aba <b>Loja</b>.</p></div>
@@ -11892,7 +12502,7 @@ function renderAjustes() {
       <div class="fgrid">
         <div><label class="lbl">Transportadora padrão</label>
           <select class="sel" data-c="transportadora">${transpOpcoes(c.transportadora)}</select>
-          <p class="hint">O ateliê manda pelos Correios, PAC ou Sedex, ou entrega na mão, no ateliê. Não há outra.</p></div>
+          <p class="hint">O ateliê manda pelo Melhor Envio ou pelos Correios, PAC ou Sedex, ou entrega na mão, no ateliê. Não há outra.</p></div>
         <div><label class="lbl">Embrulho de presente (R$)</label>
           <input class="field num" data-c="embrulhoPadrao" inputmode="decimal" value="${Q(c.embrulhoPadrao, 2)}" placeholder="0 = não cobrar">
           <p class="hint">Este é o valor padrão do embrulho. Na ficha de cada peça dá para escrever outro valor, e 0 para embrulhar de graça. O valor entra na conta só quando a cliente marca a caixinha do presente. Deixe 0 se você não cobra.</p></div>
@@ -12312,9 +12922,19 @@ function blocoRastreio(d) {
       <div><label class="lbl">Transportadora</label>
         <select class="sel" data-x="transportadora">${transpOpcoes(d.transportadora)}</select></div>
     </div>
+    <div class="fgrid mt8">
+      <div><label class="lbl">Serviço (o que aparece na etiqueta)</label>
+        <input class="field" data-x="freteServico" value="${esc(d.freteServico || '')}" placeholder="Ex.: PAC, SEDEX, .Package"></div>
+      <div><label class="lbl">Frete cobrado da cliente</label>
+        <input class="field num" data-x="freteValor" inputmode="decimal" value="${esc(d.freteValor === undefined ? '' : d.freteValor)}" placeholder="R$"></div>
+      <div><label class="lbl">Prazo que o site mostrou</label>
+        <input class="field" data-x="fretePrazo" value="${esc(d.fretePrazo || '')}" placeholder="Ex.: 5 a 8 dias úteis"></div>
+    </div>
+    <p class="hint">Melhor Envio: compre a etiqueta lá, cole aqui o código e o serviço (PAC ou SEDEX). Correios: o código começa com duas letras e termina com BR. A cliente vê o rastreio na loja pelo mesmo código.</p>
     <div class="add-bloco">
       <button class="btn btn-2" data-act="pedAddTransp">Usar esta transportadora em todo pedido novo</button>
     </div>
+    ${d.mpStatus ? `<div class="notice ${/aprov|approved|pago/i.test(String(d.mpStatus)) ? '' : 'carm'}" style="margin-top:10px"><span><b>${esc(mpFrase(d))}.</b>${/aprov|approved|pago/i.test(String(d.mpStatus)) ? ' O pedido já pode ser recebido como pago.' : ' Se a cliente diz que pagou, espere a confirmação chegar: ela entra sozinha pelo aviso do Mercado Pago.'}</span></div>` : ''}
     ${rastreioLink(d)}`;
 }
 
@@ -15381,6 +16001,17 @@ async function trataAct(alvo) { if (!alvo) return; const act = alvo.dataset.act;
     case 'anivSalvar': anivSalvar(); break;
     case 'anivManda': anivManda(alvo.dataset.id); break;
     case 'reajuste': abreReajuste(); break;
+    /* p345: o PDM completo */
+    case 'pdmAba': pdmTrocaAba(alvo.dataset.k); break;
+    case 'pdmNovoGrupo': pdmNovoGrupo(); break;
+    case 'pdmNovoSub': pdmNovoSub(id); break;
+    case 'pdmNovoCancela': pdmNovoCancela(); break;
+    case 'pdmNovoSalva': pdmNovoSalva(); break;
+    case 'pdmRenomeia': pdmRenomeia(id); break;
+    case 'pdmRenCancela': pdmRenCancela(); break;
+    case 'pdmRenSalva': pdmRenSalva(id); break;
+    case 'pdmApaga': pdmApaga(id); break;
+    case 'pdmRegSalva': pdmRegSalva(); break;
     case 'reajusteAplica': reajusteAplica(); break;
     case 'metaSalva': metaSalva(); break;
     case 'dasConfig': abreDas(); break;
@@ -15417,6 +16048,13 @@ async function trataAct(alvo) { if (!alvo) return; const act = alvo.dataset.act;
     /* p205e: o dia a dia — tarefas, foco, diario, mural e o calendario */
     case 'tarefaNova': abreTarefa(null, S.tarefaDia || ''); break;
     case 'tarefaAbrir': abreTarefa(id); break;
+    /* p349: o cartão do quadro abre a tarefa ou o recado */
+    case 'tfAbrir': {
+      const tp = alvo.dataset.t || 't';
+      if (tp === 'm') muralAbrir(id); else abreTarefa(id);
+      break;
+    }
+    case 'agDia': S.tarefaDia = alvo.dataset.k; viewTarefas(); break;
     case 'tarefaSalvar': salvaTarefa(); break;
     case 'tarefaVer': S.tarefaVer = alvo.dataset.k; viewTarefas(); break;
     case 'tarefaDia': S.tarefaDia = alvo.dataset.k || ''; viewTarefas(); break;
@@ -19579,18 +20217,37 @@ function abreReajuste() {
   MOD.tipo = 'reajuste';
   abreModal(`${cabecalhoModal('Reajustar os preços', 'um por cento para todas as peças de uma vez, ou só as marcadas')}
     <div class="modal-body">
-      <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap">
-        <div><label class="lbl">Quantos por cento</label><input class="field" id="rejPct" inputmode="decimal" value="10" style="max-width:120px"><p class="hint">Use 10 para aumentar 10%. Use -5 para baixar 5%.</p></div>
+      <div class="rej-topo">
+        <div>
+          <label class="lbl" for="rejDir">O que fazer</label>
+          <select class="sel" id="rejDir">
+            <option value="+">Aumentar os preços</option>
+            <option value="-">Diminuir os preços</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl" for="rejModo">De que jeito</label>
+          <select class="sel" id="rejModo">
+            <option value="pct">Uma porcentagem (%)</option>
+            <option value="brl">Um valor em reais (R$)</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl" for="rejQtd">Quanto</label>
+          <input class="field" id="rejQtd" inputmode="decimal" value="10" style="max-width:130px">
+        </div>
       </div>
+      <p class="hint">Exemplo: aumentar 10 por cento numa peça de R$ 80 leva para R$ 88. Diminuir R$ 5 numa de R$ 80 leva para R$ 75.</p>
       <div class="hr-dash"></div>
       <p class="lbl" style="margin:0 0 6px">Peças (desmarque as que ficam como estão)</p>
       <div style="max-height:320px;overflow:auto">
         ${pecas.map(p => {
           const v = (p.variacoes || [])[0] || {};
-          return `<label style="display:flex;gap:9px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(128,128,128,.2)">
+          const hoje = N(v.preco) || N(p.preco);
+          return `<label class="rej-lin">
             <input type="checkbox" data-rj="${esc(p.id)}" checked>
-            <span style="flex:1;min-width:0">${esc((p.codigo ? p.codigo + ' · ' : '') + (p.nome || 'sem nome'))}</span>
-            <b style="white-space:nowrap">${R0(v.preco)}</b>
+            <span class="rej-nm">${esc((p.codigo ? p.codigo + ' · ' : '') + (p.nome || 'sem nome'))}</span>
+            <span class="rej-pr"><b>${R0(hoje)}</b><i>→</i><b data-novo="${esc(p.id)}" class="rej-novo">${R0(hoje)}</b></span>
           </label>`;
         }).join('')}
       </div>
@@ -19601,35 +20258,64 @@ function abreReajuste() {
       <button class="btn btn-2" data-act="fechar">Cancelar</button>
       <button class="btn" data-act="reajusteAplica">Aplicar</button>
     </div>`, true);
-  const inp = $('#rejPct');
-  if (inp) {
-    inp.addEventListener('input', reajusteResumo);
-    reajusteResumo();
-  }
+  ['#rejQtd', '#rejDir', '#rejModo'].forEach(function (sel) {
+    const el = $(sel);
+    if (!el) return;
+    el.addEventListener('input', reajusteResumo);
+    el.addEventListener('change', reajusteResumo);
+  });
+  reajusteResumo();
+}
+
+/* p347: a conta do reajuste, num lugar só */
+function rejLido() {
+  const dir = String((($('#rejDir') || {}).value) || '+') === '-' ? -1 : 1;
+  const modo = String((($('#rejModo') || {}).value) || 'pct') === 'brl' ? 'brl' : 'pct';
+  const q = Math.abs(N((($('#rejQtd') || {}).value)));
+  return { dir: dir, modo: modo, q: q };
+}
+
+function rejNovo(preco, r) {
+  const p0 = N(preco);
+  if (!(p0 > 0) || !r || !(r.q > 0)) return p0;
+  const nv = r.modo === 'pct' ? p0 * (1 + r.dir * r.q / 100) : p0 + r.dir * r.q;
+  return Math.max(0, Math.round(nv * 100) / 100);
 }
 
 function reajusteResumo() {
+  const r = rejLido();
+  $$('[data-novo]').forEach(function (el) {
+    const p = (DB.pecas || []).find(x => x && x.id === el.dataset.novo);
+    if (!p) return;
+    const v = (p.variacoes || [])[0] || {};
+    el.textContent = R0(rejNovo(N(v.preco) || N(p.preco), r));
+  });
   const alvo = $('#rejPrev');
   if (!alvo) return;
-  const pct = N((($('#rejPct') || {}).value));
   const marcadas = $$('[data-rj]').filter(el => el.checked);
   let antes = 0, depois = 0;
   marcadas.forEach(el => {
     const p = (DB.pecas || []).find(x => x && x.id === el.dataset.rj);
     if (!p) return;
-    (p.variacoes || []).forEach(v => {
+    const vars = (p.variacoes && p.variacoes.length) ? p.variacoes : [p];
+    vars.forEach(v => {
       antes += N(v.preco);
-      depois += Math.round(N(v.preco) * (1 + pct / 100) * 100) / 100;
+      depois += rejNovo(N(v.preco), r);
     });
   });
-  alvo.textContent = marcadas.length
-    ? marcadas.length + ' peça(s): de ' + R0(antes) + ' para ' + R0(depois) + ', com ' + (pct > 0 ? '+' : '') + pct + '%.'
-    : 'Nenhuma peça marcada.';
+  const como = r.modo === 'pct'
+    ? (r.dir > 0 ? '+' : '−') + Q(r.q, 2) + '%'
+    : (r.dir > 0 ? '+' : '−') + R0(r.q);
+  alvo.textContent = !(r.q > 0)
+    ? 'Escreva quanto quer mudar.'
+    : (marcadas.length
+      ? marcadas.length + ' peça(s): de ' + R0(antes) + ' para ' + R0(depois) + ', com ' + como + '.'
+      : 'Nenhuma peça marcada.');
 }
 
 function reajusteAplica() {
-  const pct = N((($('#rejPct') || {}).value));
-  if (!pct) { toast('Escreva quantos por cento', 'err'); return; }
+  const r = rejLido();
+  if (!(r.q > 0)) { toast('Escreva quanto quer mudar', 'err'); return; }
   const ids = $$('[data-rj]').filter(el => el.checked).map(el => el.dataset.rj);
   if (!ids.length) { toast('Marque pelo menos uma peça', 'err'); return; }
   let n = 0;
@@ -19637,15 +20323,15 @@ function reajusteAplica() {
     const p = (DB.pecas || []).find(x => x && x.id === id);
     if (!p) return;
     (p.variacoes || []).forEach(function (v) {
-      if (N(v.preco) > 0) { v.preco = Math.round(N(v.preco) * (1 + pct / 100) * 100) / 100; n++; }
+      if (N(v.preco) > 0) { v.preco = rejNovo(N(v.preco), r); n++; }
     });
-    if (N(p.preco) > 0) p.preco = Math.round(N(p.preco) * (1 + pct / 100) * 100) / 100;
+    if (N(p.preco) > 0) p.preco = rejNovo(N(p.preco), r);
   });
-  DB.cfg.ultimoReajuste = { em: todayISO(), pct: pct, pecas: ids.length };
+  DB.cfg.ultimoReajuste = { em: todayISO(), modo: r.modo, dir: r.dir, q: r.q, pecas: ids.length };
   save();
   fechaModal();
   render();
-  bbLog('reajuste de ' + pct + '% em ' + ids.length + ' peca(s)');
+  bbLog('reajuste ' + (r.dir > 0 ? '+' : '-') + r.q + (r.modo === 'pct' ? '%' : ' reais') + ' em ' + ids.length + ' peca(s)');
   toast(n ? 'Preços atualizados' : 'Nenhum preço para mudar', n ? 'ok' : 'err');
 }
 
@@ -19813,6 +20499,17 @@ th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#5b6068}
 .etq-card h2{font-size:14px;margin:0}
 .etq-card .cod{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;letter-spacing:.03em}
 .etq-card .preco{font-size:16px;font-weight:700}
+/* p346: a ficha da peça dentro da etiqueta */
+.etq-topo{display:flex;align-items:center;gap:9px}
+.etq-topo .etq-logo{width:34px;height:34px;object-fit:contain}
+.etq-dados{display:flex;flex-direction:column;gap:2px;margin:2px 0 4px}
+.etq-l{display:flex;justify-content:space-between;gap:8px;font-size:11px;border-bottom:1px dotted #cdd2d8;padding-bottom:1px}
+.etq-l span{color:#5b6068;letter-spacing:.02em;text-transform:uppercase;font-size:9.5px;padding-top:2px}
+.etq-l b{text-align:right;font-weight:600}
+.etq-lado{text-align:right}
+.etq-qr-t{font-size:9px;color:#5b6068;letter-spacing:.03em;text-transform:uppercase}
+.etq-extra{display:flex;gap:12px;flex-wrap:wrap;font-size:10px;color:#3a3e44}
+.etq-extra span{color:#5b6068;text-transform:uppercase;letter-spacing:.03em;font-size:9px;margin-right:4px}
 .etq-card .qr svg{width:70px;height:70px;display:block}
 .etq-loja{border-style:solid;text-align:center;align-items:center}
 /* p242s: a etiqueta de roupa. Duas por peca: a da frente mostra a marca, o
@@ -20052,25 +20749,42 @@ function etqMedidas(p, v) {
 
 /* p242s: a frente da etiqueta. Logo, nome da marca, o que e a peca, o tamanho,
    o preco, o codigo no QR e o contato do atelie. */
+/* p346: a etiqueta que a cliente leva. Ela conta da peça, não do caixa:
+   nome, tamanho, tecido, cor e o número do lote. O preço fica no sistema,
+   onde ninguém precisa arrancar etiqueta para dar presente. */
+function etqLinhasPeca(p, v) {
+  const l = [];
+  const med = etqMedidas(p, v);
+  if (med) l.push(['Tamanho', med]);
+  if (String(p.composicao || '').trim()) l.push(['Tecido', String(p.composicao).trim()]);
+  if (String(p.cor || '').trim()) l.push(['Cor', String(p.cor).trim()]);
+  const g = (function () { try { return String(p.grupo || '').trim(); } catch (e) { return ''; } })();
+  if (g) l.push(['Linha', g]);
+  if (v && String(v.nome || '').trim() && med && String(v.nome).trim() !== med) l.push(['Opção', String(v.nome).trim()]);
+  return l;
+}
+
 function etiquetaDaPeca(p, v) {
   const cod = String(p.codigo || '');
-  let pr = 0;
-  try { pr = precoPeca(p, v); } catch (e) { pr = v ? N(v.preco) : N(p.preco); }
   const z = etqZap();
-  const med = etqMedidas(p, v);
   const logo = (DB.cfg && DB.cfg.logo) ? `<img class="etq-logo" src="${DB.cfg.logo}" alt="">` : '';
   const end = String((DB.cfg && DB.cfg.lojaEnderecoAtelie) || '').trim();
+  const dados = etqLinhasPeca(p, v);
   return `<div class="etq-card etq-frente">
-    ${logo}
-    <div class="etq-marca">Black Bird</div>
-    <div class="etq-tag">panos de prato feitos à mão</div>
+    <div class="etq-topo">
+      ${logo}
+      <div>
+        <div class="etq-marca">Black Bird</div>
+        <div class="etq-tag">panos de prato feitos à mão</div>
+      </div>
+    </div>
     <div class="etq-nome">${esc(p.nome || 'sem nome')}</div>
-    ${med ? `<div class="etq-tam">${esc(med)}</div>` : ''}
+    ${dados.length ? `<div class="etq-dados">${dados.map(d => `<div class="etq-l"><span>${esc(d[0])}</span><b>${esc(d[1])}</b></div>`).join('')}</div>` : ''}
     <div class="fita">
-      <div class="qr">${qrSvgLocal(cod || String(p.nome || 'Black Bird'), 58, 'Código ' + cod)}</div>
-      <div style="text-align:right">
-        <div class="preco">${R(pr)}</div>
-        <div class="cod">${esc(cod)}</div>
+      <div class="qr">${qrSvgLocal(cod || String(p.nome || 'Black Bird'), 56, 'Código ' + cod)}</div>
+      <div class="etq-lado">
+        <div class="cod">${esc(cod || '—')}</div>
+        <div class="etq-qr-t">aponte a câmera</div>
       </div>
     </div>
     <div class="etq-ctt">${z.texto ? 'WhatsApp <b>' + esc(z.texto) + '</b>' : 'feito à mão no ateliê'}${end ? '<br>' + esc(end) : ''}</div>
@@ -20100,12 +20814,19 @@ function etiquetaCuidado(p, v) {
     ['secar', 'secar à sombra'],
     ['passar', 'passar baixo']
   ];
+  const feito = String(p.criadoEm || p.criadaEm || '').slice(0, 7);
+  const lote = String(p.lote || '').trim() || (feito ? feito : '');
   return `<div class="etq-card etq-cuidado">
     <div class="etq-marca">Como cuidar</div>
     <div class="etq-comp">${esc(comp || 'tecido natural')}</div>
     <div class="etq-care">${cuidado.map(c => `<div>${ETQ_SIMBOLOS[c[0]]}${esc(c[1])}</div>`).join('')}</div>
     ${lavar ? `<div class="etq-lav">${esc(lavar)}</div>` : ''}
-    <div class="etq-feito">${med ? esc(med) + ' · ' : ''}feito à mão no ateliê</div>
+    <div class="etq-extra">
+      ${med ? `<div><span>Tamanho</span><b>${esc(med)}</b></div>` : ''}
+      ${p.cor ? `<div><span>Cor</span><b>${esc(String(p.cor))}</b></div>` : ''}
+      ${lote ? `<div><span>Lote</span><b>${esc(lote)}</b></div>` : ''}
+    </div>
+    <div class="etq-feito">Feito à mão no ateliê, em pequenas quantidades · Brasil</div>
     <div class="fita" style="align-items:center">
       <div class="qr">${qrSvgLocal((z.link || 'BLACK BIRD'), 44, 'Fale com o ateliê')}</div>
       <div class="etq-ctt" style="border-top:0;padding-top:0;text-align:left">${z.texto ? 'Fale com a gente<br><b>' + esc(z.texto) + '</b>' : 'Black Bird'}<br><span class="etq-cod2">${esc(String(p.codigo || ''))}</span></div>
@@ -20151,7 +20872,7 @@ function abreEtiquetas() {
           <input class="field" data-qtd="${esc(p.id)}" inputmode="numeric" value="1" style="max-width:70px" aria-label="Quantas">
         </div>`).join('')}
       </div>
-      <p class="hint">Saem duas etiquetas por peça. A da frente leva a logo, o nome da marca, o nome da peça, o tamanho, o preço, o código no QR e o contato do ateliê. O verso leva do que a peça é feita, os quatro símbolos de cuidado com a palavra embaixo, o tamanho e o QR para falar com você — é a etiqueta que vai costurada junto com o pano. A do ateliê é a terceira, opcional, para colar na sacola. Na térmica sai uma por vez, no tamanho de 100 por 60 milímetros.</p>
+      <p class="hint">Saem duas etiquetas por peça. A da frente leva a logo, o nome da marca, o nome da peça, o tamanho, o tecido, a cor, a linha, o código e o contato do ateliê — sem preço, porque valor é conversa de caixa e não de presente. O verso leva do que a peça é feita, os quatro símbolos de cuidado com a palavra embaixo, o tamanho e o QR para falar com você — é a etiqueta que vai costurada junto com o pano. A do ateliê é a terceira, opcional, para colar na sacola. Na térmica sai uma por vez, no tamanho de 100 por 60 milímetros.</p>
     </div>
     <div class="modal-foot">
       <span class="sp"></span>
@@ -20206,6 +20927,10 @@ function etqFolhaImprime() {
 function linkRastreio(o) {
   const cod = String((o && o.rastreio) || '').trim();
   if (!cod) return '';
+  /* p350: o Melhor Envio tem página de rastreio própria */
+  if (!String(DB.cfg.rastreioUrl || '').trim() && transpQuem((o && o.transportadora) || '') === 'melhor') {
+    return 'https://www.melhorenvio.com.br/rastreamento?codigo=' + encodeURIComponent(cod);
+  }
   let base = String(DB.cfg.rastreioUrl || '').trim();
   if (!base) return 'https://rastreamento.correios.com.br/app/index.php?objeto=' + encodeURIComponent(cod);
   if (base.indexOf('{codigo}') >= 0) return base.replace('{codigo}', encodeURIComponent(cod));
