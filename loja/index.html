@@ -290,14 +290,12 @@ h1,h2,h3,h4{font-family:var(--slab);margin:0;letter-spacing:-.015em;font-variati
 .x:hover{background:var(--cl2);color:var(--ink)}
 .janela-corpo{padding:16px}
 .janela-pe{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:10px;align-items:center;z-index:5}
-/* p323l: o pé da janela "Minha conta" empilha os botões. Antes os três
-   ficavam lado a lado numa linha flex: com "Entrar com o Google" no meio, o
-   texto quebrava em duas linhas e aquele botão saía mais alto que os outros.
-   Empilhado, os três têm a mesma largura e a mesma altura. */
+/* p323l: o pé da janela "Minha conta" empilha os botões. Antes eles ficavam
+   lado a lado numa linha flex e o texto de um botão quebrava em duas linhas,
+   deixando aquele botão mais alto que os outros. Empilhado, todos têm a mesma
+   largura e a mesma altura. */
 #jContaPe{flex-direction:column;align-items:stretch;gap:8px}
 #jContaPe>.btn{width:100%}
-/* o logo do Google dentro do botão: tamanho fixo, não estica, não encolhe */
-.g-ico{width:18px;height:18px;flex:0 0 auto;display:block}
 .janela-tot{flex:1;min-width:0;font-family:var(--mono);font-size:19px;font-weight:700;color:var(--anil)}
 /* rodapé fixo da sacola: o que a cliente vai pagar, sempre à vista */
 .pe-tot{display:flex;flex-direction:column;gap:1px;flex:none;min-width:0}
@@ -6786,55 +6784,6 @@ function esqueciPin(){
   }).catch(function(){ solta(); chamaZap(); });
 }
 
-/* p254s: entrar com o Google. O atelie cadastra a chave do Google em
-   Ajustes; sem ela, o botao explica e nao inventa nada. */
-var GOOGLE_GSI = false;
-function entraGoogle(){
-  var gid = String((CFG && CFG.googleId) || '');
-  if (!gid) {
-    toast('O login pelo Google ainda não foi ligado nesta loja. Entre com o CPF e o PIN.');
-    return;
-  }
-  if (GOOGLE_GSI && window.google && google.accounts && google.accounts.id) { abreGoogle(gid); return; }
-  var sc = document.createElement('script');
-  sc.src = 'https://accounts.google.com/gsi/client';
-  sc.async = true; sc.defer = true;
-  sc.onload = function(){ GOOGLE_GSI = true; abreGoogle(gid); };
-  sc.onerror = function(){ toast('Não deu para falar com o Google agora. Entre com o CPF e o PIN.'); };
-  document.head.appendChild(sc);
-}
-function abreGoogle(gid){
-  try {
-    google.accounts.id.initialize({ client_id: gid, callback: recebeGoogle });
-    google.accounts.id.prompt();
-  } catch (e) { toast('O Google não respondeu. Entre com o CPF e o PIN.'); }
-}
-function recebeGoogle(resp){
-  var cred = String((resp && resp.credential) || '');
-  if (!cred) { toast('O Google não devolveu o seu nome.'); return; }
-  mandaCentral('clienteGoogle', { credential: cred }).then(function(r){
-    if (!r || !r.ok) throw new Error((r && r.error) || 'O Google não confirmou a sua conta.');
-    if (r.novo) {
-      if (r.email) { CLIENTE.email = String(r.email); salvaJSON('bb_loja_cliente', CLIENTE); }
-      if (r.nome) { CLIENTE.nome = String(r.nome); salvaJSON('bb_loja_cliente', CLIENTE); }
-      CONTA_MODO = 'criar';
-      toast('Falta o CPF, o WhatsApp e o endereço. A gente pede na hora de comprar.');
-      desenhaConta();
-      return;
-    }
-    var z = soDigitos((r.cliente && r.cliente.zap) || '').slice(0, 13);
-    if (r.cliente && r.cliente.cpf) CLIENTE.cpf = String(r.cliente.cpf);
-    if (r.cliente && r.cliente.email) CLIENTE.email = String(r.cliente.email);
-    salvaJSON('bb_loja_cliente', CLIENTE);
-    guardaConta((r.cliente && r.cliente.nome) || '', z, r.sessao);
-    TROCA_PIN = '';
-    toast('Bem-vinda de volta');
-    desenhaMeus();
-  }).catch(function(e){
-    toast(e && e.message ? e.message : 'Não deu para entrar pelo Google.');
-  });
-}
-
 /* ---------- minha conta ---------- */
 function desenhaConta(){
   /* PIN vencido ou pedido de troca: a ficha de PIN novo vem antes de tudo */
@@ -6878,15 +6827,6 @@ function desenhaConta(){
         '<button class="link-esqueci" type="button" id="btnEsqueciPin">Esqueci o meu PIN</button>';
       $('#jContaCorpo').innerHTML = corpo;
       $('#jContaPe').innerHTML = '<button class="btn btn-full" type="button" id="btnEntraConta">Entrar</button>' +
-        '<button class="btn btn-2 btn-full" type="button" id="btnGoogle">' +
-          '<svg class="g-ico" width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" focusable="false">' +
-            '<path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>' +
-            '<path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>' +
-            '<path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>' +
-            '<path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>' +
-          '</svg>' +
-          '<span>Entrar com o Google</span>' +
-        '</button>' +
         '<button class="btn btn-2 btn-full" type="button" id="btnTrocaModo">Criar uma conta</button>';
     }
     return;
@@ -7531,7 +7471,6 @@ document.addEventListener('click', function(ev){
   if (el.id === 'btnAbreConta') { CONTA_MODO = 'criar'; desenhaConta(); abreJanela('#jConta'); return; }
   if (el.id === 'btnTrocaModo') { CONTA_MODO = (CONTA_MODO === 'entrar' ? 'criar' : 'entrar'); desenhaConta(); return; }
   if (el.id === 'btnEntraConta') { entraConta(); return; }
-  if (el.id === 'btnGoogle') { entraGoogle(); return; }
   if (el.id === 'btnEsqueciPin') { esqueciPin(); return; }
   if (el.id === 'btnSalvaPinNovo') { salvaPinNovo(); return; }
   if (el.id === 'btnTrocaPin') { TROCA_PIN = 'pediu'; desenhaConta(); return; }
