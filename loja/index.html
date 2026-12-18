@@ -3599,14 +3599,13 @@ function montaTopo(){
   if (mn && CFG.nome) mn.textContent = CFG.nome;
   if (ms && CFG.sub) ms.textContent = CFG.sub;
   var faixa = CFG.aviso || '';
-  /* item 1: comprar pode a qualquer hora do dia ou da noite. O que tem
-     horario e so o atendimento no WhatsApp. Por isso, quando o atelie
-     esta fora do horario, a loja continua vendendo e o aviso do topo so
-     explica quando a resposta chega. */
-  if (CFG.aberta === false && !rascunhoLigado()) {
-    faixa = (faixa ? faixa + ' ' : '') + 'O ateliê está fora do horário de atendimento agora. '
-      + 'Você compra a qualquer hora, e a resposta no WhatsApp vem no próximo horário'
-      + (CFG.horario ? ': ' + CFG.horario : '') + '.';
+  /* p382: o ateliê abre e fecha a loja pelo Studio. Fechada, a cliente
+     entra e vê as peças, mas o pedido não fecha e nada é cobrado. Na
+     prévia, tudo funciona, para o dono conferir a loja inteira. */
+  if (lojaFechadaAgora()) {
+    faixa = (faixa ? faixa + ' ' : '') + 'A loja está fechada agora e não está recebendo pedidos. '
+      + 'As peças continuam à mostra. Para comprar, chame o ateliê no WhatsApp'
+      + (CFG.horario ? ', ou volte no horário de atendimento: ' + CFG.horario : '') + '.';
   }
   if (faixa) { var f = $('#faixaAviso'); f.textContent = faixa; f.hidden = false; }
   /* item 11: ferias do atelie. O recado aparece uma semana antes, fica
@@ -3646,7 +3645,8 @@ function montaTopo(){
   if (CFG.prazo) tags.push(CFG.prazo);
   /* item 1: a etiqueta da capa convida a comprar e mostra o horario de
      atendimento, em vez de dizer que a loja esta fechada. */
-  tags.push('Compra a qualquer hora');
+  if (lojaFechadaAgora()) tags.push('Loja fechada no momento');
+  else tags.push('Compra a qualquer hora');
   if (CFG.horario) tags.push('Atendimento: ' + CFG.horario);
   if (rascunhoLigado()) tags.push('Prévia: esta loja ainda não está no ar');
   $('#capaTags').innerHTML = tags.map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join('');
@@ -5584,6 +5584,11 @@ function fechaAbaMP(){
 }
 
 function confirmaDeVerdade(){
+  if (lojaFechadaAgora()) {
+    fechaAbaMP();
+    toast('A loja está fechada agora. Chame o ateliê no WhatsApp que a gente fecha o pedido com você.');
+    return;
+  }
   var c = CONFERIR;
   if (!c || !c.d) { return; }
   CONFERIR = null;
@@ -5602,6 +5607,10 @@ function seguePagamento(d, pgto){
 }
 
 function vaiPagar(){
+  if (lojaFechadaAgora()) {
+    toast('A loja está fechada agora. Chame o ateliê no WhatsApp que a gente fecha o pedido com você.');
+    return;
+  }
   var d = coleta();
 
   var sel = $('#cPgto');
@@ -5724,7 +5733,7 @@ function limpaPendente(){
 
 function abreMP(){
   gravaPendente().then(function(g){
-    if (!g || !g.ok) { desenhaPagoMP('erro', (g && g.error) || 'Não deu para registrar o pedido na central.'); return null; }
+    if (!g || !g.ok) { fechaAbaMP(); desenhaPagoMP('erro', (g && g.error) || 'Não deu para registrar o pedido na central.'); return null; }
     return mandaCentral('mp', { codigo: PEDIDO.codigo,
       nome: PEDIDO.nome, email: PEDIDO.email, cpf: PEDIDO.cpf, zap: PEDIDO.zap,
       cep: PEDIDO.cep, endereco: PEDIDO.endereco, numero: PEDIDO.numero,
@@ -5756,8 +5765,31 @@ function abreMP(){
     PEDIDO.mpSandbox = !!r.sandbox;
     /* p252s: a aba que nasceu no toque vai agora para a pagina do Mercado
        Pago. Sem aba, a janela mostra o botao "Abrir o Mercado Pago". */
+    /* p381: a aba de espera se redireciona por dentro. Antes a loja mandava
+       a outra aba para o Mercado Pago pela referência aberta aqui; quando o
+       navegador segurava essa ordem, a aba ficava parada em "Abrindo…" e a
+       cliente achava que o pagamento não abria. Agora a própria aba recebe
+       um papel com a ordem de ir (meta refresh) e com um link visível, para
+       não depender do navegador aceitar ordem de fora. */
     if (MP_ABA && !MP_ABA.closed) {
-      try { MP_ABA.location.href = r.init_point; desenhaPagoMP('indo'); return; } catch (e) {}
+      var alvo = String(r.init_point).replace(/"/g, '%22').replace(/'/g, '%27')
+        .replace(/</g, '%3C').replace(/>/g, '%3E');
+      try {
+        MP_ABA.document.open();
+        MP_ABA.document.write('<!doctype html><meta charset="utf-8">'
+          + '<meta http-equiv="refresh" content="0;url=' + alvo + '">'
+          + '<title>Mercado Pago</title>'
+          + '<body style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;padding:28px;color:#222">'
+          + '<p style="font-size:18px;line-height:1.6">Abrindo o pagamento seguro do Mercado Pago…</p>'
+          + '<p style="font-size:17px;line-height:1.6"><a href="' + alvo + '">Se não abrir sozinho, toque aqui.</a></p>'
+          + '<script>var n=0;function vai(){if(n++>20)return;try{location.replace("' + alvo + '");}catch(e){}setTimeout(vai,1200);}setTimeout(vai,600);<\/script>'
+          + '</body>');
+        MP_ABA.document.close();
+        desenhaPagoMP('indo');
+        return;
+      } catch (e) {
+        try { MP_ABA.location.href = r.init_point; desenhaPagoMP('indo'); return; } catch (e2) {}
+      }
     }
     desenhaPagoMP('pronto');
   }).catch(function(e){
@@ -5779,8 +5811,12 @@ function vaiMP(d){
 /* p239: Pix montado pelo Mercado Pago. O código nasce na central (o token
    nunca vem para cá) e a conferência é a mesma do cartão. */
 function tentaPixMP(){
+  if (lojaFechadaAgora()) {
+    toast('A loja está fechada agora. Chame o ateliê no WhatsApp que a gente fecha o pedido com você.');
+    return;
+  }
   gravaPendente().then(function(g){
-    if (!g || !g.ok) { desenhaPagoMP('erro', (g && g.error) || 'Não deu para registrar o pedido na central.'); return null; }
+    if (!g || !g.ok) { fechaAbaMP(); desenhaPagoMP('erro', (g && g.error) || 'Não deu para registrar o pedido na central.'); return null; }
     return mandaCentral('mpPix', { codigo: PEDIDO.codigo, nome: PEDIDO.nome, email: PEDIDO.email });
   }).then(function(r){
     if (r === null) return;
@@ -8161,6 +8197,12 @@ function esperaPede(zap){
 function rascunhoLigado(){
   try { if (/[?&]previa=1/.test(String(location.search || ''))) return true; } catch (e) {}
   return String(CFG.rascunho || '') === 'true';
+}
+
+/* p382: a loja fechada não fecha pedido. A prévia do Studio fica de fora,
+   senão o dono não conseguiria conferir a compra. */
+function lojaFechadaAgora(){
+  return CFG.aberta === false && !rascunhoLigado();
 }
 
 /* ---------- a fila de espera dentro do painel ---------- */
