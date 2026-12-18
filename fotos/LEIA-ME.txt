@@ -1,4 +1,6 @@
-Esta pasta é das fotos das peças.
+Esta pasta é a cópia pública das fotos das peças. A casa delas é a pasta
+fotos/ do repositório privado dos dados; esta aqui existe porque a loja é
+pública e só consegue abrir imagem de repositório público.
 
 Quem preenche é o Studio, no botão "Subir as fotos" (Ajustes → GitHub).
 Cada peça vira um arquivo com o nome dela: pano-de-copa-0.jpg, pano-de-copa-1.jpg,

@@ -38,11 +38,15 @@ apaga.
 
 ## Na primeira vez
 
-O `loja/index.html` que veio junto é uma **amostra**: traz quatro peças de
-exemplo, sem preço e com um desenho no lugar da foto, só para a loja ficar de
-pé antes de ligar a central. Na primeira vez que você usar **Publicar** no
-Studio, ele é trocado inteiro pelas suas peças de verdade. Se quiser ver a loja
-vazia, é só apagar as peças no Studio e publicar de novo.
+O `loja/index.html` que veio junto é só a **moldura** da loja: nenhuma peça,
+nenhum endereço de central. Quem preenche é o **Publicar**, dentro do Studio,
+que monta o arquivo inteiro com as suas peças e manda por cima deste. Até lá, a
+página mostra “A vitrine ainda não foi publicada pelo Studio”.
+
+Se por algum motivo a loja publicada ficar sem o endereço da central, ela não
+pede a prateleira e fica vazia. Nesse caso o Publicar grava também
+`loja/central.json`, com o mesmo endereço que já vai dentro do HTML, e a loja
+lê esse arquivo sozinha ao abrir.
 
 ## O que nunca entra aqui
 

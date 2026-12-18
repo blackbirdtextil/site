@@ -920,6 +920,8 @@ body{background-image:none;font-size:18px}
 .rapida.rapida-2{background:none;border:1.5px solid var(--line2);color:var(--ink)}
 .rapida.rapida-2:hover{background:var(--card2);color:var(--ink);border-color:var(--ink2)}
 .vazio{padding:56px 0;font-size:18px}
+/* p352: o motivo que a central deu, quando a vitrine vem sem prateleira */
+.vazio .nada-erro{display:block;margin-top:8px;font-size:15px;color:var(--mut)}
 /* p153: quem anda de teclado pula o rail e cai direto na vitrine */
 .pula{position:absolute;left:-9999px;top:0;z-index:60;background:var(--anilBg);color:#fff;font-size:18px;font-weight:600;padding:14px 20px;border-radius:0 0 var(--r) 0;text-decoration:none}
 .pula:focus{left:0;outline:3px solid #fff;outline-offset:-6px}
@@ -1920,6 +1922,11 @@ var D = {"loja": {"nome": "BLACK BIRD", "sub": "artigos têxteis · ateliê", "l
 var CFG = D.loja || {};
 var PECAS = D.pecas || [];
 
+/* p352: quando a central responde "não tenho prateleira", o motivo fica
+   guardado aqui. É ele que a vitrine vazia mostra, em vez de deixar a
+   dona achando que a loja quebrou. */
+var BB_ERRO_CENTRAL = '';
+
 /* ---------- simulacao do atelie (p143) ---------- */
 /* A loja inteira conversa com a central por uma funcao so: mandaCentral.
    Com o modo simulacao ligado ela responde aqui mesmo, sem rede nenhuma.
@@ -2399,6 +2406,73 @@ function toast(msg){
 function salvaCarr(){
   try { localStorage.setItem('bb_loja_carr', JSON.stringify(CARR)); } catch(e){}
   try { localStorage.setItem('bb_loja_carrEm', String(Date.now())); } catch(e){}
+  /* p356: com conta, a sacola também vai para a central */
+  try { sacolaEmpurra(); } catch(e){}
+}
+
+/* ---------- p356: a sacola e os favoritos na central ----------
+   A sacola morava só neste aparelho: trocava de celular e sumia; limpava o
+   navegador e sumia também. Com a cliente dentro da conta, ela vai para a
+   central presa ao WhatsApp dela e volta em qualquer aparelho. Sem conta,
+   nada sai daqui — a sacola continua só no aparelho, como antes. */
+var CARR_RELOGIO = 0;
+var CARR_PUXADA = false;
+function sacolaEmpurra(){
+  if (BB_SIM || !window.fetch) return;
+  if (!logada()) return;
+  try { clearTimeout(CARR_RELOGIO); } catch(e){}
+  CARR_RELOGIO = setTimeout(function(){
+    try {
+      mandaCentral('carrinhoSalva', {
+        sessao: CONTA.sessao, zap: contaAtual(), cpf: cpfConta(),
+        itens: CARR, favs: favs()
+      }).catch(function(){});
+    } catch(e) {}
+  }, 1400);
+}
+/* mesma peça, mesmo tamanho, mesmos adicionais: fica a maior quantidade */
+function sacolaMescla(itens){
+  var mexeu = false;
+  (itens || []).forEach(function(l){
+    if (!l || !pecaPorId(l.p)) return;
+    var achou = null;
+    for (var i = 0; i < CARR.length; i++) {
+      var x = CARR[i];
+      if (x.p !== l.p) continue;
+      if (String(x.v || '') !== String(l.v || '')) continue;
+      if ((x.a || []).join(',') !== (l.a || []).join(',')) continue;
+      achou = x; break;
+    }
+    var q = Math.max(1, Math.min(999, num(l.q) || 1));
+    if (achou) { if (q > num(achou.q)) { achou.q = q; mexeu = true; } }
+    else { CARR.push({ p: l.p, v: l.v || '', a: (l.a || []).slice(), q: q }); mexeu = true; }
+  });
+  return mexeu;
+}
+function sacolaPuxa(){
+  if (BB_SIM || !window.fetch || CARR_PUXADA) return;
+  if (!logada()) return;
+  /* sem prateleira ainda não dá para saber se a peça existe */
+  if (!PECAS.length) return;
+  CARR_PUXADA = true;
+  mandaCentral('carrinhoLe', { sessao: CONTA.sessao, zap: contaAtual(), cpf: cpfConta() }).then(function(r){
+    if (!r || !r.ok) { CARR_PUXADA = false; return; }
+    var mexeu = sacolaMescla(r.itens);
+    var nuvem = Array.isArray(r.favs) ? r.favs : [];
+    var juntos = favs().slice();
+    nuvem.forEach(function(id){ if (id && juntos.indexOf(id) < 0) juntos.push(id); });
+    if (juntos.length !== favs().length) {
+      FAVS = juntos.slice(0, 60);
+      salvaJSON('bb_loja_fav', FAVS);
+      mexeu = true;
+    }
+    if (!mexeu) return;
+    salvaCarr(); desenhaSaco();
+    try { desenhaCarrinho(); } catch(e){}
+    try { desenhaGrade(); } catch(e){}
+    try { desenhaFav(); } catch(e){}
+    toast('Trouxe a sua sacola do outro aparelho.');
+  }, function(){ CARR_PUXADA = false; });
 }
 function leCarr(){
   try { var c = JSON.parse(localStorage.getItem('bb_loja_carr') || '[]'); return Array.isArray(c) ? c : []; }
@@ -2544,6 +2618,8 @@ function chaveConta(nome, zap){
   return z.length >= 10 ? z : '';
 }
 function contaAtual(){ return chaveConta(CONTA.nome, CONTA.zap); }
+/* o CPF da conta: vem da conta salva ou, se a conta é antiga, do cadastro */
+function cpfConta(){ return soDigitos(CONTA.cpf || CLIENTE.cpf || ''); }
 function logada(){ return !!String(CONTA.sessao || ''); }
 function rotuloConta(){
   var b = $('#contaRot');
@@ -2596,12 +2672,17 @@ function guardaEndereco(d){
 /* ---------- conta: criar, entrar, sair ---------- */
 var CONTA_MODO = 'criar';
 
+/* p358: o CPF vai junto com a conta. Sem ele a conta não fica inteira:
+   é o CPF que prende a cliente ao nome dela na central. */
 function guardaConta(nome, zap, sessao){
-  CONTA = { nome: String(nome || ''), zap: String(zap || ''), sessao: String(sessao || '') };
+  CONTA = { nome: String(nome || ''), zap: String(zap || ''), sessao: String(sessao || ''),
+    cpf: soDigitos(CLIENTE.cpf || '') };
   salvaJSON('bb_loja_conta', CONTA);
   CLIENTE.nome = CONTA.nome; CLIENTE.zap = CONTA.zap;
   salvaJSON('bb_loja_cliente', CLIENTE);
   rotuloConta(); desenhaConta();
+  /* p356: quem entrou na conta recebe de volta a sacola guardada */
+  try { CARR_PUXADA = false; sacolaPuxa(); } catch(e){}
 }
 
 /* o olho mostra e esconde o PIN */
@@ -4024,8 +4105,19 @@ function desenhaGrade(){
   if (va) {
     va.hidden = lista.length > 0;
     if (!lista.length) {
+      /* p352: vitrine sem peça nenhuma não é filtro apertado: é o arquivo
+         que ainda não recebeu a prateleira. O aviso diz isso, mostra o
+         motivo que a central deu e, quando não há endereço, oferece o
+         socorro ali mesmo. */
+      if (!PECAS.length) {
+        var semEnd = !(CFG.api && CFG.api.url);
+        va.innerHTML = 'A vitrine ainda não foi publicada pelo Studio.' +
+          (BB_ERRO_CENTRAL ? ' <span class="nada-erro">' + esc(BB_ERRO_CENTRAL) + '</span>' : '') +
+          (semEnd
+            ? '<br><button class="limpa" type="button" data-liga-central="1">Sou do ateliê: ligar a central</button>'
+            : '<br><small>A loja já fala com o ateliê. Assim que a prateleira subir, as peças aparecem aqui.</small>');
       /* p287l: dizer o que foi procurado e o que tirar, em vez de "esses filtros" */
-      if (filtroVazio()) {
+      } else if (filtroVazio()) {
         va.textContent = 'A vitrine está vazia. Volte em breve para ver as peças novas.';
       } else {
         var quantos = filtroAtivos();
@@ -5542,6 +5634,16 @@ function montaItens(ls){
 /* ---------- Mercado Pago ---------- */
 /* A loja não guarda o segredo da conta. Ela pede o link de pagamento ao
    Code.gs, que mora na central do ateliê. O segredo fica lá, nunca aqui. */
+/* p358: o que só lê vai por GET. O pedido cabe no endereço, abre no
+   navegador e serve de link. O que grava continua indo por POST: dado
+   pessoal não viaja na barra do endereço. */
+/* Sacola e pedidos da conta ficam de fora: levam sessao e CPF, e dado
+   pessoal não vai na barra do endereço. */
+var CENTRAL_LE = {
+  prateleira: 1, lojaCfg: 1, estoqueLoja: 1, listaAbre: 1, cupomCheca: 1,
+  codigoConfere: 1, rastreio: 1, mpStatus: 1, notas: 1
+};
+
 function mandaCentral(action, payload){
   var url = String((CFG.api && CFG.api.url) || '').trim();
   if (BB_SIM) return Promise.resolve(bbSimResponde(action, payload || {}));
@@ -5551,11 +5653,19 @@ function mandaCentral(action, payload){
      servidor e curto o bastante para ela tentar de novo. */
   var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
   var relogio = ctl ? setTimeout(function(){ ctl.abort(); }, 25000) : null;
-  var pedido = {
-    method: 'POST', redirect: 'follow',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action: action, payload: payload || null })
-  };
+  var pedido;
+  if (CENTRAL_LE[action]) {
+    pedido = { method: 'GET', redirect: 'follow', cache: 'no-store' };
+    url = url + (url.indexOf('?') < 0 ? '?' : '&')
+      + 'action=' + encodeURIComponent(action)
+      + '&dados=' + encodeURIComponent(JSON.stringify(payload || {}));
+  } else {
+    pedido = {
+      method: 'POST', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: action, payload: payload || null })
+    };
+  }
   if (ctl) pedido.signal = ctl.signal;
   return fetch(url, pedido).then(function(r){
     if (relogio) clearTimeout(relogio);
@@ -9154,6 +9264,7 @@ function prateleiraPinta(d){
   try { desenhaJogo(); } catch (e) {}
   try { desenhaFav(); } catch (e) {}
   try { desenhaVistos(); } catch (e) {}
+  try { setTimeout(sacolaPuxa, 400); } catch (e) {}
   return true;
 }
 function prateleiraAoVivo(){
@@ -9161,9 +9272,17 @@ function prateleiraAoVivo(){
   if (BB_SIM || !window.fetch) return;
   if (!CFG.api || !CFG.api.url) return;
   mandaCentral('prateleira', {}).then(function(r){
-    if (!r || !r.ok || !r.dados) return;
+    if (!r || !r.ok || !r.dados) {
+      BB_ERRO_CENTRAL = String((r && r.error) || '');
+      try { if (!PECAS.length) desenhaGrade(); } catch (e) {}
+      return;
+    }
+    BB_ERRO_CENTRAL = '';
     prateleiraPinta(r.dados);
-  }).catch(function(){});
+  }).catch(function(e){
+    BB_ERRO_CENTRAL = String((e && e.message) || '');
+    try { if (!PECAS.length) desenhaGrade(); } catch (e2) {}
+  });
 }
 /* p324l: a configuração sozinha, sem as peças. Vem pela rota "lojaCfg",
    que é pequena e nunca passa do limite de tamanho. Assim frete, aviso,
@@ -9211,9 +9330,74 @@ function cfgAoVivo(){
   } catch (e) {}
 })();
 
+/* ---------- p352: a loja sem endereço da central ----------
+   A loja publicada já nasce com o endereço da central assado dentro do
+   arquivo. Quando o arquivo é o modelo do kit — ou quando a publicação saiu
+   antes de o endereço existir — ele não tem como pedir a prateleira, e a
+   vitrine fica vazia para sempre. Aqui ficam dois socorros, nesta ordem:
+
+     1. `central.json`, gravado pelo Publicar ao lado desta página;
+     2. o endereço que a dona cola uma vez, guardado só neste aparelho.
+
+   Nada aqui inventa dado. Sem central, a vitrine continua vazia e diz por quê. */
+var BB_CENTRAL_CHAVE = 'bb_loja_central';
+function centralGuardada(){
+  try { return String(localStorage.getItem(BB_CENTRAL_CHAVE) || '').trim(); } catch (e) { return ''; }
+}
+function centralGuarda(u){
+  try {
+    if (String(u || '').trim()) localStorage.setItem(BB_CENTRAL_CHAVE, String(u).trim());
+    else localStorage.removeItem(BB_CENTRAL_CHAVE);
+  } catch (e) {}
+}
+function centralBoa(u){ return /^https?:\/\/\S+$/i.test(String(u || '').trim()); }
+function centralAdota(u){
+  var v = String(u || '').trim().replace(/\/+$/, '');
+  if (!centralBoa(v)) return false;
+  if (!CFG.api || typeof CFG.api !== 'object') CFG.api = {};
+  CFG.api.url = v;
+  if (!D.loja || typeof D.loja !== 'object') D.loja = {};
+  if (!D.loja.api || typeof D.loja.api !== 'object') D.loja.api = {};
+  D.loja.api.url = v;
+  return true;
+}
+function centralTenta(){
+  if (!window.fetch) return;
+  /* já tem endereço assado no arquivo: não gasta um pedido à toa */
+  if (CFG.api && CFG.api.url) return;
+  fetch('./central.json', { cache: 'no-store' })
+    .then(function(r){ return r && r.ok ? r.json() : null; })
+    .then(function(j){
+      if (!j || !centralAdota(j.url)) return;
+      try { cfgAoVivo(); } catch (e) {}
+      try { prateleiraAoVivo(); } catch (e) {}
+    })
+    .catch(function(){});
+}
+function ligaNoAtelie(){
+  var atual = String((CFG.api && CFG.api.url) || '') || centralGuardada();
+  var u = null;
+  try { u = window.prompt('Endereço da central do ateliê (o que termina em /exec):', atual); } catch (e) { u = null; }
+  if (u === null) return;
+  if (!centralBoa(u)) { toast('Esse endereço não parece certo: ele começa com https://'); return; }
+  centralGuarda(u);
+  centralAdota(u);
+  toast('Falando com o ateliê...');
+  try { cfgAoVivo(); } catch (e) {}
+  try { prateleiraAoVivo(); } catch (e) {}
+}
+document.addEventListener('click', function(ev){
+  var b = ev.target && ev.target.closest ? ev.target.closest('[data-liga-central]') : null;
+  if (!b) return;
+  ev.preventDefault();
+  ligaNoAtelie();
+});
+try { var _cg = centralGuardada(); if (_cg) centralAdota(_cg); } catch (e) {}
+try { centralTenta(); } catch (e) {}
 try { cfgAoVivo(); } catch (e) {}
 try { prateleiraAoVivo(); } catch (e) {}
 try { bbSimPainel(); } catch (e) {}
+try { setTimeout(sacolaPuxa, 2200); } catch (e) {}
 
 })();
 </script>
