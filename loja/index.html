@@ -2315,6 +2315,37 @@ function bbSimResponde(action, p) {
     qr: '00020126580014BR.GOV.BCB.PIX0136pix@simulacao.blackbird520400005303986540510.005802BR5911BLACK BIRD6006CIDADE62070503***6304SIMU', valor: num(d.total), em: agora };
   if (a === 'pedidoLoja') return { ok: true, codigo: String(d.codigo || ''), em: agora };
   if (a === 'meusPedidos') return { ok: true, pedidos: bbSimMeus() };
+  /* p413: na demonstração o CPF acha os pedidos e o cancelamento vale */
+  if (a === 'acompanha') {
+    var codA = String(d.codigo || '').toUpperCase();
+    var z4A = soDigitos(d.zap4 || '').slice(-4);
+    var achadosA = bbSimMeus().filter(function(x){
+      if (codA) return String(x.codigo || '').toUpperCase() === codA;
+      return z4A && soDigitos(x.zap || '').slice(-4) === z4A;
+    }).map(function(x){
+      var um = bbSimRastreio(x.codigo);
+      um.total = num(x.total);
+      um.cancelado = /cancel/i.test(String(x.status || ''));
+      um.devolver = um.cancelado && String(x.pagamento || '') === 'recebido';
+      um.podeCancelar = !um.cancelado;
+      um.motivoNao = um.cancelado ? 'Este pedido já foi cancelado.' : '';
+      return um;
+    });
+    if (!achadosA.length) return { ok: false, error: 'Não achei pedido com este CPF e este dado.' };
+    return { ok: true, nome: String(achadosA[0].nome || '').split(' ')[0],
+      pedidos: achadosA, temConta: true };
+  }
+  if (a === 'cancelaPedido') {
+    var listaC = bbSimMeus();
+    listaC.forEach(function(x){
+      if (String(x.codigo) === String(d.codigo)) {
+        x.status = 'cancelado';
+        x.passos = (x.passos || []).concat([{ etapa: 'recebido', data: hojeISO() }]);
+      }
+    });
+    bbSimGrava('bb_loja_pedidos', { lista: listaC });
+    return { ok: true, codigo: String(d.codigo || ''), cancelado: true, devolver: false };
+  }
   if (a === 'rastreio') return bbSimRastreio(String(d.codigo || ''));
   if (a === 'admEntra' || a === 'codigoConfere') {
     return { ok: true, sessao: 'sim-adm', dono: true, quem: 'Ateliê', horas: 12, em: agora };
@@ -5084,12 +5115,12 @@ function desenhaCarrinho(){
   }
 
   html += '<div class="lbl-com" role="group" aria-labelledby="lblDados"><p class="lbl" id="lblDados">Seus dados</p>' +
-      ajudaEm('dados', 'Nome completo, WhatsApp e CPF são para o ateliê falar com você. O CPF é obrigatório: é ele que prende o pedido ao seu nome. No Pix o e-mail é obrigatório: é por ele que o banco confere o pagamento. No cartão ele é opcional, mas é por ele que chega o aviso de cada passo do pedido.') +
+      ajudaEm('dados', 'Nome completo, WhatsApp e CPF são para o ateliê falar com você. O CPF é obrigatório: é ele que prende o pedido ao seu nome. O e-mail é opcional: se você não escrever agora, a loja pede na hora de pagar no Pix, porque é por ele que o banco confere o pagamento. Com o e-mail, chega também o aviso de cada passo do pedido.') +
       '</div>' +
     '<div style="display:flex;flex-direction:column;gap:9px">' +
       '<input class="campo" id="cNome" aria-required="true" title="Seu nome completo, como quer que o ateliê te chame." placeholder="Nome e sobrenome" autocomplete="name" maxlength="60" value="' + esc(CLIENTE.nome || '') + '">' +
       '<input class="campo" id="cZap" aria-required="true" title="WhatsApp com DDD. É por ele que o ateliê fala com você." placeholder="(11) 91234-5678" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" value="' + esc(zapBR(CLIENTE.zap || '')) + '" enterkeyhint="next">' +
-      '<input class="campo" id="cEmail" title="No Pix é obrigatório: é por ele que o banco confere o pagamento. No cartão é opcional. É por ele também que chega o aviso do pedido: recebido, postado e entregue. Não mandamos propaganda." placeholder="E-mail" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" value="' + esc(CLIENTE.email || '') + '" enterkeyhint="next">' +
+      '<input class="campo" id="cEmail" title="Opcional. No Pix ele é pedido na hora de pagar: é por ele que o banco confere o pagamento. Com o e-mail chega também o aviso do pedido: recebido, postado e entregue. Não mandamos propaganda." placeholder="E-mail (opcional)" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" value="' + esc(CLIENTE.email || '') + '" enterkeyhint="next">' +
       '<input class="campo" id="cCpf" aria-required="true" pattern="[0-9]{3}\.?[0-9]{3}\.?[0-9]{3}-?[0-9]{2}" minlength="11" title="O CPF é seu e é obrigatório. Ele prende o pedido ao seu nome." placeholder="CPF" inputmode="numeric" autocomplete="off" maxlength="14" value="' + esc(CLIENTE.cpf || '') + '" enterkeyhint="next">' +
       '<textarea class="campo" id="cObs" title="Observações do pedido: prazo, nome que vai na peça, cor. Até 400 letras." placeholder="Observações" maxlength="400">' + esc(CLIENTE.obs || '') + '</textarea>' +
     '</div>' +
@@ -5503,12 +5534,10 @@ function checa(d, pgto){
   var eN = erroNome(d.nome); if (eN) erros.cNome = eN;
   var eZ = erroZap(d.zap); if (eZ) erros.cZap = eZ;
   if (String(d.email || '').trim()) { var eE = erroEmail(d.email); if (eE) erros.cEmail = eE; }
-  /* p407: o Pix é emitido pelo Mercado Pago e ele pede um e-mail para
-     devolver o código. Sem e-mail o Pix não nasce, então a loja pede aqui,
-     antes de a cliente sair da tela. */
-  if (pgto === 'Pix' && !String(d.email || '').trim()) {
-    erros.cEmail = 'O Pix precisa do seu e-mail: é por ele que o banco confere o pagamento.';
-  }
+  /* p412: o e-mail deixou de travar a compra. O Pix do Mercado Pago precisa
+     de um e-mail para nascer, mas ele agora é pedido na própria tela do
+     pagamento, quando a cliente escolhe Pix e não tem e-mail guardado. Aqui
+     a loja só confere o e-mail quando ele foi escrito. */
   if (d.entrega === 'Entrega') {
     if (!String(d.rua || CLIENTE.rua || '').trim()) erros.cRua = 'Falta a rua da entrega.';
     if (!String(d.numero || CLIENTE.num || '').trim()) erros.cNum = 'Falta o número da casa.';
@@ -5824,12 +5853,14 @@ function vaiPagar(){
   var pgto = sel ? sel.value : PGTO;
   if (sel) PGTO = pgto;
   if (!checa(d, pgto)) return;
-  /* p167: com tudo conferido, a sacola vira a tela de conferencia. O
-     pagamento de verdade mora no confirmaDeVerdade, logo acima. */
   if (!sacolaConfere()) { desenhaCarrinho(); abreJanela('#jCarr'); return; }
+  /* p412: um toque só. Antes a loja abria a tela "Confira o seu pedido" e
+     pedia um segundo toque para pagar; era por isso que a cliente escolhia
+     Pix e não via o código. Agora o pagamento começa no mesmo toque: o Pix
+     cai direto no QR e o cartão já abre o Mercado Pago. O resumo do pedido
+     continua à vista, nas duas telas de pagamento. */
   CONFERIR = { d: d, pgto: pgto };
-  desenhaConferir();
-  abreJanela('#jCarr');
+  confirmaDeVerdade();
 }
 
 function montaItens(ls){
@@ -6168,9 +6199,93 @@ function vaiPixMP(d){
   if (!CFG.api || !CFG.api.url) { toast('O Pix pelo Mercado Pago ainda não está ligado. Chame o ateliê no WhatsApp.'); return; }
   PEDIDO = novoPedido(d, 'Pix', { mpId: '', mpStatus: 'pendente', pixmp: 1 });
   salvaPendente();
+  /* p412: sem e-mail guardado, a loja pede o e-mail aqui mesmo, na tela do
+     pagamento, e o QR nasce no toque seguinte. */
+  if (!String(PEDIDO.email || '').trim()) {
+    desenhaPixEmail();
+    abreJanela('#jPago');
+    return;
+  }
   desenhaPagoMP('carregando');
   abreJanela('#jPago');
   tentaPixMP();
+}
+
+/* p412: o e-mail que o Pix do Mercado Pago pede, perguntado na hora e no
+   lugar certo. Antes a loja devolvia a cliente para a ficha inteira, com o
+   campo em vermelho, e ela achava que o Pix não funcionava. */
+function desenhaPixEmail(){
+  var d = PEDIDO || {};
+  $('#jPagoTit').textContent = 'Pagar com Pix';
+  $('#jPagoCorpo').innerHTML =
+    '<div class="pix-box">' +
+      '<p style="margin:0 0 6px;font-size:19px;font-weight:700;line-height:1.25;color:var(--ink)">Falta só o seu e-mail</p>' +
+      '<p style="margin:0 0 12px;font-size:16px;line-height:1.5;color:var(--mut)">' +
+        'O Mercado Pago pede um e-mail para emitir o Pix. É por ele que o banco confere o pagamento. ' +
+        'Escreva e toque no botão: o código aparece aqui na hora.</p>' +
+      '<input class="campo" id="pixEmail" inputmode="email" autocomplete="email" ' +
+        'autocapitalize="none" spellcheck="false" maxlength="120" placeholder="E-mail" ' +
+        'value="' + esc((CLIENTE && CLIENTE.email) || '') + '">' +
+      '<div id="pixEmailAviso" aria-live="polite"></div>' +
+    '</div>' +
+    resumoPedido(d);
+  $('#jPagoPe').innerHTML = '<span style="flex:1"></span>' +
+    '<button class="btn btn-2" type="button" id="btnVolta">Voltar</button>' +
+    '<button class="btn" type="button" id="btnPixEmailOK" style="flex:1">Gerar o QR do Pix</button>';
+}
+function confirmaPixEmail(){
+  var el = $('#pixEmail');
+  var v = String(el ? el.value : '').replace(/\s+/g, '');
+  var e = erroEmail(v);
+  if (e) {
+    if (el) { el.classList.add('ruim'); try { el.focus(); } catch (x) {} }
+    var av = $('#pixEmailAviso');
+    if (av) av.innerHTML = '<div class="aviso-api" style="margin-top:10px">' + esc(e) + '</div>';
+    return;
+  }
+  if (el) el.classList.remove('ruim');
+  CLIENTE.email = v;
+  try { salvaJSON('bb_loja_cliente', CLIENTE); } catch (x) {}
+  var ce = $('#cEmail'); if (ce) ce.value = v;
+  if (!PEDIDO) return;
+  PEDIDO.email = v;
+  salvaPendente();
+  desenhaPagoMP('carregando');
+  abreJanela('#jPago');
+  tentaPixMP();
+}
+
+/* p412: o cartão abre em outra aba. Antes, quem pagava e ficava olhando esta
+   tela continuava vendo "Abrir o Mercado Pago", com um link de trinta dias
+   ainda válido: dava para pagar duas vezes. Agora a loja pergunta ao Mercado
+   Pago, de tempos em tempos, se o pagamento caiu, e fecha a compra sozinha.
+   Para quando a tela do pagamento fecha ou quando o pedido fica pago. */
+var MP_VIGIA = 0;
+function mpVigia(){
+  if (BB_SIM) return;
+  if (MP_VIGIA) return;
+  var cod = PEDIDO && PEDIDO.codigo;
+  if (!cod || !PEDIDO.mpId) return;
+  var voltas = 0;
+  MP_VIGIA = setInterval(function(){
+    voltas++;
+    var tela = $('#jPago');
+    if (voltas > 150 || !tela || !tela.classList.contains('on') ||
+        !PEDIDO || PEDIDO.codigo !== cod || String(PEDIDO.mpStatus || '') === 'approved') {
+      clearInterval(MP_VIGIA); MP_VIGIA = 0; return;
+    }
+    if (document.hidden) return;
+    mandaCentral('mpStatus', { codigo: cod }).then(function(r){
+      if (!r || !r.ok || !r.pago) return;
+      if (!PEDIDO || PEDIDO.codigo !== cod) return;
+      PEDIDO.mpStatus = 'approved';
+      PEDIDO.pagamento = 'recebido';
+      limpaPendente();
+      clearInterval(MP_VIGIA); MP_VIGIA = 0;
+      toast('Pagamento confirmado pelo Mercado Pago!');
+      fim();
+    }).catch(function(){});
+  }, 7000);
 }
 
 /* p239: quando a cliente volta do Mercado Pago e o foco volta para a
@@ -6313,6 +6428,10 @@ function mpDestaqueHTML(){
 
 function desenhaPagoMP(estado, erro){
   var d = PEDIDO;
+  /* p412: pedido já pago não pede pagamento de novo. Sem esta porta, quem
+     pagava e voltava para a loja ainda via o botão "Abrir o Mercado Pago"
+     apontando para um link que continuava valendo. */
+  if (d && String(d.mpStatus || '') === 'approved') { fim(); return; }
   $('#jPagoTit').textContent = 'Pagar com Mercado Pago';
 
   if (estado === 'carregando') {
@@ -6376,6 +6495,7 @@ function desenhaPagoMP(estado, erro){
     $('#jPagoPe').innerHTML = '<span style="flex:1"></span>' +
       '<button class="btn btn-2" type="button" id="btnVolta">Voltar</button>' +
       '<button class="btn" type="button" id="btnMPIr">Abrir o Mercado Pago</button>';
+    mpVigia();
     return;
   }
 
@@ -6391,6 +6511,7 @@ function desenhaPagoMP(estado, erro){
   $('#jPagoPe').innerHTML = '<span style="flex:1"></span>' +
     '<button class="btn btn-2" type="button" id="btnVolta">Voltar</button>' +
     '<button class="btn" type="button" id="btnMPIr">Abrir o Mercado Pago</button>';
+  mpVigia();
 }
 
 /* ---------- rastreio do pedido ---------- */
@@ -6413,6 +6534,7 @@ function dataHora(iso){
 
 function desenhaRastro(cod){
   var inicial = String(cod || '').toUpperCase().replace(/[^A-Za-z0-9#\-]/g, '').slice(0, 24);
+  $('#jRastroTit').textContent = 'Acompanhar pedido';
   $('#jRastroCorpo').innerHTML =
     '<p class="obs-p" style="margin:0 0 10px">Escreva o código do pedido e veja em que pé ele está.</p>' +
     '<label class="lbl" for="rCodigo">Código do pedido</label>' +
@@ -6420,7 +6542,16 @@ function desenhaRastro(cod){
       '<input class="campo" id="rCodigo" placeholder="BB·····" maxlength="24" autocapitalize="characters" autocomplete="off" spellcheck="false" value="' + esc(inicial) + '">' +
       '<button class="btn btn-2" type="button" id="btnRastro">Ver</button>' +
     '</div>' +
-    '<div id="rResultado" aria-live="polite" style="margin-top:12px"></div>';
+    /* p413: quem perdeu o código entra pelo CPF e mais um dado. */
+    '<p class="lbl" style="margin:20px 0 4px">Não tem o código?</p>' +
+    '<p class="obs-p" style="margin:0 0 8px">Ache os seus pedidos com o CPF e mais um dado. Não precisa de conta.</p>' +
+    '<label class="lbl" for="rCpf">CPF da compra</label>' +
+    '<input class="campo" id="rCpf" placeholder="000.000.000-00" inputmode="numeric" maxlength="14" autocomplete="off" value="' + esc(cpfBR(cpfDaCompra() || (CLIENTE.cpf || ''))) + '">' +
+    '<label class="lbl" for="rZap4" style="margin-top:10px">Os quatro últimos números do seu WhatsApp</label>' +
+    '<input class="campo" id="rZap4" placeholder="1234" inputmode="numeric" maxlength="4" autocomplete="off" enterkeyhint="search">' +
+    '<p class="obs-p">Se souber o código do pedido, escreva ele no lugar dos quatro números.</p>' +
+    '<button class="btn btn-full" type="button" id="btnAchaPedidos" style="margin-top:10px">Achar os meus pedidos</button>' +
+    '<div id="rResultado" aria-live="polite" style="margin-top:14px"></div>';
   $('#jRastroPe').innerHTML = '<span style="flex:1"></span>' +
     '<button class="btn btn-2 btn-full" type="button" data-fecha>Fechar</button>';
   abreJanela('#jRastro');
@@ -6464,68 +6595,228 @@ function consultaRastreio(cod){
         zapAviso('Oi! Não consegui ver o pedido ' + cod + ' no rastreio. Pode me ajudar?');
       return;
     }
-    var passos = r.passos && r.passos.length ? r.passos : [{ etapa: 'recebido', data: '' }];
-    var atualK = String(passos[passos.length - 1].etapa || 'recebido');
-    var quando = {};
-    passos.forEach(function(ps){ quando[String(ps.etapa)] = ps.data; });
-    var idx = -1;
-    ETAPAS_LOJA.forEach(function(e, i){ if (e.k === atualK) idx = i; });
-
-    var h = '<div class="meu">' +
-      '<div class="meu-cab"><b>' + esc(r.codigo || cod) + '</b>' +
-        (r.data ? '<span>' + esc(dataBR(r.data)) + '</span>' : '') + '</div>';
-    if (r.nome) h += '<div class="meu-it">Olá, ' + esc(r.nome) + '. Este é o seu pedido.</div>';
-    h += '</div>';
-
-    h += '<div class="trilha">';
-    ETAPAS_LOJA.forEach(function(e, i){
-      var feito = idx >= 0 && i <= idx;
-      var dt = quando[e.k];
-      h += '<div class="etapa' + (feito ? ' on' : '') + '">' +
-        '<span class="etapa-dot">' + (feito ? (i === idx ? '●' : '✓') : '') + '</span>' +
-        '<span class="etapa-txt"><b>' + esc(e.n) + '</b><small>' + esc(e.d) + '</small></span>' +
-        '<span class="etapa-data">' + esc(dt ? dataHora(dt) : '') + '</span>' +
-      '</div>';
-    });
-    h += '</div>';
-
-    if (r.itens && r.itens.length) {
-      h += '<div style="margin-top:14px">';
-      r.itens.forEach(function(it){
-        h += '<div class="ped-item"><span>' + esc(String(it.qtd || 1)) + '× ' + esc(it.peca || '') +
-          (it.variacao ? '<small>' + esc(it.variacao) + '</small>' : '') + '</span>' +
-          '<span>' + BRL(it.total) + '</span></div>';
-      });
-      h += '</div>';
-    }
-
-    if (r.rastreio || r.transportadora) {
-      h += '<div class="end-card" style="margin-top:12px"><div class="end-top">' +
-        '<b>' + esc(r.transportadora || 'Envio') + '</b>' +
-        (r.rastreio ? '<span class="end-tag">' + esc(r.rastreio) + '</span>' : '') +
-        '</div>' +
-        (r.rastreio ? '<p class="obs-p" style="margin:8px 0 0">Código de rastreio: <b>' + esc(r.rastreio) + '</b>' +
-          (linkDoRastreio(r.rastreio) ? '<br><a href="' + esc(linkDoRastreio(r.rastreio)) + '" target="_blank" rel="noopener" style="font-weight:700;color:var(--anil,#2b4a6f)">Acompanhar na transportadora</a>' : '') +
-        '</p>' : '') +
-      '</div>';
-    }
-
-    if (r.entrega) h += '<p class="obs-p" style="margin-top:12px">Entrega: ' + esc(r.entrega) + '</p>';
-    if (r.pagamento || r.mpStatus) {
-      var pgR = String(r.pagamento || '').toLowerCase();
-      var mpR = String(r.mpStatus || '').toLowerCase();
-      var pagoR = (mpR === 'approved' || pgR === 'recebido');
-      h += '<p class="obs-p">Pagamento: <b>' +
-        (pagoR ? 'recebido, obrigado' : 'aguardando o ateliê conferir') + '</b></p>';
-    }
-    if (r.prazo) h += '<p class="obs-p">Prazo previsto: <b>' + esc(dataBR(r.prazo)) + '</b></p>';
-
-    el.innerHTML = h;
+    el.innerHTML = trilhaDoPedido(r);
   }).catch(function(e){
     var el = $('#rResultado');
     if (el) el.innerHTML = '<div class="aviso-api">' + esc(e && e.message ? e.message : 'Não deu para consultar o pedido.') + '</div>' +
       zapAviso('Oi! Não consegui ver o pedido ' + cod + ' no rastreio. Pode me ajudar?');
   });
+}
+
+/* ---------- p413: a trilha do pedido e o cancelamento ---------- */
+
+/* o CPF que a cliente escreveu para se achar. Fica só na memória do
+   aparelho, nunca guardado: é dado sensível. */
+var CPF_ACOMPANHA = '';
+function cpfDaCompra(){ return String(CPF_ACOMPANHA || ''); }
+
+/* a trilha, do jeito que ela lê. Serve para o rastreio pelo código e para
+   a lista achada pelo CPF: uma conta só, dois caminhos. */
+function trilhaDoPedido(r){
+  r = r || {};
+  var cod = String(r.codigo || '');
+  var h = '<div class="meu">' +
+    '<div class="meu-cab"><b>' + esc(cod) + '</b>' +
+      (r.data ? '<span>' + esc(dataBR(r.data)) + '</span>' : '') + '</div>';
+
+  if (r.cancelado) {
+    h += '<div class="meu-it"><b>Pedido cancelado.</b></div>' +
+      '<p class="obs-p" style="margin:8px 0 0">' +
+        (r.devolver
+          ? 'O dinheiro volta pelo Mercado Pago, do mesmo jeito que você pagou. Pode levar alguns dias.'
+          : 'Nada foi cobrado de você.') +
+      '</p>' +
+      '<div class="meu-bt">' +
+        '<button class="btn btn-2 btn-sm" type="button" data-recompra="' + esc(cod) + '">Comprar de novo</button>' +
+        '<button class="btn btn-2 btn-sm" type="button" data-zap-ped="' + esc(cod) + '">Falar no WhatsApp</button>' +
+      '</div></div>';
+    return h;
+  }
+
+  var passos = (r.passos && r.passos.length) ? r.passos : [{ etapa: 'recebido', data: '' }];
+  var atualK = String(passos[passos.length - 1].etapa || 'recebido');
+  var quando = {};
+  passos.forEach(function(ps){ quando[String(ps.etapa)] = ps.data; });
+  var idx = -1;
+  ETAPAS_LOJA.forEach(function(e, i){ if (e.k === atualK) idx = i; });
+
+  h += '<div class="trilha">';
+  ETAPAS_LOJA.forEach(function(e, i){
+    var feito = idx >= 0 && i <= idx;
+    var dt = quando[e.k];
+    h += '<div class="etapa' + (feito ? ' on' : '') + '">' +
+      '<span class="etapa-dot">' + (feito ? (i === idx ? '●' : '✓') : '') + '</span>' +
+      '<span class="etapa-txt"><b>' + esc(e.n) + '</b><small>' + esc(e.d) + '</small></span>' +
+      '<span class="etapa-data">' + esc(dt ? dataHora(dt) : '') + '</span>' +
+    '</div>';
+  });
+  h += '</div>';
+
+  if (r.itens && r.itens.length) {
+    h += '<div style="margin-top:14px">';
+    r.itens.forEach(function(it){
+      h += '<div class="ped-item"><span>' + esc(String(it.qtd || 1)) + '× ' + esc(it.peca || '') +
+        (it.variacao ? '<small>' + esc(it.variacao) + '</small>' : '') + '</span>' +
+        '<span>' + BRL(it.total) + '</span></div>';
+    });
+    h += '</div>';
+  }
+
+  if (r.rastreio || r.transportadora) {
+    h += '<div class="end-card" style="margin-top:12px"><div class="end-top">' +
+      '<b>' + esc(r.transportadora || 'Envio') + '</b>' +
+      (r.rastreio ? '<span class="end-tag">' + esc(r.rastreio) + '</span>' : '') +
+      '</div>' +
+      (r.rastreio ? '<p class="obs-p" style="margin:8px 0 0">Código de rastreio: <b>' + esc(r.rastreio) + '</b>' +
+        (linkDoRastreio(r.rastreio) ? '<br><a href="' + esc(linkDoRastreio(r.rastreio)) + '" target="_blank" rel="noopener" style="font-weight:700;color:var(--anil,#2b4a6f)">Acompanhar na transportadora</a>' : '') +
+      '</p>' : '') +
+    '</div>';
+  }
+
+  if (r.entrega) h += '<p class="obs-p" style="margin-top:12px">Entrega: ' + esc(r.entrega) + '</p>';
+  if (r.pagamento || r.mpStatus) {
+    var pgR = String(r.pagamento || '').toLowerCase();
+    var mpR = String(r.mpStatus || '').toLowerCase();
+    var pagoR = (mpR === 'approved' || pgR === 'recebido');
+    h += '<p class="obs-p">Pagamento: <b>' +
+      (pagoR ? 'recebido, obrigado' : 'aguardando o ateliê conferir') + '</b></p>';
+  }
+  if (r.prazo) h += '<p class="obs-p">Prazo previsto: <b>' + esc(dataBR(r.prazo)) + '</b></p>';
+
+  var bt = '';
+  if (r.podeCancelar) {
+    bt += '<button class="btn btn-2 btn-sm" type="button" data-cancela="' + esc(cod) + '">Cancelar o pedido</button>';
+  }
+  bt += '<button class="btn btn-2 btn-sm" type="button" data-zap-ped="' + esc(cod) + '">Falar no WhatsApp</button>';
+  h += '<div class="meu-bt">' + bt + '</div>';
+  if (!r.podeCancelar && r.motivoNao) {
+    h += '<p class="obs-p" style="margin:8px 0 0">' + esc(r.motivoNao) + '</p>';
+  }
+  h += '</div>';
+  return h;
+}
+
+/* uma busca só, para os dois caminhos: escreveu o código, é um pedido;
+   escreveu CPF e quatro números, é a lista dela. */
+function buscaAcompanha(d){
+  var alvo = $('#rResultado');
+  if (alvo) alvo.innerHTML = '<p class="vazio" style="padding:18px 0">Procurando…</p>';
+  return mandaCentral('acompanha', d).then(function(r){
+    var el = $('#rResultado');
+    if (!el) return r;
+    if (!r || !r.ok) {
+      el.innerHTML = '<div class="aviso-api">' + esc((r && r.error) || 'Não achei o pedido.') + '</div>' +
+        zapAviso('Oi! Não consegui ver o meu pedido na loja. Pode me ajudar?');
+      return r;
+    }
+    var h = '';
+    if (r.nome) h += '<p class="obs-p" style="margin:0 0 10px">Olá, ' + esc(r.nome) + '. ' +
+      'Estes são os seus pedidos.</p>';
+    (r.pedidos || []).forEach(function(p){ h += trilhaDoPedido(p); });
+    if (!h) h = '<div class="aviso-api">Não achei pedido com estes dados.</div>';
+    el.innerHTML = h;
+    return r;
+  }).catch(function(e){
+    var el = $('#rResultado');
+    if (el) el.innerHTML = '<div class="aviso-api">' +
+      esc(e && e.message ? e.message : 'Não deu para consultar agora. Tente de novo.') + '</div>';
+    return null;
+  });
+}
+
+/* o botão "Achar os meus pedidos": CPF e mais um dado, nada de conta */
+function procuraPedidos(){
+  var cpf = soDigitos(val('rCpf') || '');
+  var z4 = soDigitos(val('rZap4') || '');
+  var cod = String(val('rCodigo') || '').toUpperCase().replace(/[^A-Za-z0-9#\-]/g, '');
+  if (cpf.length !== 11) {
+    marcaRuim('rCpf', 'Escreva o CPF com os 11 números.');
+    sacode('rCpf');
+    toast('Escreva o CPF com os 11 números.');
+    return;
+  }
+  if (z4.length !== 4 && !cod) {
+    marcaRuim('rZap4', 'Faltam os quatro últimos números do WhatsApp.');
+    sacode('rZap4');
+    toast('Escreva os quatro últimos números do seu WhatsApp ou o código do pedido.');
+    return;
+  }
+  CPF_ACOMPANHA = cpf;
+  if (cod) buscaAcompanha({ cpf: cpf, codigo: cod });
+  else buscaAcompanha({ cpf: cpf, zap4: z4 });
+}
+
+/* ---------- cancelar: "tem certeza?" e o PIN ---------- */
+var CANCELA_COD = '';
+
+function abreCancelamento(cod){
+  CANCELA_COD = String(cod || '').toUpperCase().replace(/[^A-Za-z0-9#\-]/g, '').slice(0, 24);
+  if (!CANCELA_COD) return;
+  $('#jRastroTit').textContent = 'Cancelar o pedido';
+  $('#jRastroCorpo').innerHTML =
+    '<div class="aviso-api">' +
+      '<b>Tem certeza que quer cancelar o pedido ' + esc(CANCELA_COD) + '?</b>' +
+      '<p class="obs-p" style="margin:8px 0 0">Cancelar não tem volta. ' +
+      'Se você já pagou, o dinheiro volta pelo Mercado Pago.</p>' +
+    '</div>' +
+    '<label class="lbl" for="cCpfCancela" style="margin-top:14px">CPF da compra</label>' +
+    '<input class="campo" id="cCpfCancela" placeholder="000.000.000-00" inputmode="numeric" maxlength="14" autocomplete="off" value="' + esc(cpfBR(CPF_ACOMPANHA || (CLIENTE.cpf || ''))) + '">' +
+    '<label class="lbl" for="cPinCancela" style="margin-top:12px">O seu PIN de 6 números</label>' +
+    '<div class="campo-volta"><input class="campo" id="cPinCancela" placeholder="••••••" inputmode="numeric" autocomplete="off" maxlength="6" type="password" enterkeyhint="done"></div>' +
+    '<p class="obs-p">É o mesmo PIN que você usa para entrar na conta. Ninguém vê o que você digita.</p>' +
+    '<div id="cCancelaAviso" aria-live="polite"></div>';
+  $('#jRastroPe').innerHTML =
+    '<button class="btn btn-2" type="button" id="btnCancelaNao">Não, deixar como está</button>' +
+    '<button class="btn" type="button" id="btnCancelaSim" style="flex:1">Sim, cancelar o pedido</button>';
+  abreJanela('#jRastro');
+}
+
+function cancelaDeVerdade(){
+  var cod = CANCELA_COD;
+  var av = $('#cCancelaAviso');
+  var cpf = soDigitos(val('cCpfCancela') || '');
+  var pin = soDigitos(val('cPinCancela') || '');
+  if (!cod) return;
+  if (cpf.length !== 11) {
+    marcaRuim('cCpfCancela', 'Escreva o CPF da compra.');
+    sacode('cCpfCancela');
+    if (av) av.innerHTML = '<div class="aviso-api" style="margin-top:10px">Escreva o CPF da compra.</div>';
+    return;
+  }
+  if (pin.length !== 6) {
+    marcaRuim('cPinCancela', 'O PIN tem 6 números.');
+    sacode('cPinCancela');
+    if (av) av.innerHTML = '<div class="aviso-api" style="margin-top:10px">O PIN tem 6 números.</div>';
+    return;
+  }
+  CPF_ACOMPANHA = cpf;
+  var bt = $('#btnCancelaSim');
+  if (bt) { bt.disabled = true; bt.textContent = 'Cancelando…'; }
+  mandaCentral('cancelaPedido', { cpf: cpf, codigo: cod, pin: pin }).then(function(r){
+    if (!r || !r.ok) throw new Error((r && r.error) || 'Não deu para cancelar o pedido.');
+    CANCELA_COD = '';
+    if (logada()) { PEDIDOS_SERV = null; try { carregaMeus(); } catch (e) {} }
+    toast('Pedido cancelado. Obrigado por avisar.');
+    /* volta para o rastreio já mostrando o pedido cancelado */
+    desenhaRastro('');
+    var rc = $('#rCodigo'); if (rc) rc.value = cod;
+    buscaAcompanha({ cpf: cpf, codigo: cod });
+  }).catch(function(e){
+    var bt2 = $('#btnCancelaSim');
+    if (bt2) { bt2.disabled = false; bt2.textContent = 'Sim, cancelar o pedido'; }
+    var av2 = $('#cCancelaAviso');
+    if (av2) av2.innerHTML = '<div class="aviso-api" style="margin-top:10px">' +
+      esc(e && e.message ? e.message : 'Não deu para cancelar o pedido.') + '</div>' +
+      zapAviso('Oi! Quero cancelar o pedido ' + cod + '.');
+  });
+}
+
+/* falar com o ateliê sobre um pedido, de qualquer tela */
+function zapDoPedido(cod){
+  var z = String(CFG.whats || '').replace(/\D/g, '');
+  if (!z) { toast('Copie ou anote o código ' + cod + ' e chame o ateliê.'); return; }
+  window.open('https://wa.me/' + z + '?text=' + encodeURIComponent('Oi! Quero falar do pedido ' + cod + '.'),
+    '_blank', 'noopener');
 }
 
 /* p271l: o endereço público desta loja, sem a barra de consulta. Em
@@ -6982,8 +7273,13 @@ function blocoPedido(p){
   h += '<button class="btn btn-2 btn-sm" type="button" data-imprime="' + esc(p.codigo) + '">Imprimir o recibo</button>';
   if (situacaoDe(p) === 'Entregue' && (p.itens || []).length)
     h += '<button class="btn btn-2 btn-sm" type="button" data-nota="' + esc(p.codigo) + '">Dar a minha nota</button>';
+  /* p413: o cancelamento também aparece na lista da conta */
+  if (p.podeCancelar)
+    h += '<button class="btn btn-2 btn-sm" type="button" data-cancela="' + esc(p.codigo) + '">Cancelar o pedido</button>';
   h += '<button class="btn btn-2 btn-sm" type="button" data-zap="' + esc(p.codigo) + '">Falar no WhatsApp</button>' +
     '</div>';
+  if (!p.podeCancelar && p.motivoNao)
+    h += '<p class="obs-p" style="margin:8px 0 0">' + esc(p.motivoNao) + '</p>';
   if (pedeSatisfacao(p)) {
     h += '<div class="sat">' +
       '<p class="sat-q"><b>De 0 a 10, você indica o ateliê?</b></p>' +
@@ -7037,7 +7333,7 @@ function desenhaMeus(){
   var h = '';
   if (!logada()) {
     h += '<p class="obs-p" style="margin-top:0">Entre na sua conta para ver os seus pedidos aqui. '
-      + 'Se preferir, use o código em <b>Acompanhar pedido</b>.</p>' +
+      + 'Se preferir, use o código do pedido ou o seu CPF em <b>Acompanhar pedido</b>.</p>' +
       '<button class="btn btn-2 btn-full" type="button" id="btnAbreConta">Entrar ou criar conta</button>';
     if ((MEUS.lista || []).length) {
       h += '<p class="lbl" style="margin-top:16px">Pedidos feitos neste aparelho</p>';
@@ -7341,12 +7637,13 @@ function desenhaInfo(k){
         'Peça feita sob encomenda leva de 7 a 15 dias úteis, dependendo da quantidade. O prazo certo a gente confirma no WhatsApp, junto com o pagamento.\n\n' +
         'Você pode receber em casa ou retirar no ateliê. Na retirada não tem frete.\n\n' +
         'O frete é calculado pela quantidade e some quando o pedido passa do valor mínimo que o ateliê combinou.\n\n' +
-        'O andamento você vê em “Acompanhar pedido”, com o código. Cada passo mostra o dia e a hora.'
+        'O andamento você vê em “Acompanhar pedido”: com o código do pedido, ou com o seu CPF e os quatro últimos números do seu WhatsApp. Cada passo mostra o dia e a hora.'
     },
     duvidas: {
       tit: 'Dúvidas frequentes',
       pad: 'Como pago?\nCartão, em até 12 vezes, ou Pix. O cartão é digitado na página segura do Mercado Pago, que abre na hora da compra. No Pix o código aparece na hora, para pagar no app do banco. A loja nunca vê o número do cartão.\n\n' +
-        'Como sei onde está o meu pedido?\nEscreva o código do pedido em “Acompanhar pedido”. Aparece cada passo, com dia e hora. O código vem no fim da compra.\n\n' +
+        'Como sei onde está o meu pedido?\nAbra “Acompanhar pedido”. Você pode escrever o código do pedido, que vem no fim da compra, ou o seu CPF junto com os quatro últimos números do seu WhatsApp. Aparece cada passo, com dia e hora. Não precisa entrar na conta.\n\n' +
+        'Posso cancelar um pedido?\nPode, enquanto a peça não saiu do ateliê. Em “Acompanhar pedido”, ache o pedido e toque em “Cancelar o pedido”. A loja pergunta se você tem certeza e pede o seu PIN de 6 números. Se você já pagou, o dinheiro volta pelo Mercado Pago. Depois de postado, fale com o ateliê no WhatsApp.\n\n' +
         'Posso escolher cor e tamanho?\nSim. Cada peça mostra as variações e os adicionais com o preço do lado.\n\n' +
         'Tem cupom de desconto?\nTem. Escreva o cupom na sacola, antes de pagar.\n\n' +
         'Preciso criar conta?\nPode criar. A sua conta precisa só do cadastro de um PIN de 6 números: o nome, o WhatsApp, o e-mail e o PIN digitado duas vezes. O CPF é obrigatório e o nome completo tem de casar com ele — é o que impede alguém de usar o CPF de outra pessoa. A conta fica na central do ateliê, então você entra em qualquer celular com o WhatsApp e o PIN. Depois de entrar, é você quem corrige o seu nome, o e-mail, o CPF, o aniversário e o endereço, em Minha conta. Também dá para comprar sem conta — o pedido fica guardado do mesmo jeito.\n\n' +
@@ -7542,7 +7839,7 @@ document.addEventListener('click', function(ev){
     if (ev.target.closest('[data-zoom-fecha]')) { fechaZoom(); return; }
     if (ev.target.closest('.pfoto[data-zoom]')) { abreZoom(); return; }
   }
-  var t = ev.target.closest ? ev.target.closest('[data-p],[data-fecha],[data-v],[data-a],[data-q],[data-cq],[data-crm],[data-g],[data-ent],[data-cupom-on],[data-cupom-off],[data-info],[data-zap],[data-rastreio],[data-conferir],[data-end-pick],[data-pf],[data-sem],[data-gratis],[data-tam],[data-cor],[data-limpa],[data-priv],[data-descad],[data-qrloja],[data-chama],[data-fav],[data-rapida],[data-recompra],[data-recibo],[data-imprime],[data-volta],[data-retirar-ok],[data-comparar],[data-fav-link],[data-jogo-add],[data-nota],[data-nota-dar],[data-sat],[data-nov-fecha],[data-novidades],[data-ler-letra],[data-ler-contraste],[data-ler-fecha],[data-fala],[data-ouvir],[data-foto-n],[data-bot],[data-bot-q],[data-bot-envia]') : null;
+  var t = ev.target.closest ? ev.target.closest('[data-p],[data-fecha],[data-v],[data-a],[data-q],[data-cq],[data-crm],[data-g],[data-ent],[data-cupom-on],[data-cupom-off],[data-info],[data-zap],[data-zap-ped],[data-rastreio],[data-cancela],[data-conferir],[data-end-pick],[data-pf],[data-sem],[data-gratis],[data-tam],[data-cor],[data-limpa],[data-priv],[data-descad],[data-qrloja],[data-chama],[data-fav],[data-rapida],[data-recompra],[data-recibo],[data-imprime],[data-volta],[data-retirar-ok],[data-comparar],[data-fav-link],[data-jogo-add],[data-nota],[data-nota-dar],[data-sat],[data-nov-fecha],[data-novidades],[data-ler-letra],[data-ler-contraste],[data-ler-fecha],[data-fala],[data-ouvir],[data-foto-n],[data-bot],[data-bot-q],[data-bot-envia]') : null;
 
   if (ev.target.id === 'scrim' || (t && t.hasAttribute('data-fecha'))) { fechaTudo(); return; }
   if (!t) return;
@@ -7633,6 +7930,16 @@ document.addEventListener('click', function(ev){
   if (t.hasAttribute('data-rastreio')) {
     var rc = String(t.getAttribute('data-rastreio') || '').trim();
     desenhaRastro(rc === '1' ? '' : rc);
+    return;
+  }
+
+  /* p413: cancelar o pedido e falar do pedido sem depender da conta */
+  if (t.hasAttribute('data-cancela')) {
+    abreCancelamento(String(t.getAttribute('data-cancela') || '').trim());
+    return;
+  }
+  if (t.hasAttribute('data-zap-ped')) {
+    zapDoPedido(String(t.getAttribute('data-zap-ped') || '').trim());
     return;
   }
 
@@ -7983,6 +8290,8 @@ document.addEventListener('click', function(ev){
     return;
   }
   if (el.id === 'btnMPIr') {
+    /* p412: o link só abre se o pedido ainda não estiver pago */
+    if (PEDIDO && String(PEDIDO.mpStatus || '') === 'approved') { fim(); return; }
     var ip = String((PEDIDO && PEDIDO.initPoint) || '');
     if (!/^https:\/\//i.test(ip)) { toast('O link do pagamento não abriu. Toque em tentar de novo.'); return; }
     /* p252s: abre em outra aba, para a loja nao sumir da tela */
@@ -8012,6 +8321,9 @@ document.addEventListener('click', function(ev){
   if (el.id === 'btnFimConfere') { conferePagamentoAgora(); return; }
   /* p320l: o painel nao abre daqui. O rodape leva ao Studio, em
      studio/index.html; o painel de vendas fica em painel/index.html. */
+  if (el.id === 'btnAchaPedidos') { procuraPedidos(); return; }
+  if (el.id === 'btnCancelaNao') { desenhaRastro(''); return; }
+  if (el.id === 'btnCancelaSim') { cancelaDeVerdade(); return; }
   if (el.id === 'btnRastro') {
     var campoR = $('#rCodigo');
     var cv = String(campoR ? campoR.value : '').toUpperCase().replace(/[^A-Za-z0-9#\-]/g, '').slice(0, 24);
@@ -8026,6 +8338,7 @@ document.addEventListener('click', function(ev){
     vaiPixMP(PEDIDO);
     return;
   }
+  if (el.id === 'btnPixEmailOK') { confirmaPixEmail(); return; }
   if (el.id === 'btnPixCartao') {
     /* p407: o Pix nao nasceu; o cartao continua na pagina segura do Mercado
        Pago. O pedido e o mesmo: so a forma de pagar muda. */
