@@ -579,14 +579,31 @@ textarea.campo{min-height:70px;resize:vertical}
   background:var(--avisoBg);border:1px solid var(--avisoLine);color:var(--avisoInk);font-size:15px;line-height:1.45;
 }
 /* ---------- aviso de biscoito ---------- */
+/* p405: virou cartao, com duas saidas: aceitar e ver o que fica guardado.
+   No computador flutua no canto; no celular ocupa a largura toda. */
 .biscoito{
   position:fixed;left:0;right:0;bottom:0;z-index:60;
   background:var(--card);border-top:1px solid var(--line2);
-  box-shadow:0 -6px 22px rgba(0,0,0,.10);padding:13px 16px calc(15px + env(safe-area-inset-bottom));
+  box-shadow:0 -8px 26px rgba(0,0,0,.12);
+  padding:16px 16px calc(18px + env(safe-area-inset-bottom));
 }
-.biscoito-in{max-width:760px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.biscoito p{margin:0;flex:1;min-width:200px;font-size:16.5px;line-height:1.55;color:var(--ink2)}
-.biscoito b{color:var(--ink)}
+.biscoito-in{max-width:760px;margin:0 auto}
+.biscoito-tx{margin:0;font-size:18px;line-height:1.55;color:var(--ink2)}
+.biscoito-tx b{display:block;font-size:19px;line-height:1.3;color:var(--ink);margin-bottom:5px}
+.biscoito-acoes{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:13px}
+.biscoito-ok{
+  min-height:52px;padding:0 28px;border:0;border-radius:var(--r);
+  background:var(--anil);color:#FAF5EC;font:inherit;font-size:18px;font-weight:600;cursor:pointer;
+}
+.biscoito-ok:hover{background:var(--anilflo)}
+.biscoito-ok:focus-visible,.biscoito-ver:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+.biscoito-ver{
+  min-height:52px;padding:0 4px;border:0;background:none;color:var(--ink2);
+  font:inherit;font-size:17px;line-height:1.3;text-decoration:underline;cursor:pointer;
+}
+@media (min-width:760px){
+  .biscoito{left:auto;right:18px;bottom:18px;max-width:440px;border-radius:14px;border:1px solid var(--line)}
+}
 
 /* ---------- lista de espera ---------- */
 .espera{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
@@ -1206,12 +1223,16 @@ html[data-tema="escuro"] .pe-col button:hover,html[data-tema="escuro"] .pe-col a
 
 <noscript><div style="padding:14px 18px;background:#7A2F2F;color:#fff;font-size:17px;line-height:1.5;text-align:center">Para comprar, o navegador precisa estar com o JavaScript ligado. Se não souber mexer nisso, fale com o ateliê pelo WhatsApp.</div></noscript>
 
-<div class="biscoito" id="biscoito" hidden>
+<div class="biscoito" id="biscoito" role="region"
+  aria-label="Aviso sobre o que fica guardado neste aparelho" hidden>
   <div class="biscoito-in">
-    <p><b>Guardamos pouca coisa no seu aparelho.</b> A sacola, o cupom e a sua conta ficam aqui
-      mesmo, no navegador. Serve para você não perder o que escolheu. Nada disso vai para
-      anúncio. <button type="button" class="link-meus" data-info="privacidade">Ver o que guardamos</button></p>
-    <button class="btn btn-sm" type="button" id="btnBiscoito">Entendi</button>
+    <p class="biscoito-tx"><b>Podemos guardar o seu carrinho?</b>
+      Para a sacola não esvaziar e a sua conta continuar aberta, guardamos algumas informações
+      neste aparelho. Não é anúncio e nada é repassado para ninguém.</p>
+    <div class="biscoito-acoes">
+      <button class="biscoito-ok" type="button" id="btnBiscoito">Aceitar</button>
+      <button class="biscoito-ver" type="button" data-info="privacidade">Ver o que guardamos</button>
+    </div>
   </div>
 </div>
 
@@ -1431,6 +1452,7 @@ html[data-tema="escuro"] .pe-col button:hover,html[data-tema="escuro"] .pe-col a
       <h4>Este ateliê</h4>
       <button type="button" id="btnOndeFica" data-info="ondeFica" hidden>Onde fica o ateliê</button>
       <button type="button" data-info="privacidade">Privacidade</button>
+      <button type="button" id="btnCookies">Cookies</button>
       <button type="button" data-info="termos">Termos de uso</button>
       <button type="button" data-novidades="1" id="btnNovidades" hidden>Novidades do ateliê</button>
       <button type="button" data-info="instalar">Instalar o app</button>
@@ -2542,15 +2564,28 @@ function compartilhaPeca(){
 }
 
 /* ---------- aviso de biscoito: a lei pede um "entendi" ---------- */
+/* p405: a marca de "ja respondeu" continua na mesma chave, entao quem ja
+   tinha aceitado nao ve o cartao outra vez. O que mudou foi o visual, a
+   possibilidade de reabrir pelo rodape e o atalho ?biscoito=1. */
 function biscoitoComeca(){
   var b = $('#biscoito'); if (!b) return;
   var vi = '';
   try { vi = localStorage.getItem('bb_loja_biscoito') || ''; } catch(e){}
   b.hidden = (vi === '1');
+  /* com ?biscoito=1 no endereco o aviso aparece sempre. Serve para o dono
+     conferir o cartao depois de ja ter respondido. */
+  try { if (/[?&]biscoito=1/.test(String(location.search || ''))) b.hidden = false; } catch(e2){}
 }
 function biscoitoFecha(){
   try { localStorage.setItem('bb_loja_biscoito', '1'); } catch(e){}
   var b = $('#biscoito'); if (b) b.hidden = true;
+}
+/* reabre o aviso sem precisar limpar o navegador; o botao fica no rodape */
+function biscoitoAbre(){
+  var b = $('#biscoito'); if (!b) return;
+  b.hidden = false;
+  var ok = $('#btnBiscoito');
+  if (ok && ok.focus) { try { ok.focus(); } catch (e) {} }
 }
 
 /* ---------- sacola esquecida: um lembrete no dia seguinte ---------- */
@@ -3140,10 +3175,11 @@ var PAINEL = { peca:null, varId:null, adds:[], qtd:1 };
 /* o que o cliente já digitou (não perder quando a tela redesenha) */
 var CLIENTE = leJSON('bb_loja_cliente', {});
 var ENTREGA = CLIENTE.entrega || 'Entrega';
-/* p252s: o pagamento e so pelo Mercado Pago. O Pix montado no site e o
-   link manual sairam de vez; quem tinha um deles guardado volta para o
-   Mercado Pago. */
-var PGTO = temMP() ? 'Mercado Pago' : '';
+/* p407: o Pix voltou a ser caminho de verdade, e agora cobrado direto na
+   conta do atelie: o codigo nasce pela API e aparece nesta tela, sem passar
+   pela pagina de checkout deles (era ela que caia na tela de erro). O cartao
+   continua na pagina segura do Mercado Pago. O Pix e o padrao. */
+var PGTO = temMP() ? 'Pix' : '';
 var CUPOM = leJSON('bb_loja_cupom', {});
 var MEUS = leJSON('bb_loja_pedidos', { lista: [] });
 if (!Array.isArray(MEUS.lista)) MEUS.lista = [];
@@ -4907,12 +4943,12 @@ function temLink(){
 }
 function textoPagamento(){
   if (temMP())
-    return 'O pagamento é feito na página segura do Mercado Pago, no cartão em até 12 vezes ou no Pix. O número do cartão é digitado lá, nunca aqui. O pedido só conta como pago quando o Mercado Pago confirma o pagamento.';
+    return 'No Pix, o código aparece aqui mesmo: você paga no app do seu banco e a loja confere sozinha. No cartão, em até 12 vezes, o pagamento abre na página segura do Mercado Pago — o número do cartão é digitado lá, nunca aqui. O pedido só conta como pago quando o banco ou o Mercado Pago confirma.';
   return 'O ateliê ainda não ligou o pagamento pelo Mercado Pago. Chame o ateliê no WhatsApp para combinar a forma de pagar.';
 }
 function rotuloPagar(t){
   if (!temMP()) return 'Pagar · ' + BRL(t);
-  return 'Pagar com Mercado Pago · ' + BRL(t);
+  return 'Pagar · ' + BRL(t);
 }
 /* p161: a ultima peca que saiu da sacola fica aqui ate a proxima acao */
 var CARR_RECENTE = null;
@@ -5048,19 +5084,20 @@ function desenhaCarrinho(){
   }
 
   html += '<div class="lbl-com" role="group" aria-labelledby="lblDados"><p class="lbl" id="lblDados">Seus dados</p>' +
-      ajudaEm('dados', 'Nome completo, WhatsApp e CPF são para o ateliê falar com você. O CPF é obrigatório: é ele que prende o pedido ao seu nome. O e-mail é opcional: é por ele que chega o aviso de cada passo do pedido.') +
+      ajudaEm('dados', 'Nome completo, WhatsApp e CPF são para o ateliê falar com você. O CPF é obrigatório: é ele que prende o pedido ao seu nome. No Pix o e-mail é obrigatório: é por ele que o banco confere o pagamento. No cartão ele é opcional, mas é por ele que chega o aviso de cada passo do pedido.') +
       '</div>' +
     '<div style="display:flex;flex-direction:column;gap:9px">' +
       '<input class="campo" id="cNome" aria-required="true" title="Seu nome completo, como quer que o ateliê te chame." placeholder="Nome e sobrenome" autocomplete="name" maxlength="60" value="' + esc(CLIENTE.nome || '') + '">' +
       '<input class="campo" id="cZap" aria-required="true" title="WhatsApp com DDD. É por ele que o ateliê fala com você." placeholder="(11) 91234-5678" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" value="' + esc(zapBR(CLIENTE.zap || '')) + '" enterkeyhint="next">' +
-      '<input class="campo" id="cEmail" title="Opcional. É por ele que chega o aviso do pedido: recebido, postado e entregue. Sem e-mail, o ateliê fala com você no WhatsApp. Não mandamos propaganda." placeholder="E-mail (opcional)" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" value="' + esc(CLIENTE.email || '') + '" enterkeyhint="next">' +
+      '<input class="campo" id="cEmail" title="No Pix é obrigatório: é por ele que o banco confere o pagamento. No cartão é opcional. É por ele também que chega o aviso do pedido: recebido, postado e entregue. Não mandamos propaganda." placeholder="E-mail" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" value="' + esc(CLIENTE.email || '') + '" enterkeyhint="next">' +
       '<input class="campo" id="cCpf" aria-required="true" pattern="[0-9]{3}\.?[0-9]{3}\.?[0-9]{3}-?[0-9]{2}" minlength="11" title="O CPF é seu e é obrigatório. Ele prende o pedido ao seu nome." placeholder="CPF" inputmode="numeric" autocomplete="off" maxlength="14" value="' + esc(CLIENTE.cpf || '') + '" enterkeyhint="next">' +
       '<textarea class="campo" id="cObs" title="Observações do pedido: prazo, nome que vai na peça, cor. Até 400 letras." placeholder="Observações" maxlength="400">' + esc(CLIENTE.obs || '') + '</textarea>' +
     '</div>' +
     '<p class="lbl" id="lblPgto" style="margin-top:14px">Como quer pagar?</p>' +
       (temMP()
-        ? '<select class="campo" id="cPgto" title="O pagamento é feito na página do Mercado Pago, no cartão em até 12 vezes ou no Pix.">' +
-            '<option value="Mercado Pago" selected>Cartão em até 12× ou Pix — pelo Mercado Pago</option>' +
+        ? '<select class="campo" id="cPgto" title="No Pix, o código aparece aqui na tela e você paga no app do seu banco. No cartão, o pagamento abre na página segura do Mercado Pago, em até 12 vezes.">' +
+            '<option value="Pix"' + (PGTO === 'Pix' ? ' selected' : '') + '>Pix — o código aparece aqui na tela</option>' +
+            '<option value="Mercado Pago"' + (PGTO !== 'Pix' ? ' selected' : '') + '>Cartão em até 12× — pelo Mercado Pago</option>' +
           '</select>'
         : '<p class="obs-p" style="margin:0"><b>Pagamento:</b> o ateliê ainda não ligou o Mercado Pago. ' +
           'Chame o ateliê no WhatsApp para combinar a forma de pagar.</p>' +
@@ -5442,6 +5479,12 @@ function checa(d, pgto){
   var eN = erroNome(d.nome); if (eN) erros.cNome = eN;
   var eZ = erroZap(d.zap); if (eZ) erros.cZap = eZ;
   if (String(d.email || '').trim()) { var eE = erroEmail(d.email); if (eE) erros.cEmail = eE; }
+  /* p407: o Pix é emitido pelo Mercado Pago e ele pede um e-mail para
+     devolver o código. Sem e-mail o Pix não nasce, então a loja pede aqui,
+     antes de a cliente sair da tela. */
+  if (pgto === 'Pix' && !String(d.email || '').trim()) {
+    erros.cEmail = 'O Pix precisa do seu e-mail: é por ele que o banco confere o pagamento.';
+  }
   if (d.entrega === 'Entrega') {
     if (!String(d.rua || CLIENTE.rua || '').trim()) erros.cRua = 'Falta a rua da entrega.';
     if (!String(d.numero || CLIENTE.num || '').trim()) erros.cNum = 'Falta o número da casa.';
@@ -5587,9 +5630,10 @@ function desenhaConferir(){
   h += '<div class="conf-lin conf-tot"><span>Total</span><b>' + BRL(totalLoja()) + '</b></div>';
   h += '</div>';
 
-  h += '<p class="conf-pe">Ao confirmar, você vai para o pagamento. ' +
-    'A peça sai do estoque quando o pagamento é confirmado. ' +
-    'O Mercado Pago abre em outra aba, no cartão ou no Pix.' + '</p>';
+  h += '<p class="conf-pe">Ao confirmar, o pagamento abre. ' +
+    'No Pix, o código aparece na tela na hora. ' +
+    'No cartão, a página segura do Mercado Pago abre em outra aba. ' +
+    'A peça sai do estoque quando o pagamento é confirmado.' + '</p>';
 
   $('#jCarrCorpo').innerHTML = h;
   document.getElementById('jCarrTit').textContent = 'Confira o seu pedido';
@@ -5615,6 +5659,7 @@ var CSS_MP_ESPERA = '*{box-sizing:border-box}html,body{height:100%}'
   + 'box-shadow:0 24px 60px rgba(44,30,18,.14);padding:26px 22px;text-align:center}'
   + '.lg-caixa{height:76px;display:flex;align-items:center;justify-content:center;margin-bottom:6px}'
   + '.lg{max-height:76px;max-width:190px;display:block}'
+  + '.lg-img{filter:brightness(.22) saturate(1.1)}'
   + '.nm{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#6B6154;margin:0 0 18px}'
   + 'h1{font-size:22px;line-height:1.25;margin:0 0 8px;font-weight:700;letter-spacing:.01em}'
   + 'p{font-size:16px;line-height:1.5;color:#5A5147;margin:0}'
@@ -5639,7 +5684,7 @@ function mpLogoHTML(){
     if (el) u = String(el.getAttribute('src') || '');
   } catch (e) { u = ''; }
   if (/^(data:image\/|https?:\/\/)/.test(u)) {
-    return '<img class="lg" src="' + u + '" alt="Black Bird">';
+    return '<img class="lg lg-img" src="' + u + '" alt="Black Bird">';
   }
   return '<div class="lg" style="font-size:26px;font-weight:800;letter-spacing:.08em;color:#3E5C49">BLACK BIRD</div>';
 }
@@ -5647,7 +5692,8 @@ function mpLogoHTML(){
 /* p397: a folha da aba do Mercado Pago. Com erro, mostra o motivo e um botao
    de fechar; sem erro, mostra a barra correndo e quatro frases que trocam
    sozinhas, para a espera nao ser uma pagina branca. */
-function mpEsperaHTML(erro, titulo, texto){
+function mpEsperaHTML(erro, titulo, texto, vai){
+  var v = String(vai || '');
   var miolo;
   var roteiro = '';
   if (erro) {
@@ -5666,7 +5712,19 @@ function mpEsperaHTML(erro, titulo, texto){
       + 'var i=0;var el=document.getElementById("fase");'
       + 'setInterval(function(){i=(i+1)%fr.length;el.textContent=fr[i];},1900);<\/script>';
   }
+  /* p408: quando o endereco vem, a propria tela de espera leva a cliente
+     para o Mercado Pago: meta refresh no head, link visivel e uma tentativa
+     repetida por dentro. Assim o papel de reserva e esta tela com a marca,
+     e nao uma folha branca. */
+  if (v) {
+    miolo += '<p class="pe" style="margin-top:14px">' +
+      '<a href="' + v + '" style="color:#3E5C49;font-weight:600">Se não abrir sozinho, toque aqui.</a></p>';
+    roteiro += '<script>var n2=0;function pula(){if(n2++>20)return;'
+      + 'try{location.replace("' + v + '");}catch(e){}setTimeout(pula,1200);}'
+      + 'setTimeout(pula,700);<\/script>';
+  }
   return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">'
+    + (v ? '<meta http-equiv="refresh" content="0;url=' + v + '">' : '')
     + '<meta name="viewport" content="width=device-width,initial-scale=1">'
     + '<title>Pagamento \u00b7 Black Bird</title><style>' + CSS_MP_ESPERA + '</style></head><body>'
     + '<div class="cx"><div class="lg-caixa">' + mpLogoHTML() + '</div>'
@@ -5713,7 +5771,9 @@ function confirmaDeVerdade(){
   if (!c || !c.d) { return; }
   CONFERIR = null;
   var d = c.d, pgto = c.pgto;
-  if (temMP()) abreAbaMP();
+  /* p407: a aba de espera só serve ao cartão, que abre a página do
+     Mercado Pago. No Pix, nada abre fora desta tela. */
+  if (temMP() && pgto !== 'Pix') abreAbaMP();
   /* p248: última conferência, já com a conta da central, antes de pagar */
   confereEstoqueCentral().then(function(pode){
     if (!pode) { fechaAbaMP(); desenhaCarrinho(); abreJanela('#jCarr'); return; }
@@ -5721,8 +5781,11 @@ function confirmaDeVerdade(){
   });
 }
 function seguePagamento(d, pgto){
-  /* p252s: um caminho so. Cartao e parcelamento nascem os dois na pagina
-     do Mercado Pago; a loja nao monta cobranca nenhuma. */
+  /* p407: dois caminhos de verdade. O Pix e cobrado direto na conta do
+     atelie, pela API do Mercado Pago, e o codigo aparece nesta tela: a loja
+     nao passa mais pela pagina de checkout deles, que era a que abria a
+     tela de erro. O cartao continua na pagina segura deles. */
+  if (pgto === 'Pix') { vaiPixMP(d); return; }
   vaiMP(d);
 }
 
@@ -5940,22 +6003,23 @@ function abreMP(){
     if (MP_ABA && !MP_ABA.closed) {
       var alvo = String(r.init_point).replace(/"/g, '%22').replace(/'/g, '%27')
         .replace(/</g, '%3C').replace(/>/g, '%3E');
-      try {
-        MP_ABA.document.open();
-        MP_ABA.document.write('<!doctype html><meta charset="utf-8">'
-          + '<meta http-equiv="refresh" content="0;url=' + alvo + '">'
-          + '<title>Mercado Pago</title>'
-          + '<body style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;padding:28px;color:#222">'
-          + '<p style="font-size:18px;line-height:1.6">Abrindo o pagamento seguro do Mercado Pago…</p>'
-          + '<p style="font-size:17px;line-height:1.6"><a href="' + alvo + '">Se não abrir sozinho, toque aqui.</a></p>'
-          + '<script>var n=0;function vai(){if(n++>20)return;try{location.replace("' + alvo + '");}catch(e){}setTimeout(vai,1200);}setTimeout(vai,600);<\/script>'
-          + '</body>');
-        MP_ABA.document.close();
-        desenhaPagoMP('indo');
-        return;
-      } catch (e) {
-        try { MP_ABA.location.href = r.init_point; desenhaPagoMP('indo'); return; } catch (e2) {}
-      }
+      /* p408: a aba continua com a marca enquanto a página do Mercado Pago
+         carrega. Antes ela era trocada por uma folha branca com uma frase, e
+         era esse piscar branco que aparecia no meio do caminho. */
+      try { MP_ABA.location.replace(alvo); } catch (eR) {}
+      setTimeout(function(){
+        try {
+          if (!MP_ABA || MP_ABA.closed) return;
+          /* se o título ainda é o nosso, o navegador segurou a ordem: entra
+             o papel de reserva, que é a mesma tela com a marca */
+          if (String(MP_ABA.document.title || '').indexOf('Black Bird') < 0) return;
+          MP_ABA.document.open();
+          MP_ABA.document.write(mpEsperaHTML(false, '', '', alvo));
+          MP_ABA.document.close();
+        } catch (eSaiu) { /* já está na página do Mercado Pago */ }
+      }, 1400);
+      desenhaPagoMP('indo');
+      return;
     }
     desenhaPagoMP('pronto');
   }).catch(function(e){
@@ -5989,7 +6053,10 @@ function tentaPixMP(){
       desenhaPagoMP('erro', erroG);
       return null;
     }
-    return mandaCentral('mpPix', { codigo: PEDIDO.codigo, nome: PEDIDO.nome, email: PEDIDO.email });
+    /* p407: o CPF vai junto porque o Mercado Pago exige o pagador
+       identificado para emitir o Pix em produção. */
+    return mandaCentral('mpPix', { codigo: PEDIDO.codigo, nome: PEDIDO.nome,
+      email: PEDIDO.email, cpf: PEDIDO.cpf });
   }).then(function(r){
     if (r === null) return;
     if (r && r.simulado) {
@@ -5997,16 +6064,69 @@ function tentaPixMP(){
       PEDIDO.mpId = String(r.id || '');
       PEDIDO.mpStatus = 'pendente';
       desenhaPago();
+      pixVigia();
       return;
     }
-    if (!r || !r.ok || !r.qr) { desenhaPagoMP('erro', (r && r.error) || 'O Mercado Pago não devolveu o código Pix.'); return; }
+    if (!r || !r.ok || !r.qr) { pixDeuErrado((r && r.error) || 'O Mercado Pago não devolveu o código Pix.'); return; }
     PEDIDO.pix = String(r.qr);
     PEDIDO.mpId = String(r.id || '');
     PEDIDO.mpStatus = 'pendente';
     desenhaPago();
+    pixVigia();
   }).catch(function(e){
-    desenhaPagoMP('erro', e && e.message ? e.message : 'Não deu para falar com a central do ateliê.');
+    pixDeuErrado(e && e.message ? e.message : 'Não deu para falar com a central do ateliê.');
   });
+}
+
+/* p407: o Pix é cobrado direto na conta do ateliê. Quando ele não nasce, o
+   motivo vem escrito pela API. Em vez de uma tela de erro muda, a cliente vê
+   o motivo, um botão para pagar com cartão e o WhatsApp do ateliê. */
+function pixDeuErrado(msg){
+  var d = PEDIDO || {};
+  $('#jPagoTit').textContent = 'Pagar com Pix';
+  $('#jPagoCorpo').innerHTML =
+    '<div class="aviso-api"><b>O Pix não abriu agora.</b> ' +
+      (BB_DONO ? esc(msg) + ' ' : '') +
+      'Você pode pagar com <b>cartão</b>, em até 12 vezes, pela página segura do Mercado Pago, ' +
+      'ou chamar o ateliê no WhatsApp que a gente fecha a compra com você. ' +
+      'O pedido não se perde.</div>' +
+    zapAviso('Oi! O Pix não abriu na loja e quero fechar a minha compra com o ateliê.') +
+    resumoPedido(d);
+  $('#jPagoPe').innerHTML = '<span style="flex:1"></span>' +
+    '<button class="btn btn-2" type="button" id="btnVolta">Voltar</button>' +
+    '<button class="btn" type="button" id="btnPixCartao">Pagar com cartão</button>';
+  abreJanela('#jPago');
+}
+
+/* p407: enquanto a tela do Pix está aberta, a loja pergunta de vez em quando
+   se o pagamento caiu. Quando cai, fecha a compra sozinha — a cliente pode
+   nem precisar tocar em "Já paguei". Para sozinha depois de seis minutos ou
+   quando o pedido muda. */
+var PIX_VIGIA = 0;
+function pixVigia(){
+  /* na demonstração não existe banco do outro lado: quem conclui é o botão */
+  if (BB_SIM) return;
+  if (PIX_VIGIA) return;
+  var cod = PEDIDO && PEDIDO.codigo;
+  if (!cod || !PEDIDO.mpId) return;
+  var voltas = 0;
+  PIX_VIGIA = setInterval(function(){
+    voltas++;
+    if (voltas > 45 || !PEDIDO || PEDIDO.codigo !== cod || PEDIDO.mpStatus === 'approved') {
+      clearInterval(PIX_VIGIA); PIX_VIGIA = 0; return;
+    }
+    if (document.hidden) return;
+    mandaCentral('mpStatus', { codigo: cod }).then(function(r){
+      if (!r || !r.ok || !r.pago) return;
+      if (!PEDIDO || PEDIDO.codigo !== cod) return;
+      PEDIDO.mpStatus = 'approved';
+      PEDIDO.pagamento = 'recebido';
+      limpaPendente();
+      clearInterval(PIX_VIGIA); PIX_VIGIA = 0;
+      toast('Pix recebido. Pagamento confirmado!');
+      fim();
+    }).catch(function(){});
+  }, 8000);
 }
 
 function vaiPixMP(d){
@@ -6152,7 +6272,7 @@ function desenhaPagoMP(estado, erro){
       '<div style="padding:12px 2px 6px;text-align:center">' +
         '<div style="font-size:19px;font-weight:700;line-height:1.25;color:#3E5C49">Falando com o Mercado Pago</div>' +
         '<p style="margin:7px 0 0;font-size:15px;line-height:1.5;color:var(--mut)">' +
-          'Só um instante. A outra aba vai abrir a página segura.</p>' +
+          'Só um instante. Já vamos mostrar como pagar.</p>' +
         '<div class="bb-barra"><i></i></div>' +
       '</div>';
     $('#jPagoPe').innerHTML = '<span style="flex:1"></span>' +
@@ -6170,6 +6290,9 @@ function desenhaPagoMP(estado, erro){
       resumoPedido(d);
     $('#jPagoPe').innerHTML = '<span style="flex:1"></span>' +
       '<button class="btn btn-2" type="button" id="btnVolta">Voltar</button>' +
+      /* p407: se o cartão não abre, o Pix está a um toque — ele não depende
+         da página deles para nada. */
+      '<button class="btn btn-2" type="button" id="btnMPPix">Pagar com Pix</button>' +
       '<button class="btn" type="button" id="btnMPSeguro">Tentar de novo</button>';
     return;
   }
@@ -6199,6 +6322,9 @@ function desenhaPagoMP(estado, erro){
 '<p style="margin:12px 0 0;font-size:15px">' +
         '<button type="button" id="btnMPNovo" style="background:none;border:0;padding:0;font:inherit;font-size:15px;color:inherit;text-decoration:underline;cursor:pointer">' +
         'O link não abriu ou venceu? Gerar um link novo</button></p>' +
+      '<p style="margin:8px 0 0;font-size:15px">' +
+        '<button type="button" id="btnMPPix" style="background:none;border:0;padding:0;font:inherit;font-size:15px;color:inherit;text-decoration:underline;cursor:pointer">' +
+        'Prefere pagar com Pix aqui na loja? Toque aqui</button></p>' +
       resumoPedido(d);
     $('#jPagoPe').innerHTML = '<span style="flex:1"></span>' +
       '<button class="btn btn-2" type="button" id="btnVolta">Voltar</button>' +
@@ -7734,6 +7860,8 @@ document.addEventListener('click', function(ev){
   if (el.id === 'btnLembrete') { lembreteViu(); desenhaCarrinho(); abreJanela('#jCarr'); return; }
   /* 4: o aviso de biscoito */
   if (el.id === 'btnBiscoito') { biscoitoFecha(); return; }
+  /* p405: "Cookies" no rodape reabre o aviso para ler de novo ou aceitar */
+  if (el.id === 'btnCookies') { biscoitoAbre(); return; }
   /* 15: indique e ganhe */
   if (el.id === 'btnIndique') { indiqueAbre(); return; }
   if (el.id === 'btnIndiqueCopia') {
@@ -7842,6 +7970,20 @@ document.addEventListener('click', function(ev){
     var cv = String(campoR ? campoR.value : '').toUpperCase().replace(/[^A-Za-z0-9#\-]/g, '').slice(0, 24);
     if (!cv) { toast('Escreva o código do pedido'); return; }
     consultaRastreio(cv);
+    return;
+  }
+  if (el.id === 'btnMPPix') {
+    /* p407: o caminho de volta. Quem caiu na tela do cartao e nao conseguiu
+       pagar tem o Pix aqui mesmo, sem depender da pagina deles. */
+    fechaAbaMP();
+    vaiPixMP(PEDIDO);
+    return;
+  }
+  if (el.id === 'btnPixCartao') {
+    /* p407: o Pix nao nasceu; o cartao continua na pagina segura do Mercado
+       Pago. O pedido e o mesmo: so a forma de pagar muda. */
+    fechaAbaMP();
+    vaiMP(PEDIDO);
     return;
   }
   if (el.id === 'btnPaguei') {
@@ -8468,7 +8610,9 @@ function textoPadraoPrivacidade(){
     'Você pode pedir para ver, corrigir ou apagar os seus dados quando quiser. Use o botão aqui ' +
     'embaixo ou chame no WhatsApp do ateliê. Apagamos em até 15 dias.\n\n' +
     'Alguns números ficam guardados por obrigação fiscal, como os pedidos já pagos. Esses a lei ' +
-    'manda guardar.';
+    'manda guardar.\n\n' +
+    'O aviso que aparece quando você entra guarda uma marca só: a de que você já viu o aviso. ' +
+    'Se quiser lê-lo de novo, procure "Cookies" no rodapé da loja.';
 }
 
 function desenhaPrivacidade(){
