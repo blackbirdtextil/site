@@ -4882,6 +4882,24 @@ function cxBloco(qual, corpo) {
 }
 
 let CX_BUSCA = false;
+/* p384: a loja no ar não lê o Studio: ela pede a prateleira à central, que
+   lê prateleira.json do cofre. Se o arquivo não subiu, a vitrine fica vazia
+   mesmo com o site publicado. Aqui a aba pergunta isso uma vez. */
+let CX_PRAT = false;
+function cxPratCarrega() {
+  if (CX_PRAT || S.cxPrat !== undefined || !centralLigada()) return;
+  CX_PRAT = true;
+  centralPede('prateleira', null).then(r => {
+    CX_PRAT = false;
+    const ok = !!(r && r.ok && r.dados && Array.isArray(r.dados.pecas));
+    S.cxPrat = { n: ok ? r.dados.pecas.length : -1, erro: String((r && r.error) || '') };
+    if (S.view === 'conexoes') viewConexoes();
+  }).catch(e => {
+    CX_PRAT = false;
+    S.cxPrat = { n: -1, erro: String((e && e.message) || 'sem resposta') };
+    if (S.view === 'conexoes') viewConexoes();
+  });
+}
 /* A central guarda o token do Mercado Pago, o e-mail e a senha do painel.
    Ela é perguntada uma vez por visita à aba, não a cada desenho da tela. */
 function cxCarrega() {
@@ -4897,6 +4915,7 @@ function viewConexoes() {
   const alvo = $('#viewConexoes');
   if (!alvo) return;
   cxCarrega();
+  cxPratCarrega();
   const c = DB.cfg || {};
   const info = S.cxInfo || null;
   const verdes = CX_ORDEM.filter(q => S.cx && S.cx[q] && S.cx[q].ok).length;
@@ -4922,6 +4941,36 @@ function viewConexoes() {
         <span class="sp"></span>
         ${info ? `<span class="hint" style="margin:0">A central respondeu${info.mp ? ' · Mercado Pago com token' : ''}${info.painel ? ' · painel com senha' : ''}</span>` : ''}
       </div></div></div>`;
+
+  /* p383: a loja no ar mora aqui. Abre, fecha, e diz o que vai para a
+     vitrine: peça com preço entra, peça sem preço ou encerrada fica fora.
+     O site é uma cópia assada, então nada muda no ar antes do Publicar. */
+  const vp = pecasNaVitrine();
+  const aberta = c.lojaAberta !== false;
+  const pubEm = String(c.ghSiteEm || '');
+  const pubTxt = pubEm ? ('Última publicação em ' + new Date(pubEm).toLocaleDateString('pt-BR')) : 'Ainda não publicada';
+  h += `<div class="panel cx-bloco" style="margin-top:12px">
+    <div class="panel-head">
+      <h2><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${aberta ? '#3fbf7f' : '#e05c5c'};margin-right:8px;vertical-align:middle"></span>A loja no ar</h2>
+      <span class="sub">${aberta ? 'Aberta — a cliente compra' : 'Fechada — a cliente só olha'}</span>
+    </div>
+    <div class="panel-body">
+      <p class="hint" style="margin-top:0">Aberta, a cliente monta o pedido e paga pelo Mercado Pago ou por Pix. Fechada, ela vê as peças, mas o pedido não fecha e nada é cobrado: no lugar do pagamento aparece o WhatsApp do ateliê.</p>
+      <p class="hint" style="margin:10px 0 4px"><b style="color:inherit">${vp.lista.length}</b> peça(s) vão para a vitrine${vp.semPreco ? `, <b style="color:inherit">${vp.semPreco}</b> ficam de fora por preço zero` : ''}${vp.encerradas ? `, <b style="color:inherit">${vp.encerradas}</b> por estarem encerradas` : ''}. ${pubTxt}.</p>
+      <p class="hint" style="margin:0 0 10px">${S.cxPrat === undefined
+        ? 'Conferindo a prateleira na central…'
+        : (S.cxPrat.n >= 0
+          ? 'A central está servindo <b style="color:inherit">' + S.cxPrat.n + '</b> peça(s) para a loja no ar.'
+          : 'A central ainda não tem a prateleira' + (S.cxPrat.erro ? ': ' + esc(S.cxPrat.erro) : '') + '. Sem ela, a loja no ar fica vazia, mesmo publicada. Toque em Publicar para subir de novo.')}</p>
+      ${c.ghSiteErro ? `<p class="hint" style="margin:0 0 10px;color:var(--carmim)"><b>O último Publicar parou:</b> ${esc(c.ghSiteErro)}</p>` : ''}
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn ${aberta ? 'btn-2' : 'btn-1'} btn-sm" data-act="lojaAlterna">${aberta ? 'Fechar a loja' : 'Abrir a loja'}</button>
+        <button class="btn btn-2 btn-sm" data-act="lojaAbre">Ver a loja</button>
+        <button class="btn btn-sm" data-act="ghPublica">Publicar o site</button>
+      </div>
+      <p class="hint" style="margin:8px 0 0">O que você muda aqui só chega na loja no ar depois do <b style="color:inherit">Publicar</b>: o site é uma cópia assada, não lê o Studio. Se o Publicar parar com aviso, o motivo aparece aqui.</p>
+    </div>
+  </div>`;
 
   /* ---- central ---- */
   h += cxBloco('central', `
@@ -12915,17 +12964,7 @@ function renderAjustes() {
       </div>
       <p class="hint">A cobrança pelo Mercado Pago fica na aba <b>Mercado Pago</b>.</p>
       <div class="hr-dash"></div>
-      <div style="border:1px solid ${c.lojaAberta === false ? 'var(--carmim)' : 'var(--line2)'};border-radius:12px;padding:12px 14px;margin:2px 0 6px">
-        <div style="display:flex;align-items:center;gap:8px">
-          <span style="width:10px;height:10px;border-radius:50%;flex:none;background:${c.lojaAberta === false ? 'var(--carmim)' : 'var(--ok)'}"></span>
-          <b style="font-size:15px">${c.lojaAberta === false ? 'A loja está fechada' : 'A loja está aberta'}</b>
-        </div>
-        <p class="hint" style="margin:6px 0 10px">${c.lojaAberta === false
-          ? 'A cliente entra e vê as peças, mas o pedido não fecha e nada é cobrado. No lugar do pagamento, a loja mostra o WhatsApp do ateliê.'
-          : 'A cliente entra, monta o pedido e paga pelo Mercado Pago ou por Pix, a qualquer hora do dia ou da noite.'}</p>
-        <button class="btn ${c.lojaAberta === false ? 'btn-1' : 'btn-2'} btn-sm" data-act="lojaAlterna">${c.lojaAberta === false ? 'Abrir a loja' : 'Fechar a loja'}</button>
-        <p class="hint" style="margin:8px 0 0">Fechar não apaga peça nem pedido. Depois de abrir ou fechar, toque em <b>Publicar</b> para a loja no ar ficar igual.</p>
-      </div>
+      <p class="hint">Abrir e fechar a loja, e ver quantas peças vão para a vitrine, ficou na aba <b>Conexões</b>, no cartão <b>A loja no ar</b>.</p>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
         <button class="btn btn-2 btn-sm" data-act="lojaAbre">Ver a loja</button>
         <button class="btn btn-2 btn-sm" data-act="lojaPuxa">Trazer os pedidos da loja</button>
@@ -14650,6 +14689,24 @@ function lojaAlternaAberta(){
     ? 'Loja fechada. Toque em Publicar para a loja no ar ficar igual.'
     : 'Loja aberta. Toque em Publicar para a loja no ar ficar igual.');
   render();
+}
+
+/* p383: a mesma conta do montaLoja. Peça encerrada fica fora, e peça
+   sem preço em nenhuma variação também fica: a vitrine não mostra o que
+   não tem preço. Serve para o cartão da aba Conexões dizer a verdade. */
+function pecasNaVitrine(){
+  const lista = [];
+  let semPreco = 0, encerradas = 0;
+  (DB.pecas || []).forEach(p => {
+    if (!p) return;
+    if (p.encerrada) { encerradas++; return; }
+    const vs = (p.variacoes && p.variacoes.length ? p.variacoes : [{ id: 'v1', nome: 'Padrão', fator: 1 }]);
+    let temPreco = false;
+    try { temPreco = vs.some(v => precoPeca(p, v).preco > 0); } catch (e) { temPreco = false; }
+    if (!temPreco) { semPreco++; return; }
+    lista.push(p);
+  });
+  return { lista, semPreco, encerradas };
 }
 
 async function lojaAbreAgora() {
