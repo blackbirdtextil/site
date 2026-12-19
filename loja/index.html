@@ -5655,6 +5655,12 @@ function mandaCentral(action, payload){
   var url = String((CFG.api && CFG.api.url) || '').trim();
   if (BB_SIM) return Promise.resolve(bbSimResponde(action, payload || {}));
   if (!url) return Promise.reject(new Error('A central do ateliê não está ligada.'));
+  /* p385: endereço de biblioteca não é endereço de aplicativo. Aqui ele
+     aparece escrito na vitrine vazia, em vez de só no console. */
+  if (/\/macros\/library\//.test(url)) {
+    BB_ERRO_CENTRAL = 'Este endereço é o da biblioteca do Apps Script, não o do aplicativo da web. O certo é o que termina em /exec: Implantar → Gerenciar implantações → copiar o endereço do aplicativo.';
+    return Promise.reject(new Error(BB_ERRO_CENTRAL));
+  }
   /* p271l: sem prazo, uma central travada deixava o pagamento girando para
      sempre, e a cliente sem saber se pagou. 25 segundos é folgado para o
      servidor e curto o bastante para ela tentar de novo. */
