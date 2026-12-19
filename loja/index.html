@@ -335,6 +335,12 @@ h1,h2,h3,h4{font-family:var(--slab);margin:0;letter-spacing:-.015em;font-variati
 
 /* ---------- carrinho ---------- */
 .janela.larga{max-width:560px}
+/* p395: a janela do pagamento e pequena e tem a cor do atelie no cabecalho.
+   430 px cabe inteira no celular e nao parece um formulario comprido. */
+#jPago{max-width:430px}
+#jPago .janela-top{background:#3E5C49;border-bottom:0}
+#jPago .janela-top h3{color:#FAF5EC;font-size:20px}
+#jPago .x{color:#FAF5EC;opacity:.9}
 .carr-lin{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:11px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
 .carr-lin .mini{width:56px;height:56px;border-radius:5px;background:var(--cl2);display:grid;place-items:center;overflow:hidden;flex:none}
 .carr-lin .mini img{width:100%;height:100%;object-fit:cover}
@@ -1916,7 +1922,7 @@ html[data-tema="escuro"] .pe-col button:hover,html[data-tema="escuro"] .pe-col a
 <script>
 (function(){
 'use strict';
-var D = {"loja": {"nome": "BLACK BIRD", "sub": "artigos têxteis · ateliê", "logo": "data:image/png;base64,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", "aviso": "", "chamada": "", "texto": "", "prazo": "", "frete": 0, "freteGratis": 0, "whats": "", "freteModo": "fixo", "freteFaixas": "", "fretePrazo": "", "retirada": true, "fretePesoKg": 0, "fretePesoMin": 0, "cnpj": "", "enderecoAtelie": "", "pix": {"chave": "", "nome": "BLACK BIRD", "cidade": ""}, "aberta": true, "api": {"url": ""}, "mpAtivo": false, "mpSandbox": false, "rastreioUrl": "", "transportadora": "", "cartaoModo": "maquina", "cartaoUrl": "", "cupons": "", "textoTrocas": "", "textoPrivacidade": "", "textoEntrega": "", "textoDuvidas": "", "textoTermos": "", "razaoSocial": ""}, "pecas": []};
+var D = {"loja": {"nome": "BLACK BIRD", "sub": "artigos têxteis · ateliê", "logo": "data:image/png;base64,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", "aviso": "", "chamada": "", "texto": "", "prazo": "", "frete": 0, "freteGratis": 0, "whats": "", "freteModo": "fixo", "freteFaixas": "", "fretePrazo": "", "retirada": true, "fretePesoKg": 0, "fretePesoMin": 0, "cnpj": "", "enderecoAtelie": "", "pix": {"chave": "", "nome": "BLACK BIRD", "cidade": ""}, "aberta": true, "api": {"url": "https://script.google.com/macros/s/AKfycbzdECu7EyJ7t4EN0vmZS9fVaemrTHawyNlx1ATK0qTJO6aTpLE7q9HN6hatGkfPDKp5nA/exec"}, "mpAtivo": false, "mpSandbox": false, "rastreioUrl": "", "transportadora": "", "cartaoModo": "maquina", "cartaoUrl": "", "cupons": "", "textoTrocas": "", "textoPrivacidade": "", "textoEntrega": "", "textoDuvidas": "", "textoTermos": "", "razaoSocial": ""}, "pecas": []};
 var CFG = D.loja || {};
 var PECAS = D.pecas || [];
 
@@ -5769,10 +5775,35 @@ function dadosPedidoLoja(){
 /* o pedido do Mercado Pago e gravado no cofre ANTES de ir para o Mercado
    Pago, como pendente. Assim o pagamento tem onde cair: o mpStatus_ confere
    o valor exato das linhas, e o mpMarcaPago_ da baixa nelas. */
-function gravaPendente(){
+function gravaPendente(puro){
   if (!CFG.api || !CFG.api.url) return Promise.resolve({ ok: true });
-  return mandaCentral('pedidoLoja', dadosPedidoLoja()).then(function(r){
-    return (r && r.ok) ? r : { ok: false, error: (r && r.error) || 'Não deu para registrar o pedido na central.' };
+  /* p394: registrar o pedido e criar a cobrança numa viagem só. Antes eram
+     duas viagens até a central, e cada viagem paga a partida a frio do Apps
+     Script e uma leitura do cofre. Agora a central faz as duas coisas na
+     mesma execução. Se a central no ar ainda for a antiga, ela responde
+     "Acao desconhecida" e o caminho de antes assume sozinho.
+     `puro` é para quem não vai cobrar agora (o Pix): registra e pronto. */
+  PEDIDO.mpJunto = null;
+  var junto = !BB_SIM && puro !== true;
+  var corpo = dadosPedidoLoja();
+  if (junto) {
+    corpo.pacote = pacoteEnvio();
+    corpo.origem = enderecoDaLoja();
+  }
+  function passoAntigo(){
+    return mandaCentral('pedidoLoja', dadosPedidoLoja()).then(function(r2){
+      return (r2 && r2.ok) ? r2 : { ok: false, error: (r2 && r2.error) || 'Não deu para registrar o pedido na central.' };
+    }, function(e2){
+      return { ok: false, error: (e2 && e2.message) || 'Não deu para falar com a central do ateliê.' };
+    });
+  }
+  return mandaCentral(junto ? 'pedidoLojaMP' : 'pedidoLoja', corpo).then(function(r){
+    if (r && r.ok) {
+      if (r.mp) PEDIDO.mpJunto = r.mp;
+      return r;
+    }
+    if (junto && /^Acao desconhecida/.test(String((r && r.error) || ''))) return passoAntigo();
+    return { ok: false, error: (r && r.error) || 'Não deu para registrar o pedido na central.' };
   }, function(e){
     return { ok: false, error: (e && e.message) || 'Não deu para falar com a central do ateliê.' };
   });
@@ -5797,6 +5828,9 @@ function abreMP(){
       desenhaPagoMP('erro', erroG);
       return null;
     }
+    /* p394: a central já devolveu a cobrança junto com o pedido. Só pede
+       de novo se ela não veio (central antiga). */
+    if (PEDIDO.mpJunto) return Promise.resolve(PEDIDO.mpJunto);
     return mandaCentral('mp', { codigo: PEDIDO.codigo,
       nome: PEDIDO.nome, email: PEDIDO.email, cpf: PEDIDO.cpf, zap: PEDIDO.zap,
       cep: PEDIDO.cep, endereco: PEDIDO.endereco, numero: PEDIDO.numero,
@@ -5827,6 +5861,7 @@ function abreMP(){
     PEDIDO.mpId = String(r.id || '');
     PEDIDO.initPoint = r.init_point;
     PEDIDO.mpSandbox = !!r.sandbox;
+    PEDIDO.mpExpira = String(r.expira || '');
     /* p252s: a aba que nasceu no toque vai agora para a pagina do Mercado
        Pago. Sem aba, a janela mostra o botao "Abrir o Mercado Pago". */
     /* p381: a aba de espera se redireciona por dentro. Antes a loja mandava
@@ -5880,7 +5915,7 @@ function tentaPixMP(){
     toast('A loja está fechada agora. Chame o ateliê no WhatsApp que a gente fecha o pedido com você.');
     return;
   }
-  gravaPendente().then(function(g){
+  gravaPendente(true).then(function(g){
     if (!g || !g.ok) {
       var erroG = (g && g.error) || 'Não deu para registrar o pedido na central.';
       abaMPDiz('O pagamento não abriu', erroG);
@@ -6015,6 +6050,27 @@ function fechaPedido(){
   fim();
 }
 
+/* p395: o cartão do pagamento. Fundo cheio, título grande e o prazo do link
+   embaixo: a cliente precisa saber que não está correndo contra o relógio. */
+function mpDestaqueHTML(){
+  var d = PEDIDO || {};
+  var e = String(d.mpExpira || '');
+  var prazo = /^\d{4}-\d{2}-\d{2}/.test(e)
+    ? (e.slice(8, 10) + '/' + e.slice(5, 7) + '/' + e.slice(0, 4)) : '';
+  return '<div style="background:#3E5C49;border-radius:18px;padding:18px 16px;color:#FAF5EC;text-align:left">' +
+    '<div style="display:flex;align-items:center;gap:12px">' +
+      '<span style="flex:0 0 40px;width:40px;height:40px;border-radius:50%;background:rgba(250,245,236,.18);display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1">&#10003;</span>' +
+      '<div style="flex:1;min-width:0">' +
+        '<div style="font-size:20px;font-weight:700;line-height:1.2;letter-spacing:.01em">Falta só pagar</div>' +
+        '<div style="font-size:15px;line-height:1.4;opacity:.88;margin-top:2px">Cartão em até 12 vezes ou Pix</div>' +
+      '</div>' +
+    '</div>' +
+    '<p style="margin:14px 0 0;font-size:15px;line-height:1.5;opacity:.96">' +
+      (prazo ? 'O link do Mercado Pago vale até <b>' + esc(prazo) + '</b>. ' : '') +
+      'A loja não vê número de cartão, validade nem senha.</p>' +
+  '</div>';
+}
+
 function desenhaPagoMP(estado, erro){
   var d = PEDIDO;
   $('#jPagoTit').textContent = 'Pagar com Mercado Pago';
@@ -6054,16 +6110,13 @@ function desenhaPagoMP(estado, erro){
 
   if (estado === 'indo') {
     $('#jPagoCorpo').innerHTML =
-      '<div class="seguro">' +
-        '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 2 4 6v6c0 5 3.4 9.2 8 10 4.6-.8 8-5 8-10V6l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg>' +
-        '<span>O <b>Mercado Pago</b> abriu em outra aba. Esta loja <b>não vê</b> número de cartão, validade nem código de segurança.</span>' +
-      '</div>' +
-      '<p class="obs-p" style="margin:14px 0 0"><b>Não achou a outra aba?</b> Toque em <b>Abrir o Mercado Pago</b>.</p>' +
-      '<ol class="passos">' +
-        '<li>Pague com <b>cartão</b> (em até 12 vezes) ou com <b>Pix</b> na página do Mercado Pago.</li>' +
-        '<li>Depois de pagar, volte para esta aba.</li>' +
-        '<li>O pedido só fica <b>pago</b> quando o Mercado Pago confirmar.</li>' +
-      '</ol>' +
+      mpDestaqueHTML() +
+      '<p style="margin:14px 0 0;font-size:16px;line-height:1.5">' +
+        'O Mercado Pago abriu em outra aba. Pague com <b>cartão</b> (até 12 vezes) ou <b>Pix</b> e volte para esta aba. ' +
+        'O pedido só fica <b>pago</b> quando ele confirmar.</p>' +
+'<p style="margin:12px 0 0;font-size:15px">' +
+        '<button type="button" id="btnMPNovo" style="background:none;border:0;padding:0;font:inherit;font-size:15px;color:inherit;text-decoration:underline;cursor:pointer">' +
+        'O link não abriu ou venceu? Gerar um link novo</button></p>' +
       resumoPedido(d);
     $('#jPagoPe').innerHTML = '<span style="flex:1"></span>' +
       '<button class="btn btn-2" type="button" id="btnVolta">Voltar</button>' +
@@ -6072,18 +6125,13 @@ function desenhaPagoMP(estado, erro){
   }
 
   $('#jPagoCorpo').innerHTML =
-    '<div class="seguro">' +
-      '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 2 4 6v6c0 5 3.4 9.2 8 10 4.6-.8 8-5 8-10V6l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg>' +
-      '<span>Você vai para a <b>página segura do Mercado Pago</b>. Lá você escolhe cartão ou Pix e digita os dados. ' +
-      'Esta loja <b>não vê</b> número de cartão, validade nem código de segurança.</span>' +
-    '</div>' +
-    '<ol class="passos">' +
-      '<li>Toque em <b>Abrir o Mercado Pago</b>.</li>' +
-      '<li>Pague com <b>cartão</b> (em até 12 vezes) ou com <b>Pix</b> na página do Mercado Pago.</li>' +
-      '<li>Pague. Depois volte para cá.</li>' +
-      '<li>O pedido aparece em <b>Meus pedidos</b> com o código <b>' + esc(d.codigo) + '</b>.</li>' +
-      '<li>O pedido só fica <b>pago</b> quando o Mercado Pago confirmar o pagamento.</li>' +
-    '</ol>' +
+    mpDestaqueHTML() +
+    '<p style="margin:14px 0 0;font-size:16px;line-height:1.5">' +
+      'Toque em <b>Abrir o Mercado Pago</b>, pague com cartão (até 12 vezes) ou Pix, e volte para cá. ' +
+      'O pedido aparece em <b>Meus pedidos</b> com o código <b>' + esc(d.codigo) + '</b>.</p>' +
+    '<p style="margin:12px 0 0;font-size:15px">' +
+      '<button type="button" id="btnMPNovo" style="background:none;border:0;padding:0;font:inherit;font-size:15px;color:inherit;text-decoration:underline;cursor:pointer">' +
+      'O link não abriu? Gerar um link novo</button></p>' +
     resumoPedido(d);
   $('#jPagoPe').innerHTML = '<span style="flex:1"></span>' +
     '<button class="btn btn-2" type="button" id="btnVolta">Voltar</button>' +
@@ -7684,6 +7732,16 @@ document.addEventListener('click', function(ev){
     var abaMP = null;
     try { abaMP = window.open(ip, '_blank', 'noopener'); } catch (e) { abaMP = null; }
     if (!abaMP) toast('O navegador barrou a janela. Libere as janelas deste site e toque de novo.');
+    return;
+  }
+  if (el.id === 'btnMPNovo') {
+    /* p395: link vencido ou aba perdida. Gera outra cobrança, com prazo novo,
+       em vez de insistir num link que o Mercado Pago já recusou. */
+    if (!PEDIDO) return;
+    PEDIDO.initPoint = '';
+    PEDIDO.mpExpira = '';
+    desenhaPagoMP('carregando');
+    abreMP();
     return;
   }
   if (el.id === 'btnMPSeguro') {
