@@ -338,6 +338,23 @@ h1,h2,h3,h4{font-family:var(--slab);margin:0;letter-spacing:-.015em;font-variati
 /* p395: a janela do pagamento e pequena e tem a cor do atelie no cabecalho.
    430 px cabe inteira no celular e nao parece um formulario comprido. */
 #jPago{max-width:430px}
+/* p416: a pagina de aprovacao do pagamento. Tela cheia, fundo do papel,
+   letra grande: e o que a cliente ve ao voltar do Mercado Pago. */
+#telaPgto{position:fixed;inset:0;z-index:420;background:var(--papel,#FAF5EC);overflow:auto;display:flex;flex-direction:column}
+#telaPgto[hidden]{display:none}
+#tpCab{padding:11px 16px;border-bottom:1px solid var(--lin,#E4DECD);display:flex;align-items:center;gap:10px}
+#tpMiolo{width:100%;max-width:520px;margin:0 auto;padding:24px 18px 44px;font-size:18px;color:var(--ink,#191D25)}
+.tp-ico{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;margin:8px auto 14px;background:#EAE7DA;color:#3E5C49}
+.tp-ico.ok{background:#E3EFE6;color:#2F6B41}
+.tp-t{font-size:24px;line-height:1.2;text-align:center;margin:0 0 10px}
+.tp-p{font-size:17px;line-height:1.5;color:var(--mut,#4A5058);text-align:center;margin:0 0 16px}
+.tp-cod{font-family:monospace;font-size:30px;letter-spacing:.06em;text-align:center;padding:12px;background:#EAE7DA;border-radius:8px;margin:0 0 16px}
+.tp-pontos::after{content:'';animation:tpP 1.2s steps(4,end) infinite}
+@keyframes tpP{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+/* p417: os dados que vieram da conta, sem digitar de novo */
+.dados-ok{background:#F3EFE3;border:1px solid #E0D9C7;border-radius:9px;padding:12px 14px;margin-bottom:9px}
+.dados-ok b{display:block;font-size:17px;margin-bottom:3px;color:var(--ink,#191D25)}
+.dados-ok span{display:block;font-size:15px;line-height:1.45;color:var(--mut,#4A5058)}
 #jPago .janela-top{background:#3E5C49;border-bottom:0}
 #jPago .janela-top h3{color:#FAF5EC;font-size:20px}
 #jPago .x{color:#FAF5EC;opacity:.9}
@@ -575,9 +592,10 @@ textarea.campo{min-height:70px;resize:vertical}
 .end-pick b{display:block;font-size:15px;color:var(--ink)}
 .cod-lin{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:4px}
 .aviso-api{
-  display:flex;gap:9px;align-items:flex-start;padding:12px 13px;border-radius:6px;margin-top:10px;
+  display:block;padding:12px 14px;border-radius:6px;margin-top:10px;
   background:var(--avisoBg);border:1px solid var(--avisoLine);color:var(--avisoInk);font-size:15px;line-height:1.45;
 }
+.aviso-api b{display:block;margin-bottom:3px}
 /* ---------- aviso de biscoito ---------- */
 /* p405: virou cartao, com duas saidas: aceitar e ver o que fica guardado.
    No computador flutua no canto; no celular ocupa a largura toda. */
@@ -1472,7 +1490,7 @@ html[data-tema="escuro"] .pe-col button:hover,html[data-tema="escuro"] .pe-col a
 <div class="janela" id="jProd" role="dialog" aria-modal="true" aria-labelledby="jProdTit">
   <div class="janela-top"><h3 id="jProdTit">Peça</h3><button class="x" data-fecha type="button" aria-label="Fechar">&times;</button></div>
   <div class="janela-corpo" id="jProdCorpo"></div>
-  <div class="janela-pe"><span id="jProdTot" class="janela-tot"></span><button class="btn btn-2" id="btnCompartilhar" type="button" aria-label="Compartilhar esta peça">Compartilhar</button><button class="btn" id="btnAdd" type="button">Pôr na sacola</button></div>
+  <div class="janela-pe"><span id="jProdTot" class="janela-tot"></span><button class="btn btn-2" id="btnCompartilhar" type="button" aria-label="Compartilhar esta peça">Compartilhar</button><button class="btn btn-2" id="btnAdd" type="button">Pôr na sacola</button><button class="btn" id="btnComprarAgora" type="button">Comprar agora</button></div>
 </div>
 
 <div class="janela larga" id="jCarr" role="dialog" aria-modal="true" aria-labelledby="jCarrTit">
@@ -1516,6 +1534,14 @@ html[data-tema="escuro"] .pe-col button:hover,html[data-tema="escuro"] .pe-col a
   <div class="janela-top"><h3 id="jContaTit">Minha conta</h3><button class="x" data-fecha type="button" aria-label="Fechar">&times;</button></div>
   <div class="janela-corpo" id="jContaCorpo"></div>
   <div class="janela-pe" id="jContaPe"></div>
+</div>
+
+<!-- p416: a pagina de aprovacao. Nao e janela: e tela cheia, porque a
+     cliente vem de fora (do Mercado Pago) e precisa de um lugar claro
+     para esperar o pagamento aparecer. -->
+<div id="telaPgto" hidden aria-live="polite">
+  <div id="tpCab"></div>
+  <div id="tpMiolo"></div>
 </div>
 
 <div class="janela" id="jRastro" role="dialog" aria-modal="true" aria-labelledby="jRastroTit">
@@ -2311,6 +2337,10 @@ function bbSimResponde(action, p) {
      certo: nada é cobrado, mas a cliente vê o caminho inteiro do pedido. */
   if (a === 'mp') return { ok: true, simulado: true, id: 'SIM-' + String(agora).slice(0, 19).replace(/[^0-9]/g, '') };
   if (a === 'mpStatus') return { ok: true, pago: true, status: 'approved', em: agora };
+  /* p415: a pergunta de dois em dois segundos da demonstração. Aqui ninguém
+     paga de verdade; o que conclui a compra é o botão. */
+  if (a === 'checaPago') return { ok: true, pago: false, codigo: String(d.codigo || ''), em: agora };
+if (a === 'mpStatus') return { ok: true, pago: false, situacao: 'aguardando', codigo: String(d.codigo || '') };
   if (a === 'mpPix') return { ok: true, simulado: true, id: 'SIM-PIX-' + String(agora).slice(0, 19).replace(/[^0-9]/g, ''),
     qr: '00020126580014BR.GOV.BCB.PIX0136pix@simulacao.blackbird520400005303986540510.005802BR5911BLACK BIRD6006CIDADE62070503***6304SIMU', valor: num(d.total), em: agora };
   if (a === 'pedidoLoja') return { ok: true, codigo: String(d.codigo || ''), em: agora };
@@ -2777,6 +2807,15 @@ function guardaConta(nome, zap, sessao){
   rotuloConta(); desenhaConta();
   /* p356: quem entrou na conta recebe de volta a sacola guardada */
   try { CARR_PUXADA = false; sacolaPuxa(); } catch(e){}
+  /* p417: quem fez a conta para comprar volta direto para a sacola */
+  if (DEPOIS_CONTA && CARR.length) {
+    DEPOIS_CONTA = '';
+    setTimeout(function(){
+      try { fechaTudo(); desenhaCarrinho(); abreJanela('#jCarr'); } catch (e) {}
+    }, 320);
+  } else {
+    DEPOIS_CONTA = '';
+  }
 }
 
 /* o olho mostra e esconde o PIN */
@@ -5114,20 +5153,35 @@ function desenhaCarrinho(){
     '</div>';
   }
 
+  /* p417: comprar exige conta. Com a conta aberta, nome, WhatsApp, CPF e
+     e-mail já estao guardados: a cliente nao escreve tudo de novo. Ela ve
+     o que vai no pedido e, se quiser, troca em "Trocar os meus dados". */
+  var temConta = !!logada() && !!String(CLIENTE.nome || '').trim();
   html += '<div class="lbl-com" role="group" aria-labelledby="lblDados"><p class="lbl" id="lblDados">Seus dados</p>' +
-      ajudaEm('dados', 'Nome completo, WhatsApp e CPF são para o ateliê falar com você. O CPF é obrigatório: é ele que prende o pedido ao seu nome. O e-mail é opcional: se você não escrever agora, a loja pede na hora de pagar no Pix, porque é por ele que o banco confere o pagamento. Com o e-mail, chega também o aviso de cada passo do pedido.') +
+      ajudaEm('dados', 'O nome, o WhatsApp, o CPF e o e-mail ficam na sua conta: você escreve uma vez e não escreve mais. O CPF é obrigatório, é ele que prende o pedido ao seu nome. O e-mail também: é por ele que chega o comprovante do Mercado Pago e o aviso de cada passo do pedido.') +
       '</div>' +
     '<div style="display:flex;flex-direction:column;gap:9px">' +
-      '<input class="campo" id="cNome" aria-required="true" title="Seu nome completo, como quer que o ateliê te chame." placeholder="Nome e sobrenome" autocomplete="name" maxlength="60" value="' + esc(CLIENTE.nome || '') + '">' +
-      '<input class="campo" id="cZap" aria-required="true" title="WhatsApp com DDD. É por ele que o ateliê fala com você." placeholder="(11) 91234-5678" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" value="' + esc(zapBR(CLIENTE.zap || '')) + '" enterkeyhint="next">' +
-      '<input class="campo" id="cEmail" title="Opcional. No Pix ele é pedido na hora de pagar: é por ele que o banco confere o pagamento. Com o e-mail chega também o aviso do pedido: recebido, postado e entregue. Não mandamos propaganda." placeholder="E-mail (opcional)" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" value="' + esc(CLIENTE.email || '') + '" enterkeyhint="next">' +
-      '<input class="campo" id="cCpf" aria-required="true" pattern="[0-9]{3}\.?[0-9]{3}\.?[0-9]{3}-?[0-9]{2}" minlength="11" title="O CPF é seu e é obrigatório. Ele prende o pedido ao seu nome." placeholder="CPF" inputmode="numeric" autocomplete="off" maxlength="14" value="' + esc(CLIENTE.cpf || '') + '" enterkeyhint="next">' +
+      (temConta
+        ? '<div class="dados-ok">' +
+            '<b>' + esc(CLIENTE.nome) + '</b>' +
+            '<span>WhatsApp ' + esc(zapBR(CLIENTE.zap || '')) + '</span>' +
+            (String(CLIENTE.cpf || '').trim() ? '<span>CPF ' + esc(cpfMascara(CLIENTE.cpf)) + '</span>' : '') +
+            (String(CLIENTE.email || '').trim() ? '<span>' + esc(CLIENTE.email) + '</span>' : '') +
+            '<button class="btn btn-2 btn-sm" type="button" id="btnEditaDados" style="margin-top:9px">Trocar os meus dados</button>' +
+          '</div>'
+        : '') +
+      (temConta && String(CLIENTE.email || '').trim() ? '' :
+        '<input class="campo" id="cEmail" aria-required="true" title="Obrigatório. É por ele que chega o comprovante do Mercado Pago e o aviso de cada passo do pedido. Não mandamos propaganda." placeholder="E-mail" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" value="' + esc(CLIENTE.email || '') + '" enterkeyhint="next">') +
+      (temConta ? '' :
+        '<input class="campo" id="cNome" aria-required="true" title="Seu nome completo, como quer que o ateliê te chame." placeholder="Nome e sobrenome" autocomplete="name" maxlength="60" value="' + esc(CLIENTE.nome || '') + '">' +
+        '<input class="campo" id="cZap" aria-required="true" title="WhatsApp com DDD. É por ele que o ateliê fala com você." placeholder="(11) 91234-5678" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" value="' + esc(zapBR(CLIENTE.zap || '')) + '" enterkeyhint="next">' +
+        '<input class="campo" id="cCpf" aria-required="true" pattern="[0-9]{3}\.?[0-9]{3}\.?[0-9]{3}-?[0-9]{2}" minlength="11" title="O CPF é seu e é obrigatório. Ele prende o pedido ao seu nome." placeholder="CPF" inputmode="numeric" autocomplete="off" maxlength="14" value="' + esc(CLIENTE.cpf || '') + '" enterkeyhint="next">') +
       '<textarea class="campo" id="cObs" title="Observações do pedido: prazo, nome que vai na peça, cor. Até 400 letras." placeholder="Observações" maxlength="400">' + esc(CLIENTE.obs || '') + '</textarea>' +
     '</div>' +
     '<p class="lbl" id="lblPgto" style="margin-top:14px">Como quer pagar?</p>' +
       (temMP()
-        ? '<select class="campo" id="cPgto" title="No Pix, o código aparece aqui na tela e você paga no app do seu banco. No cartão, o pagamento abre na página segura do Mercado Pago, em até 12 vezes.">' +
-            '<option value="Pix"' + (PGTO === 'Pix' ? ' selected' : '') + '>Pix — o código aparece aqui na tela</option>' +
+        ? '<select class="campo" id="cPgto" title="Pix ou cartão, os dois pelo Mercado Pago. A página do Mercado Pago mostra só a forma que você escolher, e devolve você para cá quando o pagamento passar.">' +
+            '<option value="Pix"' + (PGTO === 'Pix' ? ' selected' : '') + '>Pix — pelo Mercado Pago</option>' +
             '<option value="Mercado Pago"' + (PGTO !== 'Pix' ? ' selected' : '') + '>Cartão em até 12× — pelo Mercado Pago</option>' +
           '</select>'
         : '<p class="obs-p" style="margin:0"><b>Pagamento:</b> o ateliê ainda não ligou o Mercado Pago. ' +
@@ -5533,11 +5587,10 @@ function checa(d, pgto){
   var erros = {};
   var eN = erroNome(d.nome); if (eN) erros.cNome = eN;
   var eZ = erroZap(d.zap); if (eZ) erros.cZap = eZ;
-  if (String(d.email || '').trim()) { var eE = erroEmail(d.email); if (eE) erros.cEmail = eE; }
-  /* p412: o e-mail deixou de travar a compra. O Pix do Mercado Pago precisa
-     de um e-mail para nascer, mas ele agora é pedido na própria tela do
-     pagamento, quando a cliente escolhe Pix e não tem e-mail guardado. Aqui
-     a loja só confere o e-mail quando ele foi escrito. */
+  /* p417: o e-mail passou a ser obrigatório. É por ele que o Mercado Pago
+     manda o comprovante e que o ateliê avisa cada passo do pedido. */
+  var eE = erroEmail(d.email);
+  if (eE) erros.cEmail = String(d.email || '').trim() ? eE : 'Falta o seu e-mail. É por ele que chega o comprovante do pagamento e o aviso do pedido.';
   if (d.entrega === 'Entrega') {
     if (!String(d.rua || CLIENTE.rua || '').trim()) erros.cRua = 'Falta a rua da entrega.';
     if (!String(d.numero || CLIENTE.num || '').trim()) erros.cNum = 'Falta o número da casa.';
@@ -5834,12 +5887,53 @@ function confirmaDeVerdade(){
   });
 }
 function seguePagamento(d, pgto){
-  /* p407: dois caminhos de verdade. O Pix e cobrado direto na conta do
-     atelie, pela API do Mercado Pago, e o codigo aparece nesta tela: a loja
-     nao passa mais pela pagina de checkout deles, que era a que abria a
-     tela de erro. O cartao continua na pagina segura deles. */
-  if (pgto === 'Pix') { vaiPixMP(d); return; }
-  vaiMP(d);
+  /* p416: os dois caminhos vao para o Mercado Pago. O Pix e o cartao sao
+     escolhidos la, e a volta cai na pagina de aprovacao da loja, que mostra
+     "conferindo" e vira "aprovado" sozinha. O Pix direto, com o codigo na
+     tela (vaiPixMP), continua no arquivo: e o caminho de reserva se o
+     Mercado Pago recusar a cobranca. */
+  vaiMP(d, pgto);
+}
+
+/* p417: a conta passou a ser obrigatoria para comprar. A cliente nao perde
+   nada: a sacola fica guardada, e assim que a conta nasce (ou ela entra na
+   que ja tem) a loja volta sozinha para a sacola, com tudo preenchido. */
+var DEPOIS_CONTA = '';
+function pedeContaParaComprar(){
+  DEPOIS_CONTA = 'comprar';
+  CONTA_MODO = 'criar';
+  toast('Para comprar, faça a sua conta. É rápido: nome, WhatsApp, e-mail, CPF e um PIN de 6 números.');
+  desenhaConta();
+  abreJanela('#jConta');
+}
+
+/* p417: poe a peca aberta na sacola. Devolve true quando entrou. */
+function poeNaSacola(){
+  var p = PAINEL.peca;
+  if (!p) return false;
+  var achou = null;
+  for (var i = 0; i < CARR.length; i++) {
+    if (CARR[i].p === p.id && CARR[i].v === PAINEL.varId &&
+        (CARR[i].a || []).slice().sort().join() === PAINEL.adds.slice().sort().join()) { achou = CARR[i]; break; }
+  }
+  /* p248: a sacola não segura a peça; ela só não deixa pedir o que não tem */
+  var idxAchou = -1;
+  for (var kA = 0; kA < CARR.length; kA++) if (CARR[kA] === achou) { idxAchou = kA; break; }
+  var limite = cabeNaPeca(p, idxAchou < 0 ? null : idxAchou);
+  if (achou) {
+    var antesQ = Math.max(1, num(achou.q));
+    if (limite < antesQ + 1) {
+      toast(limite <= antesQ ? 'Você já pôs na sacola todas as que tem desta peça.' :
+        'Só tem ' + limite + ' prontas desta peça.');
+      return false;
+    }
+    achou.q = Math.min(limite, antesQ + Math.max(1, PAINEL.qtd));
+  } else {
+    if (limite < 1) { toast('Você já pôs na sacola todas as que tem desta peça.'); return false; }
+    CARR.push({ p: p.id, v: PAINEL.varId, a: PAINEL.adds.slice(), q: Math.max(1, Math.min(limite, PAINEL.qtd)) });
+  }
+  salvaCarr(); desenhaSaco();
+  return true;
 }
 
 function vaiPagar(){
@@ -5847,6 +5941,8 @@ function vaiPagar(){
     toast('A loja está fechada agora. Chame o ateliê no WhatsApp que a gente fecha o pedido com você.');
     return;
   }
+  /* p417: sem conta nao ha compra */
+  if (!logada()) { pedeContaParaComprar(); return; }
   var d = coleta();
 
   var sel = $('#cPgto');
@@ -5951,6 +6047,9 @@ function dadosPedidoLoja(){
     mpId: d.mpId || '', mpStatus: d.mpStatus || '',
     pixmp: d.pixmp ? 1 : 0,
     embrulho: d.embrulho || 0, presentes: d.presentes || [],
+    /* p415: a conta que está aberta vai junto, para a central amarrar o
+       pedido nela. A sessão é a prova; sem ela a central usa o CPF. */
+    contaZap: contaAtual(), sessao: String(CONTA.sessao || ''),
     protocolo: d.protocolo || '',
     passos: d.passos || [{ etapa: 'recebido', data: new Date().toISOString() }]
   };
@@ -5995,7 +6094,11 @@ function gravaPendente(puro){
 
 /* o pedido que saiu daqui e ainda pode voltar pago do Mercado Pago */
 function salvaPendente(){
-  try { salvaJSON('bb_loja_pendente', PEDIDO ? { codigo: PEDIDO.codigo, dados: PEDIDO } : null); } catch (e) {}
+  try {
+    salvaJSON('bb_loja_pendente', PEDIDO
+      ? { codigo: PEDIDO.codigo, dados: PEDIDO, em: new Date().toISOString() }
+      : null);
+  } catch (e) {}
 }
 function lePendente(){
   try { return leJSON('bb_loja_pendente', null); } catch (e) { return null; }
@@ -6084,10 +6187,10 @@ function abreMP(){
   });
 }
 
-function vaiMP(d){
+function vaiMP(d, pgtoEscolha){
   if (!temMP()) { toast('O pagamento pelo Mercado Pago ainda não está ligado. Chame o ateliê no WhatsApp.'); return; }
   if (!MP_ABA || MP_ABA.closed) abreAbaMP();
-  PEDIDO = novoPedido(d, 'Mercado Pago', { mpId: '', mpStatus: 'pendente' });
+  PEDIDO = novoPedido(d, pgtoEscolha === 'Pix' ? 'Pix' : 'Mercado Pago', { mpId: '', mpStatus: 'pendente' });
   salvaPendente();
   desenhaPagoMP('carregando');
   abreJanela('#jPago');
@@ -6168,32 +6271,80 @@ function pixDeuErrado(msg){
    se o pagamento caiu. Quando cai, fecha a compra sozinha — a cliente pode
    nem precisar tocar em "Já paguei". Para sozinha depois de seis minutos ou
    quando o pedido muda. */
+/* p415: uma vigia só, para o Pix e para o cartão.
+   A cada dois segundos a loja pergunta à central se o pedido já está pago.
+   Essa pergunta é barata de propósito: a central responde de uma memória
+   rápida, sem ler o cofre e sem falar com o Mercado Pago. A cada dez
+   segundos (cinco voltas) a central vai de verdade ao Mercado Pago e dá
+   baixa no pedido — é isso que faz o pagamento aparecer aqui e no Studio.
+   A vigia para sozinha quando o pedido fica pago, quando o pedido da tela
+   muda, ou depois de trinta minutos, que é quando o código do Pix vence.
+   Na aba escondida (quem foi pagar no aplicativo do banco) ela continua,
+   só que mais devagar: uma pergunta de dez em dez segundos. */
 var PIX_VIGIA = 0;
-function pixVigia(){
+var VIGIA_COD = '';
+var VIGIA_VOLTAS = 0;
+
+/* pagamento confirmado: fecha a compra e limpa o pendente do aparelho.
+   Se a tela do pagamento não está aberta (a cliente foi pagar em outra aba e
+   ficou navegando na loja), a loja só avisa e guarda o pedido pago: puxar a
+   cliente para a tela de confirmação no meio de outra compra seria grosseiro. */
+function pagoAchado(){
+  if (!PEDIDO) return;
+  PEDIDO.mpStatus = 'approved';
+  PEDIDO.pagamento = 'recebido';
+  limpaPendente();
+  /* p416: com a pagina de aprovacao aberta, e ela que mostra o resultado */
+  var telaA = $('#telaPgto');
+  if (telaA && !telaA.hidden && TP.codigo === PEDIDO.codigo) { tpAprovado(PEDIDO.codigo); return; }
+  if (PIX_VIGIA) { clearInterval(PIX_VIGIA); PIX_VIGIA = 0; }
+  var tela = $('#jPago');
+  if (!tela || !tela.classList.contains('on')) {
+    guardaPedido();
+    toast('Pagamento confirmado! O pedido ' + PEDIDO.codigo + ' já está pago.');
+    return;
+  }
+  toast('Pagamento confirmado!');
+  fim();
+}
+
+function vigiaPago(){
   /* na demonstração não existe banco do outro lado: quem conclui é o botão */
   if (BB_SIM) return;
-  if (PIX_VIGIA) return;
   var cod = PEDIDO && PEDIDO.codigo;
-  if (!cod || !PEDIDO.mpId) return;
-  var voltas = 0;
+  if (!cod) return;
+  if (PIX_VIGIA && VIGIA_COD === cod) return;
+  if (PIX_VIGIA) { clearInterval(PIX_VIGIA); PIX_VIGIA = 0; }
+  VIGIA_COD = cod;
+  VIGIA_VOLTAS = 0;
   PIX_VIGIA = setInterval(function(){
-    voltas++;
-    if (voltas > 45 || !PEDIDO || PEDIDO.codigo !== cod || PEDIDO.mpStatus === 'approved') {
+    VIGIA_VOLTAS++;
+    if (VIGIA_VOLTAS > 900 || !PEDIDO || PEDIDO.codigo !== cod ||
+        String(PEDIDO.mpStatus || '') === 'approved') {
       clearInterval(PIX_VIGIA); PIX_VIGIA = 0; return;
     }
-    if (document.hidden) return;
-    mandaCentral('mpStatus', { codigo: cod }).then(function(r){
-      if (!r || !r.ok || !r.pago) return;
+    var escondida = !!document.hidden;
+    var pedeMP = (VIGIA_VOLTAS % 5 === 0);
+    if (escondida && !pedeMP) return;
+    if (pedeMP) {
+      mandaCentral('mpStatus', { codigo: cod }).then(function(r){
+        if (!r || !r.ok || !r.pago) return;
+        if (!PEDIDO || PEDIDO.codigo !== cod) return;
+        pagoAchado();
+      }, function(){});
+      return;
+    }
+    mandaCentral('checaPago', { codigo: cod }).then(function(r){
+      if (!r || !r.pago) return;
       if (!PEDIDO || PEDIDO.codigo !== cod) return;
-      PEDIDO.mpStatus = 'approved';
-      PEDIDO.pagamento = 'recebido';
-      limpaPendente();
-      clearInterval(PIX_VIGIA); PIX_VIGIA = 0;
-      toast('Pix recebido. Pagamento confirmado!');
-      fim();
-    }).catch(function(){});
-  }, 8000);
+      pagoAchado();
+    }, function(){});
+  }, 2000);
 }
+
+/* os nomes antigos continuam valendo: o Pix e o cartão chamam daqui */
+function pixVigia(){ vigiaPago(); }
+function mpVigia(){ vigiaPago(); }
 
 function vaiPixMP(d){
   if (!CFG.api || !CFG.api.url) { toast('O Pix pelo Mercado Pago ainda não está ligado. Chame o ateliê no WhatsApp.'); return; }
@@ -6260,56 +6411,70 @@ function confirmaPixEmail(){
    ainda válido: dava para pagar duas vezes. Agora a loja pergunta ao Mercado
    Pago, de tempos em tempos, se o pagamento caiu, e fecha a compra sozinha.
    Para quando a tela do pagamento fecha ou quando o pedido fica pago. */
-var MP_VIGIA = 0;
-function mpVigia(){
-  if (BB_SIM) return;
-  if (MP_VIGIA) return;
-  var cod = PEDIDO && PEDIDO.codigo;
-  if (!cod || !PEDIDO.mpId) return;
-  var voltas = 0;
-  MP_VIGIA = setInterval(function(){
-    voltas++;
-    var tela = $('#jPago');
-    if (voltas > 150 || !tela || !tela.classList.contains('on') ||
-        !PEDIDO || PEDIDO.codigo !== cod || String(PEDIDO.mpStatus || '') === 'approved') {
-      clearInterval(MP_VIGIA); MP_VIGIA = 0; return;
-    }
-    if (document.hidden) return;
-    mandaCentral('mpStatus', { codigo: cod }).then(function(r){
-      if (!r || !r.ok || !r.pago) return;
-      if (!PEDIDO || PEDIDO.codigo !== cod) return;
-      PEDIDO.mpStatus = 'approved';
-      PEDIDO.pagamento = 'recebido';
-      limpaPendente();
-      clearInterval(MP_VIGIA); MP_VIGIA = 0;
-      toast('Pagamento confirmado pelo Mercado Pago!');
-      fim();
-    }).catch(function(){});
-  }, 7000);
-}
 
 /* p239: quando a cliente volta do Mercado Pago e o foco volta para a
    loja, pergunta uma vez se o pagamento caiu. Se caiu, fecha a compra. */
 var CONFERINDO_VOLTA = 0;
+
+/* p415: quando a cliente volta do Mercado Pago — outra aba, o aplicativo do
+   banco, ou a loja recarregada — o pedido que ficou pendente volta a ser o
+   pedido da tela. Antes, depois de recarregar, a memória do pedido estava
+   vazia e a conferência desistia calada: o pagamento nunca aparecia.
+   Agora a loja reabre a tela de pagamento e recomeça a conferir de dois em
+   dois segundos. */
+function retomaPendente(){
+  if (BB_SIM) return false;
+  var p = lePendente();
+  if (!p || !p.codigo || !p.dados) return false;
+  /* pedido pendente de ontem não pode abrir a tela de pagamento hoje. Duas
+     horas é o tempo em que o código do Pix ainda vale; passado isso, a loja
+     esquece o pendente e a cliente recomeça pelo carrinho. */
+  var quando = Date.parse(String(p.em || '')) || 0;
+  if (quando && (new Date()).getTime() - quando > 2 * 60 * 60 * 1000) {
+    limpaPendente();
+    return false;
+  }
+  if (PEDIDO && PEDIDO.codigo && PEDIDO.codigo !== p.codigo) return false;
+  PEDIDO = p.dados;
+  var tela = $('#jPago');
+  var aberta = !!(tela && tela.classList.contains('on'));
+  if (!aberta) {
+    if (String(PEDIDO.mpStatus || '') === 'approved') { fim(); return true; }
+    if (PEDIDO.pix) { desenhaPago(); abreJanela('#jPago'); }
+    else if (PEDIDO.pgto === 'Mercado Pago' || PEDIDO.pgto === 'Pix') {
+      /* p416: pedido em aberto volta na pagina de aprovacao, nao na tela
+         do pagamento: e ela que espera e mostra o resultado */
+      abreTelaPgto(p.codigo, PEDIDO, 'conferindo');
+      return true;
+    } else {
+      return false;
+    }
+  }
+  vigiaPago();
+  return true;
+}
+
 function conferePendenteAgora(){
   if (BB_SIM) return;
   var pend = lePendente();
   if (!pend || !pend.codigo || !pend.dados) return;
   if (!CFG.api || !CFG.api.url) return;
+  /* p415: pendente de mais de duas horas não vale mais: o código do Pix
+     venceu e a tela de pagamento não deve voltar sozinha */
+  var quandoP = Date.parse(String(pend.em || '')) || 0;
+  if (quandoP && (new Date()).getTime() - quandoP > 2 * 60 * 60 * 1000) { limpaPendente(); return; }
   var agora = (new Date()).getTime();
-  if (agora - CONFERINDO_VOLTA < 15000) return;
+  if (agora - CONFERINDO_VOLTA < 2000) return;
   CONFERINDO_VOLTA = agora;
   var cod = pend.codigo;
   mandaCentral('mpStatus', { codigo: cod }).then(function(r){
-    if (!r || !r.ok || !r.pago) return;
+    if (!r || !r.ok || !r.pago) { retomaPendente(); return; }
     var atual = lePendente();
     if (!atual || atual.codigo !== cod) return;
-    if (PEDIDO && PEDIDO.codigo !== cod) return;
-    PEDIDO = pend.dados;
-    PEDIDO.mpStatus = 'approved';
-    limpaPendente();
-    fim();
-  }).catch(function(){});
+    if (!PEDIDO || !PEDIDO.codigo) PEDIDO = pend.dados;
+    if (PEDIDO.codigo !== cod) return;
+    pagoAchado();
+  }, function(){ retomaPendente(); });
 }
 try {
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) conferePendenteAgora(); });
@@ -6833,85 +6998,160 @@ function enderecoDaLoja(){
 /* p271l: quantas vezes já tentamos conferir este pedido na volta */
 var VOLTA_TENTA = { codigo: '', n: 0 };
 
-/* volta do Mercado Pago: a página do banco devolve com ?codigo=… */
+/* p416: a pagina de aprovacao --------------------------------------------
+   Depois de pagar, a cliente volta do Mercado Pago e cai aqui: uma tela
+   cheia que diz "conferindo o pagamento" e vira "pagamento aprovado"
+   sozinha, de dois em dois segundos. Ela nao precisa tocar em nada, e a
+   loja so marca o pedido como pago quando a central confirma. */
+var TP = { codigo: '', dados: null, estado: 'conferindo', desde: 0 };
+var TP_VIGIA = 0;
+var VOLTA_STATUS = '';
+
+function abreTelaPgto(cod, dados, estado){
+  cod = String(cod || '').toUpperCase().replace(/[^A-Za-z0-9#\-]/g, '').slice(0, 24);
+  if (!cod) return;
+  TP = { codigo: cod, dados: dados || null, estado: estado || 'conferindo', desde: (new Date()).getTime() };
+  var el = $('#telaPgto');
+  if (el) el.hidden = false;
+  try { document.body.style.overflow = 'hidden'; } catch (e) {}
+  desenhaTelaPgto();
+  vigiaTelaPgto();
+  /* depois de um minuto sem confirmacao, a loja explica o que fazer em vez
+     de deixar a cliente olhando um pontinho que nao para */
+  setTimeout(function(){
+    if (TP.codigo !== cod || TP.estado !== 'conferindo') return;
+    TP.estado = 'demorando';
+    desenhaTelaPgto();
+  }, 60000);
+}
+
+function fechaTelaPgto(){
+  var el = $('#telaPgto');
+  if (el) el.hidden = true;
+  try { document.body.style.overflow = ''; } catch (e) {}
+  if (TP_VIGIA) { clearInterval(TP_VIGIA); TP_VIGIA = 0; }
+}
+
+function tpAprovado(cod){
+  if (TP.codigo !== cod) return;
+  if (PEDIDO && PEDIDO.codigo === cod) {
+    PEDIDO.mpStatus = 'approved';
+    PEDIDO.pagamento = 'recebido';
+    limpaPendente();
+    guardaPedido();
+    CARR = []; salvaCarr(); desenhaSaco();
+  }
+  TP.estado = 'aprovado';
+  if (TP_VIGIA) { clearInterval(TP_VIGIA); TP_VIGIA = 0; }
+  desenhaTelaPgto();
+}
+
+function vigiaTelaPgto(){
+  if (TP_VIGIA) { clearInterval(TP_VIGIA); TP_VIGIA = 0; }
+  var cod = TP.codigo;
+  if (!cod || BB_SIM || !CFG.api || !CFG.api.url) return;
+  var voltas = 0;
+  TP_VIGIA = setInterval(function(){
+    voltas++;
+    if (voltas > 900 || TP.codigo !== cod || TP.estado === 'aprovado') {
+      clearInterval(TP_VIGIA); TP_VIGIA = 0; return;
+    }
+    var pedeMP = (voltas % 5 === 0);
+    if (document.hidden && !pedeMP) return;
+    mandaCentral(pedeMP ? 'mpStatus' : 'checaPago', { codigo: cod }).then(function(r){
+      if (!r || !r.pago) return;
+      tpAprovado(cod);
+    }, function(){});
+  }, 2000);
+}
+
+/* a cliente toca em "conferir de novo": pergunta ao Mercado Pago na hora */
+function confereTelaPgto(){
+  var cod = TP.codigo;
+  if (!cod) return;
+  toast('Conferindo no Mercado Pago…');
+  mandaCentral('mpStatus', { codigo: cod }).then(function(r){
+    if (r && r.pago) { tpAprovado(cod); return; }
+    toast((r && r.alerta) || 'O Mercado Pago ainda não confirmou este pagamento.');
+  }, function(){ toast('Não deu para falar com o ateliê agora.'); });
+}
+
+function desenhaTelaPgto(){
+  var m = $('#tpMiolo'), cab = $('#tpCab');
+  if (!m) return;
+  if (cab) {
+    cab.innerHTML = '<b style="font-size:17px;color:var(--ink,#191D25)">Black Bird</b>' +
+      '<span style="font-size:15px;color:var(--mut,#4A5058)">ateliê</span>';
+  }
+  var cod = TP.codigo;
+  var d = TP.dados || (PEDIDO && PEDIDO.codigo === cod ? PEDIDO : null);
+  var okIco = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg>';
+  var reloIco = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  var h = '';
+  if (TP.estado === 'aprovado') {
+    h += '<div class="tp-ico ok">' + okIco + '</div>' +
+      '<h2 class="tp-t">Pagamento aprovado</h2>' +
+      '<p class="tp-p">O Mercado Pago confirmou o pagamento. O ateliê já sabe e começa a preparar a sua peça.</p>' +
+      '<div class="tp-cod">' + esc(cod) + '</div>' +
+      (d ? resumoPedido(d) : '') +
+      '<button class="btn btn-full" type="button" id="tpVerPedido" style="margin-top:14px">Ver o meu pedido</button>' +
+      '<button class="btn btn-2 btn-full" type="button" id="tpVolta" style="margin-top:8px">Voltar para a loja</button>';
+  } else if (TP.estado === 'demorando') {
+    h += '<div class="tp-ico">' + reloIco + '</div>' +
+      '<h2 class="tp-t">Ainda não apareceu</h2>' +
+      '<p class="tp-p">O Mercado Pago ainda não confirmou este pagamento. No Pix, isso às vezes leva alguns minutos. ' +
+      'Se você pagou com cartão e a tela do banco disse que passou, é só esperar: a confirmação chega.</p>' +
+      '<div class="tp-cod">' + esc(cod) + '</div>' +
+      '<p class="tp-sala">Guarde este código. Com ele você acompanha o pedido em <b>Meus pedidos</b>.</p>' +
+      '<button class="btn btn-full" type="button" id="tpConfere">Conferir de novo</button>' +
+      '<button class="btn btn-2 btn-full" type="button" id="tpVolta" style="margin-top:8px">Voltar para a loja</button>';
+  } else {
+    h += '<div class="tp-ico">' + reloIco + '</div>' +
+      '<h2 class="tp-t">Pedido recebido</h2>' +
+      '<p class="tp-p tp-pontos">Conferindo o pagamento</p>' +
+      '<div class="tp-cod">' + esc(cod) + '</div>' +
+      '<p class="tp-sala">Pode deixar esta página aberta. Ela muda sozinha quando o Mercado Pago confirmar.</p>';
+  }
+  m.innerHTML = h;
+}
+
+/* p416: volta do Mercado Pago. A loja recebe o codigo e, quando o Mercado
+   Pago manda, tambem o resultado (collection_status). O resultado da barra
+   de endereco nao vale como prova: so acelera a conferencia. Quem decide se
+   o pedido esta pago e a central. */
 function confereVolta(){
   var q = String(location.search || '');
   if (!q) return;
-  var cod = '';
+  var vals = {};
   q.replace(/^\?/, '').split('&').forEach(function(par){
     var kv = par.split('=');
-    if (decodeURIComponent(kv[0] || '') === 'codigo') cod = decodeURIComponent(kv[1] || '');
+    vals[decodeURIComponent(kv[0] || '')] = decodeURIComponent((kv[1] || '').replace(/\+/g, ' '));
   });
-  cod = String(cod).toUpperCase().replace(/[^A-Za-z0-9#\-]/g, '').slice(0, 24);
+  var cod = String(vals.codigo || vals.external_reference || '')
+    .toUpperCase().replace(/[^A-Za-z0-9#\-]/g, '').slice(0, 24);
   if (!cod) return;
   if (!CFG.api || !CFG.api.url) return;
+  VOLTA_STATUS = String(vals.collection_status || vals.status || '').toLowerCase();
   confereCodigo(cod);
 }
 
-/* p271l: a conferência de um código, separada da barra de endereço para
-   poder ser repetida sozinha depois de alguns segundos. */
+/* p271l/p416: a conferencia de um codigo. Mostra a pagina de aprovacao na
+   hora e deixa a conferencia de dois em dois segundos com ela. */
 function confereCodigo(cod){
   cod = String(cod || '').toUpperCase().replace(/[^A-Za-z0-9#\-]/g, '').slice(0, 24);
   if (!cod) return;
   if (!CFG.api || !CFG.api.url) return;
-  /* p271l: se este pedido saiu daqui, mostra a tela de conferência na
-     hora, em vez de deixar a cliente na vitrine sem saber de nada */
-  var pendVolta = lePendente();
-  if (pendVolta && pendVolta.codigo === cod && pendVolta.dados) {
-    if (!PEDIDO || PEDIDO.codigo !== cod) PEDIDO = pendVolta.dados;
-    PEDIDO.mpStatus = 'pendente';
-    desenhaPagoMP('carregando');
-    abreJanela('#jPago');
+  var pend = lePendente();
+  var dados = (pend && String(pend.codigo || '').toUpperCase() === cod) ? pend.dados : null;
+  if (dados) { PEDIDO = dados; PEDIDO.mpStatus = 'pendente'; }
+  abreTelaPgto(cod, dados, 'conferindo');
+  /* o Mercado Pago diz na propria volta que aprovou: confere na hora, sem
+     esperar os dois segundos, e sem acreditar so na barra de endereco */
+  if (VOLTA_STATUS === 'approved') {
+    mandaCentral('mpStatus', { codigo: cod }).then(function(r){
+      if (r && r.pago) tpAprovado(cod);
+    }, function(){});
   }
-
-  mandaCentral('mpStatus', { codigo: cod }).then(function(r){
-    if (!r || !r.ok) return;
-    var pago = !!r.pago;
-    /* p239: pedido que saiu desta loja como pendente e voltou do Mercado
-       Pago. Se o pagamento caiu, fecha a compra do jeito de sempre. */
-    var pend = lePendente();
-    if (pend && pend.codigo === cod && pend.dados) {
-      if (pago) {
-        if (!PEDIDO || PEDIDO.codigo !== cod) PEDIDO = pend.dados;
-        PEDIDO.mpStatus = 'approved';
-        limpaPendente();
-        fim();
-        return;
-      }
-      if (!PEDIDO || PEDIDO.codigo !== cod) PEDIDO = pend.dados;
-      PEDIDO.mpStatus = 'pendente';
-      guardaPedido();
-      /* p271l: o aviso do Mercado Pago às vezes chega alguns segundos
-         depois da cliente voltar. Tenta mais duas vezes antes de pedir
-         para ela tocar em "Conferir pagamento". */
-      var tentaN = (VOLTA_TENTA.codigo === cod ? VOLTA_TENTA.n : 0) + 1;
-      VOLTA_TENTA = { codigo: cod, n: tentaN };
-      if (tentaN <= 2) {
-        desenhaPagoMP('carregando');
-        abreJanela('#jPago');
-        setTimeout(function(){ confereCodigo(cod); }, 4500);
-        return;
-      }
-      VOLTA_TENTA = { codigo: '', n: 0 };
-      toast(r.alerta ? r.alerta : 'Pedido recebido. O pagamento ainda não apareceu no Mercado Pago. Toque em "Conferir pagamento" daqui a pouco.');
-      desenhaMeus();
-      abreJanela('#jMeus');
-      return;
-    }
-    if (pago) mudaPago(cod, true);
-    MEUS.lista.forEach(function(x){
-      if (x.codigo !== cod) return;
-      x.situacao = pago ? 'Pago' : 'Recebido';
-    });
-    salvaJSON('bb_loja_pedidos', MEUS);
-    toast(r.alerta ? r.alerta : (pago ? 'Pagamento aprovado. Pedido confirmado!' : 'Pedido recebido. O pagamento ainda está em análise.'));
-    desenhaMeus();
-    abreJanela('#jMeus');
-  }).catch(function(e){
-    /* p271l: central fora do ar, internet ruim ou demora. Diz o motivo e
-       deixa a cliente tentar de novo, em vez de ficar girando. */
-    desenhaPagoMP('erro', (e && e.message) || 'Não deu para falar com o ateliê agora.');
-  });
 }
 
 /* bloco com o resumo do pedido: itens, desconto, frete, total e onde entrega */
@@ -8117,31 +8357,22 @@ document.addEventListener('click', function(ev){
   if (el.id === 'btnTema') { trocaTema(); return; }
 
   if (el.id === 'btnAdd') {
-    var p = PAINEL.peca;
-    var achou = null;
-    for (var i = 0; i < CARR.length; i++) {
-      if (CARR[i].p === p.id && CARR[i].v === PAINEL.varId &&
-          (CARR[i].a || []).slice().sort().join() === PAINEL.adds.slice().sort().join()) { achou = CARR[i]; break; }
-    }
-    /* p248: a sacola não segura a peça; ela só não deixa pedir o que não tem */
-    var idxAchou = -1;
-    for (var kA = 0; kA < CARR.length; kA++) if (CARR[kA] === achou) { idxAchou = kA; break; }
-    var limite = cabeNaPeca(p, idxAchou < 0 ? null : idxAchou);
-    if (achou) {
-      var antesQ = Math.max(1, num(achou.q));
-      if (limite < antesQ + 1) {
-        toast(limite <= antesQ ? 'Você já pôs na sacola todas as que tem desta peça.' :
-          'Só tem ' + limite + ' prontas desta peça.');
-        return;
-      }
-      achou.q = Math.min(limite, antesQ + Math.max(1, PAINEL.qtd));
-    } else {
-      if (limite < 1) { toast('Você já pôs na sacola todas as que tem desta peça.'); return; }
-      CARR.push({ p: p.id, v: PAINEL.varId, a: PAINEL.adds.slice(), q: Math.max(1, Math.min(limite, PAINEL.qtd)) });
-    }
-    salvaCarr(); desenhaSaco(); fechaTudo(); toast('Na sacola');
+    if (poeNaSacola()) { fechaTudo(); toast('Na sacola'); }
     return;
   }
+  /* p417: compra direta. Poe a peca na sacola e vai para o pagamento, sem
+     voltar para a vitrine. Quem ainda nao tem conta faz a conta antes. */
+  if (el.id === 'btnComprarAgora') {
+    if (!poeNaSacola()) return;
+    fechaTudo();
+    if (!logada()) { pedeContaParaComprar(); return; }
+    desenhaCarrinho(); abreJanela('#jCarr');
+    return;
+  }
+  if (el.id === 'btnEditaDados') { CONTA_MODO = 'editar'; desenhaConta(); abreJanela('#jConta'); return; }
+  if (el.id === 'tpVolta') { fechaTelaPgto(); return; }
+  if (el.id === 'tpVerPedido') { fechaTelaPgto(); desenhaMeus(); abreJanela('#jMeus'); return; }
+  if (el.id === 'tpConfere') { confereTelaPgto(); return; }
   if (el.id === 'btnSaco') { desenhaCarrinho(); abreJanela('#jCarr'); return; }
   if (el.id === 'btnFav') { abreFav(); return; }
   if (el.id === 'btnPresente') {
