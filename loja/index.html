@@ -725,6 +725,10 @@ textarea.campo{min-height:70px;resize:vertical}
 .rapida:hover{background:var(--anilf)}
 .rapida.rapida-2{background:var(--card2);color:var(--ink);border:1px solid var(--line2)}
 .rapida.rapida-2:hover{background:var(--anilsoft);color:var(--anil);border-color:var(--anil)}
+/* p424: as duas metades do cartão. Cada uma com 48 px de altura, que é o
+   mínimo de toque confortável, e texto curto para caber em duas colunas. */
+.rapida-duo{display:flex;gap:6px;margin-top:8px}
+.rapida-duo .rapida{flex:1 1 0;min-width:0;margin-top:0;padding:0 6px;font-size:15px;min-height:48px}
 .zap-flut{position:fixed;right:14px;bottom:20px;z-index:38;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#25734F;color:#fff;box-shadow:0 8px 20px rgba(20,50,35,.34);text-decoration:none;transition:transform .15s ease}
 .zap-flut:hover{transform:scale(1.06)}
 .subir{position:fixed;right:14px;bottom:88px;z-index:38;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--card);color:var(--anil);border:1px solid var(--line2);box-shadow:0 6px 18px rgba(44,30,18,.2);cursor:pointer;transition:transform .15s ease}
@@ -2828,6 +2832,8 @@ function guardaConta(nome, zap, sessao){
   CLIENTE.nome = CONTA.nome; CLIENTE.zap = CONTA.zap;
   salvaJSON('bb_loja_cliente', CLIENTE);
   rotuloConta(); desenhaConta();
+  /* p424: o saldo de pontos vem junto com a conta */
+  try { PTS.usar = false; ptsCarrega(); } catch(ePts){}
   /* p356: quem entrou na conta recebe de volta a sacola guardada */
   try { CARR_PUXADA = false; sacolaPuxa(); } catch(e){}
   /* p417/p418: quem fez a conta por causa da sacola termina o que comecou.
@@ -3255,6 +3261,8 @@ function sairConta(){
   TROCA_PIN = '';
   var z = contaAtual();
   CONTA = {}; salvaJSON('bb_loja_conta', CONTA);
+  /* p424: saiu, o saldo de pontos também sai da tela */
+  PTS.saldo = 0; PTS.usar = false; PTS.cfg = null;
   rotuloConta();
   if (z) { try { mandaCentral('clienteSai', { zap: z }); } catch(e){} }
   CONTA_MODO = 'entrar';
@@ -3277,6 +3285,59 @@ var ENTREGA = CLIENTE.entrega || 'Entrega';
    continua na pagina segura do Mercado Pago. O Pix e o padrao. */
 var PGTO = temMP() ? 'Pix' : '';
 var CUPOM = leJSON('bb_loja_cupom', {});
+/* p424: o cashback. O saldo vem da conta da cliente, na central; no
+   aparelho fica só a escolha de usar agora. Assim trocar de celular não
+   perde ponto nenhum. */
+var PTS = { saldo: 0, usar: false, cfg: null };
+function ptsCfg(){
+  if (PTS.cfg) return PTS.cfg;
+  function n(v){ return num(String(v == null ? '' : v).replace(',', '.')); }
+  var liga = String(CFG.cbLiga == null ? '' : CFG.cbLiga).trim().toLowerCase();
+  var modo = String(CFG.cbModo == null ? 'desconto' : CFG.cbModo).trim().toLowerCase();
+  PTS.cfg = {
+    liga: (liga === 'sim' || liga === 'true' || liga === '1'),
+    cada: n(CFG.cbCada) > 0 ? n(CFG.cbCada) : 100,
+    pontos: n(CFG.cbPontos) > 0 ? Math.floor(n(CFG.cbPontos)) : 1,
+    modo: modo === 'sorteio' ? 'sorteio' : 'desconto',
+    valor: n(CFG.cbValor) > 0 ? n(CFG.cbValor) : 0.10,
+    minimo: n(CFG.cbMin) > 0 ? Math.floor(n(CFG.cbMin)) : 0,
+    texto: String(CFG.cbTexto || '').trim()
+  };
+  return PTS.cfg;
+}
+/* quantos pontos a cliente pode gastar nesta compra */
+function ptsMax(){
+  var c = ptsCfg();
+  if (!c.liga || c.modo !== 'desconto' || c.valor <= 0) return 0;
+  var teto = Math.max(0, subtotal() - desconto() - jogoDescontoValor());
+  return Math.max(0, Math.min(PTS.saldo, Math.floor(teto / c.valor)));
+}
+function ptsDesc(){
+  if (!PTS.usar) return 0;
+  var c = ptsCfg();
+  var q = ptsMax();
+  if (q <= 0) return 0;
+  return Math.round(q * c.valor * 100) / 100;
+}
+/* o saldo vem da central. Sem conta, ou sem resposta, fica zero. */
+var PTS_PEDIU = false;
+function ptsCarrega(){
+  if (!logada()) { PTS.saldo = 0; PTS.usar = false; PTS.cfg = null; return; }
+  if (!CFG.api || !CFG.api.url) return;
+  var z = contaAtual(), ss = String(CONTA.sessao || '');
+  if (!z || !ss) return;
+  PTS_PEDIU = true;
+  mandaCentral('meusPontos', { zap: z, sessao: ss }).then(function(r){
+    PTS_PEDIU = false;
+    if (!r || !r.ok) return;
+    PTS.saldo = Math.max(0, Math.floor(num(r.pontos)));
+    PTS.cfg = null;
+    PTS.usar = PTS.usar && ptsMax() > 0;
+    desenhaSaco();
+    var jc = $('#jCarr');
+    if (jc && jc.classList.contains('on')) desenhaCarrinho();
+  }, function(){ PTS_PEDIU = false; });
+}
 var MEUS = leJSON('bb_loja_pedidos', { lista: [] });
 if (!Array.isArray(MEUS.lista)) MEUS.lista = [];
 /* p228: a resposta da pergunta do pos-entrega fica no aparelho, por pedido */
@@ -3643,7 +3704,7 @@ function codigosPresenteHtml(){
 }
 function totalLoja(){
   /* p199: o desconto do jogo entra aqui, junto com o cupom e o embrulho */
-  return Math.max(0, Math.round((subtotal() - desconto() - jogoDescontoValor() + frete() + presenteValor()) * 100) / 100);
+  return Math.max(0, Math.round((subtotal() - desconto() - jogoDescontoValor() - ptsDesc() + frete() + presenteValor()) * 100) / 100);
 }
 
 /* ---------- cupom ---------- */
@@ -4320,7 +4381,13 @@ function desenhaGrade(){
           '<small>' + esc(vs.length > 1 ? vs.length + ' tamanhos' : (vs[0] ? vs[0].nome : '')) + '</small>' +
           (parcelasCurto(menor) ? '<small class="par">' + esc(parcelasCurto(menor)) + '</small>' : '') + '</span>' +
         (esgotadaDe(p) ? '' : (vs.length <= 1
-          ? '<span class="rapida" aria-hidden="true">Pôr na sacola</span>'
+          /* p424: cada peça agora oferece as duas coisas: pôr na sacola
+             ou comprar direto. Antes só havia a sacola, e quem queria
+             comprar logo tinha de passar pela sacola sem querer. */
+          ? '<span class="rapida-duo">' +
+              '<span class="rapida" data-sacola="' + esc(p.id) + '">Pôr na sacola</span>' +
+              '<span class="rapida rapida-2" data-direto="' + esc(p.id) + '">Comprar direto</span>' +
+            '</span>'
           : '<span class="rapida rapida-2" aria-hidden="true">Escolher o tamanho</span>')) +
       '</span></button>';
   }).join('');
@@ -4627,14 +4694,14 @@ function atualizaSug(){
     ? '1 peça encontrada.'
     : todos.length + ' peças encontradas.');
 }
-function compraRapida(id){
+function compraRapida(id, direto){
   var p = pecaPorId(id); if (!p) return;
   if (esgotadaDe(p)) { toast('Esta peça esgotou.'); return; }
   var v = varDe(p, '');
   var teto = tetoDe(p);
   if (teto < 1) { toast('Esta peça esgotou.'); return; }
   /* p418: a faixa rapida tambem pede conta */
-  if (!precisaConta(function(){ compraRapida(id); })) return;
+  if (!precisaConta(function(){ compraRapida(id, direto); })) return;
   var achou = null;
   for (var i = 0; i < CARR.length; i++) {
     if (CARR[i].p === p.id && CARR[i].v === v.id && !((CARR[i].a || []).length)) { achou = CARR[i]; break; }
@@ -4642,7 +4709,14 @@ function compraRapida(id){
   if (achou) achou.q = Math.max(1, Math.min(teto, num(achou.q) + 1));
   else CARR.push({ p: p.id, v: v.id, a: [], q: 1 });
   salvaCarr(); desenhaSaco();
-  toast('Na sacola: ' + p.nome);
+  if (!direto) { toast('Na sacola: ' + p.nome); return; }
+  /* p424: comprar direto. A peça entra na sacola e a loja já abre o
+     pagamento. Se faltar algum dado, a sacola fica na frente, com o campo
+     em vermelho, em vez de a cliente ficar olhando uma tela parada. */
+  fechaTudo();
+  desenhaCarrinho();
+  abreJanela('#jCarr');
+  vaiPagar();
 }
 function semAcento(txt){
   return String(txt === undefined || txt === null ? '' : txt)
@@ -5128,6 +5202,39 @@ function desenhaCarrinho(){
   } else {
     html += '<div class="cupo"><input class="campo" id="cCupom" placeholder="Escreva o cupom" maxlength="20" autocapitalize="characters" autocomplete="off" enterkeyhint="done">' +
       '<button class="btn btn-2" type="button" data-cupom-on>Usar</button></div>';
+  }
+
+  /* p424: os pontos do cashback */
+  var pc = ptsCfg();
+  if (pc.liga && logada()) {
+    if (pc.modo === 'sorteio') {
+      html += '<div class="aviso-cart" style="margin-top:14px">' +
+        '<b>Seus pontos: ' + PTS.saldo + '</b> ' +
+        'Cada ' + BRL(pc.cada) + ' em compras vale ' + pc.pontos +
+        (pc.pontos === 1 ? ' número' : ' números') + ' para o sorteio do ateliê.' +
+        (pc.texto ? ' ' + esc(pc.texto) : '') + '</div>';
+    } else {
+      var qmax = ptsMax();
+      html += '<label class="lbl">Seus pontos: ' + PTS.saldo + '</label>' +
+        '<div class="cupo-ok" style="margin-bottom:10px"><span>' +
+          (PTS.saldo <= 0
+            ? 'Compre e junte pontos: cada ' + BRL(pc.cada) + ' vale ' + pc.pontos +
+              (pc.pontos === 1 ? ' ponto' : ' pontos') + '.'
+            : (qmax > 0
+              ? 'Você pode usar <b>' + qmax + ' pontos</b> e economizar <b>' + BRL(qmax * pc.valor) + '</b> nesta compra.'
+              : (pc.minimo > 0 && PTS.saldo < pc.minimo
+                ? 'Junte ' + pc.minimo + ' pontos para trocar por desconto.'
+                : 'Os pontos não cobrem o valor desta compra.'))) +
+          '</span>' +
+          (qmax > 0
+            ? '<button type="button" data-pts="' + (PTS.usar ? 'nao' : 'sim') + '">' + (PTS.usar ? 'Tirar' : 'Usar') + '</button>'
+            : '') +
+        '</div>' +
+        (PTS.usar && qmax > 0
+          ? '<div class="tot-lin"><span>Desconto dos pontos</span><span>-' + BRL(ptsDesc()) + '</span></div>'
+          : '') +
+        (pc.texto ? '<p class="obs-p">' + esc(pc.texto) + '</p>' : '');
+    }
   }
 
   /* entrega */
@@ -5664,8 +5771,13 @@ function novoPedido(d, pgto, extra){
     numero: d.numero || '', bairro: d.bairro || '', cidade: d.cidade || '',
     uf: d.uf || '', cep: d.cep || '', email: d.email || '', cpf: d.cpf || '',
     cupom: (desconto() > 0 ? cupomAtivo().cod : ''),
-    subtotal: subtotal(), desconto: Math.round((desconto() + jogoDescontoValor()) * 100) / 100,
+    /* p424: o desconto do jogo já vai em campo próprio e vira uma linha só
+       dele na central. Somar aqui contava o jogo duas vezes, e a soma das
+       linhas não fechava com o valor pago: era um dos motivos de o
+       pagamento não ser reconhecido. */
+    subtotal: subtotal(), desconto: Math.round(desconto() * 100) / 100,
     frete: frete(), total: totalLoja(),
+    pontosUsados: ptsMax() > 0 && PTS.usar ? ptsMax() : 0, pontosDesc: ptsDesc(),
     pix: '', itens: montaItens(linhasDoCarrinho())
   };
   o.protocolo = 'BB-' + o.codigo.slice(2, 6);
@@ -5932,10 +6044,14 @@ var DEPOIS_CONTA = '', CONTA_ENTAO = null;
 function pedeContaParaComprar(onde, entao){
   DEPOIS_CONTA = 'comprar';
   CONTA_ENTAO = entao || null;
-  CONTA_MODO = 'criar';
+  /* p424: a janela abre na ENTRADA, não no cadastro. Quem já é cliente
+     escreve CPF/WhatsApp/e-mail e o PIN; quem não é toca em "Criar uma
+     conta", que já está na mesma tela. Antes a loja empurrava todo mundo
+     para o cadastro, e quem já tinha conta achava que tinha perdido. */
+  CONTA_MODO = 'entrar';
   toast(onde === 'comprar'
-    ? 'Para comprar, faça a sua conta. É rápido: nome, WhatsApp, e-mail, CPF e um PIN de 6 números.'
-    : 'Para pôr na sacola, faça a sua conta. É rápido: nome, WhatsApp, e-mail, CPF e um PIN de 6 números.');
+    ? 'Entre na sua conta para comprar. Se ainda não tem conta, toque em "Criar uma conta".'
+    : 'Entre na sua conta para pôr na sacola. Se ainda não tem conta, toque em "Criar uma conta".');
   desenhaConta();
   abreJanela('#jConta');
 }
@@ -6111,6 +6227,9 @@ function dadosPedidoLoja(){
     desconto: d.desconto, frete: d.frete, total: d.total,
     mpId: d.mpId || '', mpStatus: d.mpStatus || '',
     pixmp: d.pixmp ? 1 : 0,
+    /* p424: os pontos do cashback vão junto: quantos a cliente gastou e
+       quanto isso virou de desconto. A central confere o saldo. */
+    pontosUsados: d.pontosUsados || 0, pontosDesc: d.pontosDesc || 0,
     embrulho: d.embrulho || 0, presentes: d.presentes || [],
     /* p415: a conta que está aberta vai junto, para a central amarrar o
        pedido nela. A sessão é a prova; sem ela a central usa o CPF. */
@@ -7488,7 +7607,7 @@ function desenhaPago(){
       '<li>Escolha <b>Pix</b> e depois <b>Pix copia e cola</b> ou <b>ler QR Code</b>.</li>' +
       '<li>Confira o valor: <b>' + BRL(d.total) + '</b>.</li>' +
       '<li>Confirme. O comprovante vai aparecer no app.</li>' +
-      '<li>Volte aqui e toque em <b>Já paguei</b>.</li>' +
+      '<li>Volte aqui. Esta tela confere sozinha: quando o Pix cair, ela avisa e devolve você para a loja. Se demorar, toque em <b>Já paguei</b>.</li>' +
     '</ol>' +
     '<div class="seguro">' +
       '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 2 4 6v6c0 5 3.4 9.2 8 10 4.6-.8 8-5 8-10V6l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg>' +
@@ -8369,6 +8488,9 @@ document.addEventListener('click', function(ev){
   if (ev.target && ev.target.closest) {
     var faixa = ev.target.closest('.rapida');
     if (faixa) {
+      /* p424: a metade "Comprar direto" leva ao pagamento na hora */
+      var dir = faixa.getAttribute('data-direto');
+      if (dir) { compraRapida(dir, true); return; }
       var cartao = faixa.closest('[data-p]');
       if (cartao) { compraRapida(cartao.getAttribute('data-p')); return; }
     }
@@ -8577,6 +8699,16 @@ document.addEventListener('click', function(ev){
     return;
   }
 
+  /* p424: usar ou tirar os pontos do cashback */
+  if (t.hasAttribute('data-pts')) {
+    PTS.usar = t.getAttribute('data-pts') === 'sim' && ptsMax() > 0;
+    desenhaCarrinho();
+    toast(PTS.usar
+      ? 'Pronto: os pontos viraram desconto.'
+      : 'Os pontos voltaram para a sua conta.');
+    return;
+  }
+
   if (t.hasAttribute('data-g')) {
     marcaLista(FILTRO.grupo, t.getAttribute('data-g'));
     desenhaChips(); desenhaGrade(); return;
@@ -8682,6 +8814,9 @@ document.addEventListener('click', function(ev){
     if (!poeNaSacola()) return;
     fechaTudo();
     desenhaCarrinho(); abreJanela('#jCarr');
+    /* p424: comprar agora é comprar AGORA. A sacola abre só como rede de
+       segurança, para o caso de faltar endereço ou e-mail. */
+    vaiPagar();
     return;
   }
   if (el.id === 'btnEditaDados') { CONTA_MODO = 'editar'; desenhaConta(); abreJanela('#jConta'); return; }
