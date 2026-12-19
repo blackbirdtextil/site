@@ -5331,8 +5331,32 @@ function novoCodigo(){
   var r = Math.random().toString(36).toUpperCase().slice(2,5);
   return 'BB' + t + r;
 }
+/* p410: a imagem do QR que o Mercado Pago manda pronta, já conferida: só
+   entra se for base64 de verdade. Vazia, o desenho local assume. */
+function aceitaBase64(txt){
+  var b = String(txt || '').replace(/\s+/g, '');
+  if (b.length < 100 || b.length > 4000000) return '';
+  return /^[A-Za-z0-9+/]+={0,2}$/.test(b) ? b : '';
+}
+function qrPixHTML(d){
+  var b = aceitaBase64(d && d.pix64);
+  if (b) {
+    return '<img src="data:image/png;base64,' + b + '" width="208" height="208" ' +
+      'alt="QR Code do Pix" style="display:block;width:208px;height:208px;margin:0 auto">';
+  }
+  var svg = qrSvg(d && d.pix, 208);
+  if (!svg) {
+    return '<p style="margin:0;font-size:15px;line-height:1.5;color:var(--mut);text-align:center">' +
+      'O QR Code não pôde ser desenhado aqui. Use o <b>copia e cola</b> logo abaixo: dá no mesmo.</p>';
+  }
+  return svg;
+}
 function qrSvg(txt, px, rotulo){
-  var m = QR.matrix(txt);
+  /* p410: o desenho daqui entende códigos até 213 letras. O do Mercado Pago
+     pode ser maior, e aí esta linha estourava e derrubava a tela do Pix
+     inteira. Agora devolve vazio e a tela mostra o copia e cola. */
+  var m = null;
+  try { m = QR.matrix(txt); } catch (eQR) { m = null; }
   if (!m) return '';
   var n = m.size, q = 4, tot = n + q * 2, d = '';
   for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
@@ -6046,30 +6070,41 @@ function tentaPixMP(){
     toast('A loja está fechada agora. Chame o ateliê no WhatsApp que a gente fecha o pedido com você.');
     return;
   }
-  gravaPendente(true).then(function(g){
-    if (!g || !g.ok) {
-      var erroG = (g && g.error) || 'Não deu para registrar o pedido na central.';
-      abaMPDiz('O pagamento não abriu', erroG);
-      desenhaPagoMP('erro', erroG);
-      return null;
+  /* p410: uma viagem só até a central. Ela registra o pedido e emite o Pix
+     na mesma execução. Antes eram duas viagens, e na segunda o pedido novo
+     podia ainda não estar gravado: a loja recebia "o pedido ainda não
+     chegou". Se a central publicada ainda for a antiga, ela responde
+     "Acao desconhecida" e o caminho de duas viagens assume sozinho. */
+  var corpo = dadosPedidoLoja();
+  mandaCentral('pedidoLojaPix', corpo).then(function(r){
+    var erroR = String((r && (r.error || r.erro)) || '');
+    if (r && /^Acao desconhecida/.test(erroR)) {
+      return mandaCentral('pedidoLoja', corpo).then(function(g){
+        if (!g || !g.ok) throw new Error((g && g.error) || 'Não deu para registrar o pedido na central.');
+        return mandaCentral('mpPix', { codigo: PEDIDO.codigo, nome: PEDIDO.nome,
+          email: PEDIDO.email, cpf: PEDIDO.cpf });
+      });
     }
-    /* p407: o CPF vai junto porque o Mercado Pago exige o pagador
-       identificado para emitir o Pix em produção. */
-    return mandaCentral('mpPix', { codigo: PEDIDO.codigo, nome: PEDIDO.nome,
-      email: PEDIDO.email, cpf: PEDIDO.cpf });
-  }).then(function(r){
-    if (r === null) return;
-    if (r && r.simulado) {
-      PEDIDO.pix = String(r.qr || '');
-      PEDIDO.mpId = String(r.id || '');
+    if (r && r.pix) return r.pix;
+    throw new Error(erroR || 'Não deu para registrar o pedido na central.');
+  }).then(function(px){
+    if (!px) { pixDeuErrado('A central não devolveu o código Pix.'); return; }
+    if (px.simulado) {
+      PEDIDO.pix = String(px.qr || '');
+      PEDIDO.pix64 = '';
+      PEDIDO.mpId = String(px.id || '');
       PEDIDO.mpStatus = 'pendente';
       desenhaPago();
       pixVigia();
       return;
     }
-    if (!r || !r.ok || !r.qr) { pixDeuErrado((r && r.error) || 'O Mercado Pago não devolveu o código Pix.'); return; }
-    PEDIDO.pix = String(r.qr);
-    PEDIDO.mpId = String(r.id || '');
+    if (!px.ok || !px.qr) {
+      pixDeuErrado(String((px.error || px.erro) || 'O Mercado Pago não devolveu o código Pix.'));
+      return;
+    }
+    PEDIDO.pix = String(px.qr);
+    PEDIDO.pix64 = aceitaBase64(px.qr64);
+    PEDIDO.mpId = String(px.id || '');
     PEDIDO.mpStatus = 'pendente';
     desenhaPago();
     pixVigia();
@@ -6086,10 +6121,10 @@ function pixDeuErrado(msg){
   $('#jPagoTit').textContent = 'Pagar com Pix';
   $('#jPagoCorpo').innerHTML =
     '<div class="aviso-api"><b>O Pix não abriu agora.</b> ' +
-      (BB_DONO ? esc(msg) + ' ' : '') +
       'Você pode pagar com <b>cartão</b>, em até 12 vezes, pela página segura do Mercado Pago, ' +
       'ou chamar o ateliê no WhatsApp que a gente fecha a compra com você. ' +
       'O pedido não se perde.</div>' +
+    detalheTecnico(msg) +
     zapAviso('Oi! O Pix não abriu na loja e quero fechar a minha compra com o ateliê.') +
     resumoPedido(d);
   $('#jPagoPe').innerHTML = '<span style="flex:1"></span>' +
@@ -6172,6 +6207,19 @@ function vaiLink(d){
   desenhaPago();
   abreJanela('#jPago');
 }
+/* p410: o motivo escrito pelo Mercado Pago, à vista de todos. A cliente lê
+   a frase calma; quem cuida do ateliê abre "Detalhes técnicos", copia a
+   linha e manda para o suporte, sem precisar do console do navegador. */
+function detalheTecnico(msg){
+  var t = String(msg || '').trim();
+  if (!t) return '';
+  return '<details style="margin-top:12px;border-top:1px solid rgba(0,0,0,.08);padding-top:8px">' +
+    '<summary style="cursor:pointer;font-size:15px;color:var(--mut)">Detalhes técnicos</summary>' +
+    '<p style="margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--mut)">' +
+    '<code style="font-family:var(--mono);font-size:13px;word-break:break-word;user-select:all">' +
+    esc(t) + '</code></p></details>';
+}
+
 /* p183: quando a loja manda falar no WhatsApp, ela entrega o botao. */
 function zapAviso(txt){
   var z = String(CFG.whats || '').replace(/\D/g, '');
@@ -6283,9 +6331,8 @@ function desenhaPagoMP(estado, erro){
   if (estado === 'erro') {
     $('#jPagoCorpo').innerHTML =
       '<div class="aviso-api"><b>Não deu para abrir o pagamento.</b> '
-        + (BB_DONO ? esc(erro) + ' ' : '') +
-        'Tente de novo em instantes ou chame o ateliê no WhatsApp.' +
-        '<br><br>Você pode tentar de novo, ou chamar o ateliê no WhatsApp para fechar a compra.</div>' +
+        + 'Tente de novo em instantes ou chame o ateliê no WhatsApp.</div>' +
+      detalheTecnico(erro) +
       zapAviso('Oi! Não consegui pagar pelo site e quero fechar a compra com o ateliê.') +
       resumoPedido(d);
     $('#jPagoPe').innerHTML = '<span style="flex:1"></span>' +
@@ -6610,7 +6657,7 @@ function desenhaPago(){
   var html = '<div class="pix-box">' +
     '<p style="margin:0 0 4px;font-size:16px;color:var(--mut)">Pague exatamente</p>' +
     '<p style="margin:0 0 12px;font-family:var(--mono);font-size:24px;color:var(--ink)"><b>' + BRL(d.total) + '</b></p>' +
-    '<div class="pix-qr">' + qrSvg(d.pix, 208) + '</div>' +
+    '<div class="pix-qr">' + qrPixHTML(d) + '</div>' +
     '<p style="font-size:15px;color:var(--mut);margin:10px 0 0">Recebedor: ' + esc(p.nome || CFG.nome || '') + '</p>' +
     '<textarea class="pix-cod" id="pixCod" readonly>' + esc(d.pix) + '</textarea>' +
     '<button class="btn btn-2 btn-sm btn-full" type="button" id="btnCopia" style="margin-top:8px">Copiar código Pix</button>' +
