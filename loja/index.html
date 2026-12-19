@@ -338,17 +338,36 @@ h1,h2,h3,h4{font-family:var(--slab);margin:0;letter-spacing:-.015em;font-variati
 /* p395: a janela do pagamento e pequena e tem a cor do atelie no cabecalho.
    430 px cabe inteira no celular e nao parece um formulario comprido. */
 #jPago{max-width:430px}
-/* p416: a pagina de aprovacao do pagamento. Tela cheia, fundo do papel,
-   letra grande: e o que a cliente ve ao voltar do Mercado Pago. */
-#telaPgto{position:fixed;inset:0;z-index:420;background:var(--papel,#FAF5EC);overflow:auto;display:flex;flex-direction:column}
+/* p422: o pagamento mora num cartao no canto da loja, com a logo do
+   atelie no alto. A loja fica atras, viva e clicavel: a cliente continua
+   vendo a vitrine enquanto o Mercado Pago confere. O mesmo canto do aviso
+   pequeno, para o cartao e o aviso nao brigarem por espaco. */
+#telaPgto{position:fixed;left:12px;bottom:14px;z-index:420;width:min(408px,calc(100% - 24px));max-height:calc(100% - 28px);overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;border-radius:16px;background:var(--card);border:1px solid var(--line2);box-shadow:var(--sh),0 14px 40px rgba(0,0,0,.22)}
 #telaPgto[hidden]{display:none}
-#tpCab{padding:11px 16px;border-bottom:1px solid var(--lin,#E4DECD);display:flex;align-items:center;gap:10px}
-#tpMiolo{width:100%;max-width:520px;margin:0 auto;padding:24px 18px 44px;font-size:18px;color:var(--ink,#191D25)}
-.tp-ico{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;margin:8px auto 14px;background:#EAE7DA;color:#3E5C49}
-.tp-ico.ok{background:#E3EFE6;color:#2F6B41}
-.tp-t{font-size:24px;line-height:1.2;text-align:center;margin:0 0 10px}
-.tp-p{font-size:17px;line-height:1.5;color:var(--mut,#4A5058);text-align:center;margin:0 0 16px}
-.tp-cod{font-family:monospace;font-size:30px;letter-spacing:.06em;text-align:center;padding:12px;background:#EAE7DA;border-radius:8px;margin:0 0 16px}
+#telaPgto.ok{border-color:var(--ok)}
+#tpCab{padding:10px 10px 10px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;position:sticky;top:0;background:var(--card);border-radius:15px 15px 0 0;z-index:2}
+.tp-logo{width:38px;height:38px;flex:none;object-fit:contain;border-radius:10px;background:#1B2233;padding:4px}
+.tp-marca{min-width:0;margin-right:auto}
+.tp-marca b{display:block;font-size:16px;line-height:1.15;color:var(--ink,#191D25)}
+.tp-marca span{display:block;font-size:13px;line-height:1.2;color:var(--mut,#4A5058)}
+#tpMiolo{width:100%;padding:16px 16px 20px;font-size:18px;color:var(--ink,#191D25)}
+.tp-x{margin-left:auto;flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--line2,#D9D2C0);background:var(--card,#fff);color:var(--ink,#191D25);font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+/* p419: o pagamento em espera, num canto da loja */
+#tpChip{position:fixed;left:12px;bottom:14px;z-index:400;max-width:min(340px,calc(100% - 92px));display:flex;align-items:center;gap:8px;padding:10px 10px 10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line2);box-shadow:var(--sh),0 8px 24px rgba(0,0,0,.18);font-size:17px;line-height:1.25;color:var(--ink);text-align:left;cursor:pointer}
+#tpChip[hidden]{display:none}
+#tpChip.ok{border-color:var(--ok);background:var(--oksoft)}
+#tpChip .chip-txt{flex:1;min-width:0}
+#tpChip .chip-b{display:block;font-weight:700}
+#tpChip .chip-p{display:block;font-size:15px;color:var(--mut)}
+#tpChip.ok .chip-p{color:var(--ok)}
+#tpChip .chip-x{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:transparent;color:var(--mut);font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#tpChip .chip-x:hover{background:var(--ghostBg)}
+.tp-ico{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;margin:8px auto 14px;background:var(--card2);color:var(--anil)}
+.tp-ico.ok{background:var(--oksoft);color:var(--ok)}
+.tp-t{font-size:22px;line-height:1.2;text-align:center;margin:0 0 8px}
+.tp-p{font-size:16.5px;line-height:1.45;color:var(--mut,#4A5058);text-align:center;margin:0 0 12px}
+.tp-cod{font-family:monospace;font-size:26px;letter-spacing:.06em;text-align:center;padding:10px;background:var(--card2);color:var(--ink);border:1px dashed var(--line);border-radius:8px;margin:0 0 12px}
+.tp-sala{font-size:15px;line-height:1.45;color:var(--mut,#4A5058);text-align:center;margin:0 0 12px}
 .tp-pontos::after{content:'';animation:tpP 1.2s steps(4,end) infinite}
 @keyframes tpP{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
 /* p417: os dados que vieram da conta, sem digitar de novo */
@@ -1542,6 +1561,10 @@ html[data-tema="escuro"] .pe-col button:hover,html[data-tema="escuro"] .pe-col a
 <div id="telaPgto" hidden aria-live="polite">
   <div id="tpCab"></div>
   <div id="tpMiolo"></div>
+</div>
+<div id="tpChip" hidden role="status">
+  <span class="chip-txt"></span>
+  <button class="chip-x" id="tpChipX" type="button" aria-label="Deixar de acompanhar este pagamento">&times;</button>
 </div>
 
 <div class="janela" id="jRastro" role="dialog" aria-modal="true" aria-labelledby="jRastroTit">
@@ -2807,14 +2830,17 @@ function guardaConta(nome, zap, sessao){
   rotuloConta(); desenhaConta();
   /* p356: quem entrou na conta recebe de volta a sacola guardada */
   try { CARR_PUXADA = false; sacolaPuxa(); } catch(e){}
-  /* p417: quem fez a conta para comprar volta direto para a sacola */
-  if (DEPOIS_CONTA && CARR.length) {
-    DEPOIS_CONTA = '';
+  /* p417/p418: quem fez a conta por causa da sacola termina o que comecou.
+     O que estava esperando (a peca, o jogo, a lista) roda logo depois. */
+  var entao = CONTA_ENTAO;
+  var eraCompra = DEPOIS_CONTA;
+  CONTA_ENTAO = null; DEPOIS_CONTA = '';
+  if (entao) {
+    setTimeout(function(){ try { entao(); } catch (e) {} }, 320);
+  } else if (eraCompra && CARR.length) {
     setTimeout(function(){
       try { fechaTudo(); desenhaCarrinho(); abreJanela('#jCarr'); } catch (e) {}
     }, 320);
-  } else {
-    DEPOIS_CONTA = '';
   }
 }
 
@@ -4607,6 +4633,8 @@ function compraRapida(id){
   var v = varDe(p, '');
   var teto = tetoDe(p);
   if (teto < 1) { toast('Esta peça esgotou.'); return; }
+  /* p418: a faixa rapida tambem pede conta */
+  if (!precisaConta(function(){ compraRapida(id); })) return;
   var achou = null;
   for (var i = 0; i < CARR.length; i++) {
     if (CARR[i].p === p.id && CARR[i].v === v.id && !((CARR[i].a || []).length)) { achou = CARR[i]; break; }
@@ -5471,6 +5499,8 @@ var FOCADO = null;
 var FOCADO_ID = '';
 var FOCADO_P = '';
 function fechaTudo(){
+  /* p418: fechou a conta sem entrar? o que estava esperando se perde */
+  CONTA_ENTAO = null;
   var tinha = false;
   JANELAS.forEach(function(s){
     var j = $(s);
@@ -5895,22 +5925,54 @@ function seguePagamento(d, pgto){
   vaiMP(d, pgto);
 }
 
-/* p417: a conta passou a ser obrigatoria para comprar. A cliente nao perde
-   nada: a sacola fica guardada, e assim que a conta nasce (ou ela entra na
-   que ja tem) a loja volta sozinha para a sacola, com tudo preenchido. */
-var DEPOIS_CONTA = '';
-function pedeContaParaComprar(){
+/* p417/p418: a conta passou a ser obrigatoria para mexer na sacola. A
+   cliente nao perde nada: o que ela ia fazer fica guardado em CONTA_ENTAO e
+   roda sozinho assim que a conta nasce (ou ela entra na que ja tem). */
+var DEPOIS_CONTA = '', CONTA_ENTAO = null;
+function pedeContaParaComprar(onde, entao){
   DEPOIS_CONTA = 'comprar';
+  CONTA_ENTAO = entao || null;
   CONTA_MODO = 'criar';
-  toast('Para comprar, faça a sua conta. É rápido: nome, WhatsApp, e-mail, CPF e um PIN de 6 números.');
+  toast(onde === 'comprar'
+    ? 'Para comprar, faça a sua conta. É rápido: nome, WhatsApp, e-mail, CPF e um PIN de 6 números.'
+    : 'Para pôr na sacola, faça a sua conta. É rápido: nome, WhatsApp, e-mail, CPF e um PIN de 6 números.');
   desenhaConta();
   abreJanela('#jConta');
 }
 
-/* p417: poe a peca aberta na sacola. Devolve true quando entrou. */
+/* p418: nada entra na sacola sem conta. Devolve false quando pediu a conta,
+   e guarda o que a cliente queria fazer para rodar depois do cadastro. */
+function precisaConta(entao){
+  if (logada()) return true;
+  pedeContaParaComprar('sacola', entao);
+  return false;
+}
+
+/* p418: a lista de presente tambem so enche a sacola de quem tem conta */
+function poeDeLista(ix){
+  var its = listaItens();
+  var it = its[ix];
+  if (!it) return false;
+  /* p91: guarda quem esta dando, para a dona da lista saber */
+  var elD = $('#lDad');
+  if (elD) {
+    DADOR = String(elD.value || '').trim().slice(0, 60);
+    try { salvaJSON('bb_loja_dador', DADOR); } catch (e) {}
+  }
+  CARR.push({ p: it.p.id, v: it.v, a: [], q: it.q });
+  salvaCarr(); desenhaSaco(); desenhaLista();
+  toast('Na sua sacola. Veja a sacola para pagar.');
+  return true;
+}
+
+/* p417: poe a peca aberta na sacola. Devolve true quando entrou.
+   p418: sem conta, pede a conta e a peca entra logo depois. */
 function poeNaSacola(){
   var p = PAINEL.peca;
   if (!p) return false;
+  if (!precisaConta(function(){
+    if (poeNaSacola()) { desenhaCarrinho(); abreJanela('#jCarr'); toast('Na sacola'); }
+  })) return false;
   var achou = null;
   for (var i = 0; i < CARR.length; i++) {
     if (CARR[i].p === p.id && CARR[i].v === PAINEL.varId &&
@@ -5942,7 +6004,7 @@ function vaiPagar(){
     return;
   }
   /* p417: sem conta nao ha compra */
-  if (!logada()) { pedeContaParaComprar(); return; }
+  if (!logada()) { pedeContaParaComprar('comprar'); return; }
   var d = coleta();
 
   var sel = $('#cPgto');
@@ -5950,6 +6012,9 @@ function vaiPagar(){
   if (sel) PGTO = pgto;
   if (!checa(d, pgto)) return;
   if (!sacolaConfere()) { desenhaCarrinho(); abreJanela('#jCarr'); return; }
+  /* p420: ja existe um pedido esperando? mostra antes de cobrar de novo */
+  var pv = pendenteVivo();
+  if (pv) { ESPERA = { d: d, pgto: pgto, servidor: false }; abreEspera(pv.codigo, pv.dados, false); return; }
   /* p412: um toque só. Antes a loja abria a tela "Confira o seu pedido" e
      pedia um segundo toque para pagar; era por isso que a cliente escolhia
      Pix e não via o código. Agora o pagamento começa no mesmo toque: o Pix
@@ -6086,6 +6151,9 @@ function gravaPendente(puro){
       return r;
     }
     if (junto && /^Acao desconhecida/.test(String((r && r.error) || ''))) return passoAntigo();
+    /* p420: pedido repetido volta com o codigo do que ja existe */
+    var rep = r && r.pedido && r.pedido.repetido ? r.pedido : (r && r.repetido ? r : null);
+    if (rep) return { ok: false, repetido: String(rep.repetido), codigo: String(rep.codigo || ''), error: String(rep.error || '') };
     return { ok: false, error: (r && r.error) || 'Não deu para registrar o pedido na central.' };
   }, function(e){
     return { ok: false, error: (e && e.message) || 'Não deu para falar com a central do ateliê.' };
@@ -6095,8 +6163,11 @@ function gravaPendente(puro){
 /* o pedido que saiu daqui e ainda pode voltar pago do Mercado Pago */
 function salvaPendente(){
   try {
+    /* p420: o link do Mercado Pago vai junto. Quem fecha a aba e volta
+       consegue terminar o MESMO pagamento, em vez de abrir outro. */
     salvaJSON('bb_loja_pendente', PEDIDO
-      ? { codigo: PEDIDO.codigo, dados: PEDIDO, em: new Date().toISOString() }
+      ? { codigo: PEDIDO.codigo, dados: PEDIDO, em: new Date().toISOString(),
+          initPoint: String(PEDIDO.initPoint || '') }
       : null);
   } catch (e) {}
 }
@@ -6110,6 +6181,16 @@ function limpaPendente(){
 function abreMP(){
   gravaPendente().then(function(g){
     if (!g || !g.ok) {
+      /* p420: a central recusou porque este pedido ja existe la */
+      if (g && g.repetido) {
+        ESPERA = { d: null, pgto: '', servidor: true };
+        PEDIDO = null;
+        try { fechaAbaMP(); } catch (eA) {}
+        try { fechaTudo(); } catch (eB) {}
+        abreEspera(g.codigo, null, g.repetido === 'pago');
+        if (g.error) toast(g.error);
+        return null;
+      }
       var erroG = (g && g.error) || 'Não deu para registrar o pedido na central.';
       abaMPDiz('O pagamento não abriu', erroG);
       desenhaPagoMP('erro', erroG);
@@ -6444,7 +6525,7 @@ function retomaPendente(){
     else if (PEDIDO.pgto === 'Mercado Pago' || PEDIDO.pgto === 'Pix') {
       /* p416: pedido em aberto volta na pagina de aprovacao, nao na tela
          do pagamento: e ela que espera e mostra o resultado */
-      abreTelaPgto(p.codigo, PEDIDO, 'conferindo');
+      abreTelaPgto(p.codigo, PEDIDO, 'conferindo', true);
       return true;
     } else {
       return false;
@@ -7007,13 +7088,18 @@ var TP = { codigo: '', dados: null, estado: 'conferindo', desde: 0 };
 var TP_VIGIA = 0;
 var VOLTA_STATUS = '';
 
-function abreTelaPgto(cod, dados, estado){
+function abreTelaPgto(cod, dados, estado, soChip){
   cod = String(cod || '').toUpperCase().replace(/[^A-Za-z0-9#\-]/g, '').slice(0, 24);
   if (!cod) return;
   TP = { codigo: cod, dados: dados || null, estado: estado || 'conferindo', desde: (new Date()).getTime() };
+  /* p419: pedido que ja estava esperando nao abre tela cheia por cima da
+     loja: vira o aviso do canto. A tela cheia e so para quem acabou de
+     voltar do Mercado Pago. */
+  if (soChip) { desenhaChip(); vigiaTelaPgto(); return; }
   var el = $('#telaPgto');
   if (el) el.hidden = false;
-  try { document.body.style.overflow = 'hidden'; } catch (e) {}
+  try { document.body.style.overflow = ''; } catch (e) {}
+  escondeChip();
   desenhaTelaPgto();
   vigiaTelaPgto();
   /* depois de um minuto sem confirmacao, a loja explica o que fazer em vez
@@ -7029,7 +7115,155 @@ function fechaTelaPgto(){
   var el = $('#telaPgto');
   if (el) el.hidden = true;
   try { document.body.style.overflow = ''; } catch (e) {}
+  /* p419: a conferencia continua, agora num aviso pequeno no canto */
+  desenhaChip();
+}
+
+/* p419: o aviso do canto conta o que esta acontecendo com o pagamento
+   enquanto a cliente passeia pela loja. Some quando o pagamento e dado como
+   resolvido, ou quando ela toca no X. */
+function desenhaChip(){
+  var c = $('#tpChip');
+  if (!c) return;
+  /* p423: com o cartao aberto no mesmo canto, o aviso sai de baixo. Os dois
+     nunca aparecem juntos. */
+  var cartao = $('#telaPgto');
+  if (cartao && !cartao.hidden && TP.codigo) { escondeChip(); return; }
+  if (!TP.codigo || TP.estado === 'espera') { escondeChip(); return; }
+  var ok = TP.estado === 'aprovado';
+  var demora = TP.estado === 'demorando';
+  var txt = c.querySelector('.chip-txt');
+  if (txt) {
+    txt.innerHTML = ok
+      ? '<b class="chip-b">Pagamento aprovado</b><span class="chip-p">' + esc(TP.codigo) + ' &middot; toque para ver o pedido</span>'
+      : (demora
+        ? '<b class="chip-b">Ainda conferindo</b><span class="chip-p">' + esc(TP.codigo) + ' &middot; toque para ver</span>'
+        : '<b class="chip-b">Conferindo o pagamento</b><span class="chip-p">' + esc(TP.codigo) + ' &middot; siga olhando a loja</span>');
+  }
+  c.className = ok ? 'ok' : '';
+  c.hidden = false;
+  c.setAttribute('aria-label', (ok ? 'Pagamento aprovado do pedido ' : 'Conferindo o pagamento do pedido ') + TP.codigo);
+}
+
+function escondeChip(){
+  var c = $('#tpChip');
+  if (c) { c.hidden = true; c.className = ''; }
+}
+
+/* p420: uma trava so. Se ja existe um pedido esperando pagamento, a loja
+   nao deixa nascer outro igual por engano: mostra o que ja existe e oferece
+   conferir, continuar ou comecar outro de proposito. Quem fecha a aba e volta
+   dois dias depois cai em Meus pedidos, nao aqui. */
+var ESPERA = null;
+
+function pendenteVivo(){
+  var p = null;
+  try { p = lePendente(); } catch (e) { p = null; }
+  if (!p || !p.codigo || !p.dados) return null;
+  var quando = Date.parse(String(p.em || '')) || 0;
+  if (quando && (new Date()).getTime() - quando > 2 * 60 * 60 * 1000) { limpaPendente(); return null; }
+  if (String(p.dados.mpStatus || '') === 'approved') { limpaPendente(); return null; }
+  return p;
+}
+
+function abreEspera(cod, dados, pago){
+  cod = String(cod || '').toUpperCase().replace(/[^A-Za-z0-9#\-]/g, '').slice(0, 24);
+  if (!cod) return;
   if (TP_VIGIA) { clearInterval(TP_VIGIA); TP_VIGIA = 0; }
+  TP = { codigo: cod, dados: dados || null, estado: 'espera', desde: (new Date()).getTime(), pago: !!pago };
+  var el = $('#telaPgto');
+  if (el) el.hidden = false;
+  try { document.body.style.overflow = ''; } catch (e) {}
+  escondeChip();
+  desenhaTelaPgto();
+}
+
+/* p420: o pagamento ja foi feito uma vez; a loja reabre o mesmo pedido em
+   vez de criar outro */
+function continuaPagamento(){
+  var p = null;
+  try { p = lePendente(); } catch (e) { p = null; }
+  if (p && p.dados && p.codigo === TP.codigo) {
+    PEDIDO = p.dados;
+    salvaPendente();
+  }
+  if (!PEDIDO || !PEDIDO.codigo) {
+    toast('Esse pedido não está mais guardado aqui. Abra “Meus pedidos” que ele aparece lá.');
+    return;
+  }
+  var el = $('#telaPgto');
+  if (el) el.hidden = true;
+  try { document.body.style.overflow = ''; } catch (e) {}
+  /* Pix montado na propria tela: volta para a tela do codigo */
+  if (PEDIDO.pix) {
+    desenhaPago();
+    abreJanela('#jPago');
+    return;
+  }
+  var ip = String(PEDIDO.initPoint || '');
+  if (!/^https:\/\//i.test(ip)) {
+    var el2 = $('#telaPgto');
+    if (el2) el2.hidden = false;
+    try { document.body.style.overflow = ''; } catch (e) {}
+    toast('O link desse pagamento não vale mais. Se você pagou, toque em “Já paguei”; senão, comece outro pedido.');
+    return;
+  }
+  desenhaChip();
+  vigiaTelaPgto();
+  try { window.open(ip, '_blank', 'noopener'); } catch (e) {}
+  toast('O pagamento desse pedido está aberto em outra aba.');
+}
+
+/* p420: "fazer outro" so quando ela quer mesmo. Aqui o pedido antigo e
+   esquecido de proposito. */
+function fazerOutroPedido(){
+  var servidor = !!(ESPERA && ESPERA.servidor);
+  var d = ESPERA ? ESPERA.d : null;
+  var pg = ESPERA ? ESPERA.pgto : '';
+  ESPERA = null;
+  if (TP_VIGIA) { clearInterval(TP_VIGIA); TP_VIGIA = 0; }
+  var el = $('#telaPgto');
+  if (el) el.hidden = true;
+  try { document.body.style.overflow = ''; } catch (e) {}
+  escondeChip();
+  TP = { codigo: '', dados: null, estado: 'conferindo', desde: 0 };
+  if (servidor) {
+    toast('Espere alguns minutos antes de repetir este pedido. Se ele já está pago, aparece em Meus pedidos.');
+    return;
+  }
+  limpaPendente();
+  PEDIDO = null;
+  if (!d) { toast('A sacola está esperando você.'); return; }
+  CONFERIR = { d: d, pgto: pg };
+  confirmaDeVerdade();
+}
+
+/* p419: some com tudo. So aqui a conferencia para de verdade. */
+function paraTelaPgto(){
+  if (TP_VIGIA) { clearInterval(TP_VIGIA); TP_VIGIA = 0; }
+  escondeChip();
+  var el = $('#telaPgto');
+  if (el) el.hidden = true;
+  try { document.body.style.overflow = ''; } catch (e) {}
+  TP = { codigo: '', dados: null, estado: 'conferindo', desde: 0 };
+}
+
+/* p419: toque no aviso do canto: aprovado vai para Meus pedidos; o resto
+   reabre a tela de conferencia */
+function chipAbrir(){
+  if (TP.estado === 'aprovado') {
+    var cod = TP.codigo;
+    paraTelaPgto();
+    try { desenhaMeus(); abreJanela('#jMeus'); } catch (e) {}
+    toast('O pedido ' + cod + ' está pago. Ele aparece em Meus pedidos.');
+    return;
+  }
+  var el = $('#telaPgto');
+  if (el) el.hidden = false;
+  try { document.body.style.overflow = ''; } catch (e) {}
+  escondeChip();
+  desenhaTelaPgto();
+  vigiaTelaPgto();
 }
 
 function tpAprovado(cod){
@@ -7040,10 +7274,18 @@ function tpAprovado(cod){
     limpaPendente();
     guardaPedido();
     CARR = []; salvaCarr(); desenhaSaco();
+  } else {
+    /* p420: quem confere pelo aviso do canto pode nao ter o pedido aberto */
+    var ppTP = null;
+    try { ppTP = lePendente(); } catch (eTP) { ppTP = null; }
+    if (ppTP && ppTP.codigo === cod) limpaPendente();
   }
   TP.estado = 'aprovado';
   if (TP_VIGIA) { clearInterval(TP_VIGIA); TP_VIGIA = 0; }
   desenhaTelaPgto();
+  /* p419: se ela fechou a tela e esta na loja, o aviso do canto avisa */
+  var telaT = $('#telaPgto');
+  if (!telaT || telaT.hidden) { desenhaChip(); toast('Pagamento aprovado! O pedido ' + cod + ' está pago.'); }
 }
 
 function vigiaTelaPgto(){
@@ -7054,6 +7296,11 @@ function vigiaTelaPgto(){
   TP_VIGIA = setInterval(function(){
     voltas++;
     if (voltas > 900 || TP.codigo !== cod || TP.estado === 'aprovado') {
+      /* p419: meia hora sem resposta: o aviso do canto para de girar e
+         aponta para Meus pedidos */
+      if (voltas > 900 && TP.codigo === cod && TP.estado === 'conferindo') {
+        TP.estado = 'demorando'; desenhaTelaPgto(); desenhaChip();
+      }
       clearInterval(TP_VIGIA); TP_VIGIA = 0; return;
     }
     var pedeMP = (voltas % 5 === 0);
@@ -7076,13 +7323,41 @@ function confereTelaPgto(){
   }, function(){ toast('Não deu para falar com o ateliê agora.'); });
 }
 
+/* p422: o nome e o recado que estao no alto da loja, para o cartao do
+   pagamento falar a mesma lingua da vitrine. */
+function tpNomeLoja(){
+  var n = '', s = '';
+  try {
+    var a = document.getElementById('marcaNome'), b = document.getElementById('marcaSub');
+    n = a ? String(a.textContent || '') : '';
+    s = b ? String(b.textContent || '') : '';
+  } catch (e) {}
+  return { nome: n || 'Black Bird', sub: s || 'ateliê' };
+}
+
+/* p422: a logo de verdade da loja dentro do cartao do pagamento. A imagem
+   ja esta em base64 na pagina, entao nao depende de rede. */
+function tpLogoHTML(){
+  var u = '';
+  try {
+    var el = document.getElementById('topoLogo');
+    if (el) u = String(el.getAttribute('src') || el.src || '');
+  } catch (e) { u = ''; }
+  if (/^(data:image\/|https?:\/\/)/.test(u)) return '<img class="tp-logo" src="' + u + '" alt="">';
+  return '';
+}
+
 function desenhaTelaPgto(){
   var m = $('#tpMiolo'), cab = $('#tpCab');
   if (!m) return;
   if (cab) {
-    cab.innerHTML = '<b style="font-size:17px;color:var(--ink,#191D25)">Black Bird</b>' +
-      '<span style="font-size:15px;color:var(--mut,#4A5058)">ateliê</span>';
+    var marcaTp = tpNomeLoja();
+    cab.innerHTML = tpLogoHTML() +
+      '<span class="tp-marca"><b>' + esc(marcaTp.nome) + '</b><span>' + esc(marcaTp.sub) + '</span></span>' +
+      '<button class="tp-x" type="button" id="tpFecha" aria-label="Voltar para a loja">&times;</button>';
   }
+  var elTp = $('#telaPgto');
+  if (elTp) elTp.className = TP.estado === 'aprovado' ? 'ok' : '';
   var cod = TP.codigo;
   var d = TP.dados || (PEDIDO && PEDIDO.codigo === cod ? PEDIDO : null);
   var okIco = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg>';
@@ -7105,12 +7380,27 @@ function desenhaTelaPgto(){
       '<p class="tp-sala">Guarde este código. Com ele você acompanha o pedido em <b>Meus pedidos</b>.</p>' +
       '<button class="btn btn-full" type="button" id="tpConfere">Conferir de novo</button>' +
       '<button class="btn btn-2 btn-full" type="button" id="tpVolta" style="margin-top:8px">Voltar para a loja</button>';
+  } else if (TP.estado === 'espera') {
+    /* p420: antes de cobrar de novo, o pedido que ja existe */
+    h += '<div class="tp-ico">' + reloIco + '</div>' +
+      '<h2 class="tp-t">' + (TP.pago ? 'Este pedido já está pago' : 'Você já tem um pedido esperando') + '</h2>' +
+      '<p class="tp-p">' + (TP.pago
+        ? 'O pedido abaixo já foi pago. Não precisa pagar de novo. Se o que você quer é outra peça, toque em “Fazer outro pedido”.'
+        : 'O pedido abaixo já foi feito e está esperando o Mercado Pago. Se você já pagou, a confirmação chega sozinha: não pague outra vez.') + '</p>' +
+      '<div class="tp-cod">' + esc(cod) + '</div>' +
+      (TP.dados ? resumoPedido(TP.dados) : '') +
+      '<button class="btn btn-full" type="button" id="tpJaPaguei" style="margin-top:14px">' +
+        (TP.pago ? 'Ver em Meus pedidos' : 'Já paguei — conferir agora') + '</button>' +
+      (TP.pago ? '' : '<button class="btn btn-2 btn-full" type="button" id="tpContinuar" style="margin-top:8px">Continuar o pagamento desse pedido</button>') +
+      '<button class="btn btn-2 btn-full" type="button" id="tpOutro" style="margin-top:8px">Fazer outro pedido</button>';
   } else {
     h += '<div class="tp-ico">' + reloIco + '</div>' +
       '<h2 class="tp-t">Pedido recebido</h2>' +
       '<p class="tp-p tp-pontos">Conferindo o pagamento</p>' +
       '<div class="tp-cod">' + esc(cod) + '</div>' +
-      '<p class="tp-sala">Pode deixar esta página aberta. Ela muda sozinha quando o Mercado Pago confirmar.</p>';
+      '<p class="tp-sala">Este aviso fica no canto da loja e muda sozinho quando o Mercado Pago confirmar. Você pode continuar vendo as peças.</p>' +
+      '<button class="btn btn-full" type="button" id="tpVolta" style="margin-top:14px">Voltar para a loja</button>' +
+      '<button class="btn btn-2 btn-full" type="button" id="tpMeus" style="margin-top:8px">Ver os meus pedidos</button>';
   }
   m.innerHTML = h;
 }
@@ -7494,7 +7784,12 @@ function blocoPedido(p){
   var ultPs = (p.passos && p.passos.length) ? String(p.passos[p.passos.length - 1].data || '') : '';
   var det = (p.itens || []).map(function(it){ return it.qtd + '× ' + it.peca; }).join(' · ');
   var est = pagoDe(p);
-  var rot = est === 'ok' ? 'Pago' : est === 'parte' ? 'Pago em parte' : 'Aguardando pagamento';
+  /* p422: com o cartao do pagamento aberto (ou no canto) para este pedido,
+     a lista conta que a conferencia esta acontecendo agora */
+  var aoVivo = !!(TP.codigo && TP.codigo === String(p.codigo || '') &&
+    TP.estado !== 'aprovado' && TP.estado !== 'espera');
+  var rot = est === 'ok' ? 'Pago' : est === 'parte' ? 'Pago em parte'
+    : (aoVivo ? 'Conferindo o pagamento' : 'Aguardando pagamento');
   var h = '<div class="meu">' +
     '<div class="meu-cab"><b>' + esc(p.codigo) + '</b><span>' + esc(dataBR(p.data)) + '</span></div>' +
     '<div class="meu-it">' + esc(det) + '</div>' +
@@ -7506,6 +7801,8 @@ function blocoPedido(p){
     (ultPs ? '<div class="meu-atu">Atualizado em ' + esc(dataBR(ultPs)) + '</div>' : '') +
     '<div class="meu-bt">' +
       '<button class="btn btn-2 btn-sm" type="button" data-rastreio="' + esc(p.codigo) + '">Ver o andamento</button>';
+  if (aoVivo)
+    h += '<button class="btn btn-2 btn-sm" type="button" data-acomp="' + esc(p.codigo) + '">Ver o pagamento</button>';
   if (est !== 'ok' && temMP() && (p.mpId || p.pgto === 'Mercado Pago' || p.pixmp))
     h += '<button class="btn btn-2 btn-sm" type="button" data-conferir="' + esc(p.codigo) + '">Conferir pagamento</button>';
   h += '<button class="btn btn-2 btn-sm" type="button" data-recompra="' + esc(p.codigo) + '">Comprar de novo</button>';
@@ -7749,7 +8046,7 @@ function desenhaConta(){
         '<input class="campo" id="aZap" placeholder="WhatsApp com DDD" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" value="' + esc(CLIENTE.zap || '') + '" enterkeyhint="next">' +
         '<label class="lbl" for="aEmail" style="margin-top:12px">E-mail</label>' +
         '<input class="campo" id="aEmail" placeholder="voce@email.com" type="email" inputmode="email" autocomplete="email" maxlength="120" value="' + esc(CLIENTE.email || '') + '" enterkeyhint="next">' +
-        '<p class="obs-p">A conta pede o e-mail: é por ele que você recebe as novidades e o aviso de cada pedido. Na hora de comprar, o e-mail é opcional.</p>' +
+        '<p class="obs-p">O e-mail é obrigatório: é por ele que você recebe as novidades e o aviso de cada pedido.</p>' +
         camposNasc(CLIENTE.nasc) +
         '<p class="obs-p">Só o dia e o mês. O ano não precisa. Se quiser, a gente manda um presente no seu mês.</p>' +
         '<label class="lbl" for="aCpf" style="margin-top:12px">CPF</label>' +
@@ -7886,7 +8183,7 @@ function desenhaInfo(k){
         'Posso cancelar um pedido?\nPode, enquanto a peça não saiu do ateliê. Em “Acompanhar pedido”, ache o pedido e toque em “Cancelar o pedido”. A loja pergunta se você tem certeza e pede o seu PIN de 6 números. Se você já pagou, o dinheiro volta pelo Mercado Pago. Depois de postado, fale com o ateliê no WhatsApp.\n\n' +
         'Posso escolher cor e tamanho?\nSim. Cada peça mostra as variações e os adicionais com o preço do lado.\n\n' +
         'Tem cupom de desconto?\nTem. Escreva o cupom na sacola, antes de pagar.\n\n' +
-        'Preciso criar conta?\nPode criar. A sua conta precisa só do cadastro de um PIN de 6 números: o nome, o WhatsApp, o e-mail e o PIN digitado duas vezes. O CPF é obrigatório e o nome completo tem de casar com ele — é o que impede alguém de usar o CPF de outra pessoa. A conta fica na central do ateliê, então você entra em qualquer celular com o WhatsApp e o PIN. Depois de entrar, é você quem corrige o seu nome, o e-mail, o CPF, o aniversário e o endereço, em Minha conta. Também dá para comprar sem conta — o pedido fica guardado do mesmo jeito.\n\n' +
+        'Preciso criar conta?\nPode criar. A sua conta precisa só do cadastro de um PIN de 6 números: o nome, o WhatsApp, o e-mail e o PIN digitado duas vezes. O CPF é obrigatório e o nome completo tem de casar com ele — é o que impede alguém de usar o CPF de outra pessoa. A conta fica na central do ateliê, então você entra em qualquer celular com o WhatsApp e o PIN. Depois de entrar, é você quem corrige o seu nome, o e-mail, o CPF, o aniversário e o endereço, em Minha conta. A conta é o que abre a sacola: sem ela não dá para pôr peça na sacola nem comprar. É de propósito: assim o seu pedido fica preso ao seu nome, com o CPF, e ninguém compra no seu lugar.\n\n' +
         'Esqueci o PIN. E agora?\nChame o ateliê no WhatsApp. A gente confere os seus dados e cria um PIN novo para você. Se o que você quer é só corrigir um dado, entre em Minha conta: para editar não precisa de PIN.\n\n' +
         'A loja está aberta?\nPode comprar a qualquer hora do dia ou da noite: o pedido entra na hora. '
         + 'O que tem horário é só o atendimento no WhatsApp. Fora do horário, aparece um aviso no topo da página dizendo quando a gente responde.\n\n' +
@@ -7934,7 +8231,7 @@ function desenhaInfo(k){
       'Cada peça separada\nCada peça vai no seu embrulho, com um código de 2 letras e 2 números escolhido por você, como AB12. Escrevemos só o código no papel: quem recebe não fica sabendo o que tem dentro.\n\n' +
       'Vai o preço dentro\nNão. O cartão vai só com o seu recado.' },
     dados: { tit: 'Seus dados', pad:
-      'Para que servem\nNome completo e WhatsApp são para o ateliê falar com você e avisar cada passo do pedido. O CPF é obrigatório: é ele que prende o pedido ao seu nome. O e-mail é opcional: com ele chega o aviso de cada passo; sem ele, o ateliê fala com você no WhatsApp. Não mandamos propaganda.\n\n' +
+      'Para que servem\nNome completo e WhatsApp são para o ateliê falar com você e avisar cada passo do pedido. O CPF é obrigatório: é ele que prende o pedido ao seu nome. O e-mail também é obrigatório: é por ele que chega o comprovante do pagamento e o aviso de cada passo, além do WhatsApp. Não mandamos propaganda.\n\n' +
       'O CPF é o nome\nO CPF é obrigatório, e o nome tem de casar com ele: é o que impede alguém de usar o CPF de outra pessoa.\n\n' +
       'Fica guardado\nFica no seu aparelho, para você não digitar de novo. O ateliê guarda junto com o pedido.\n\n' +
       'O que fica no seu aparelho\nO nome, o WhatsApp, o CPF, o endereço e a sacola ficam guardados aqui, no seu próprio celular ou computador, para você não digitar tudo de novo na próxima compra. Somem quando você limpa os dados do navegador.\n\n' +
@@ -7945,9 +8242,9 @@ function desenhaInfo(k){
       'Esta página conta o caminho inteiro de uma compra, devagar e em ordem. Não precisa pressa: se você fechar a loja e voltar depois, a sacola continua esperando.\n\n' +
       'Primeiro passo: escolher a peça\nPasse os olhos pela vitrine e toque na foto da peça que gostou. Abre uma janela com as fotos grandes, o preço e os tamanhos. Toque na foto de novo para ver melhor.\n\n' +
       'Segundo passo: escolher o tamanho\nCada peça mostra os tamanhos que existem. Se a sua mesa ou a sua cama tem uma medida diferente, escolha o tamanho mais parecido e escreva a medida no campo de recado, no fim do pedido. Ninguém corta o pano antes de você confirmar.\n\n' +
-      'Terceiro passo: pôr na sacola\nToque no botão de pôr na sacola. Você pode juntar quantas peças quiser. O número em cima da sacola conta quantas peças estão lá dentro. Se mudar de ideia, abra a sacola e toque em tirar.\n\n' +
+      'Terceiro passo: pôr na sacola\nPara pôr peça na sacola é preciso ter conta na loja. Faça a sua uma vez só: nome, WhatsApp, e-mail, CPF e um PIN de 6 números. Depois toque no botão de pôr na sacola. Você pode juntar quantas peças quiser. O número em cima da sacola conta quantas peças estão lá dentro. Se mudar de ideia, abra a sacola e toque em tirar.\n\n' +
       'Quarto passo: dizer onde receber\nNa sacola, escolha se quer receber em casa, buscar no ateliê ou combinar depois pelo WhatsApp. Se for receber em casa, escreva o endereço uma vez só: a loja guarda para a próxima compra.\n\n' +
-      'Quinto passo: seus dados\nEscreva o nome completo, o WhatsApp e o CPF. O nome tem de ser o mesmo do CPF, porque é ele que prende o pedido ao seu nome. O e-mail é opcional: com ele chega um aviso a cada passo; sem ele, o ateliê fala com você no WhatsApp.\n\n' +
+      'Quinto passo: seus dados\nCom a conta feita, os seus dados já vêm preenchidos: não precisa digitar de novo. O nome tem de ser o mesmo do CPF, porque é ele que prende o pedido ao seu nome. O e-mail é obrigatório: é por ele que chega o comprovante do pagamento. Se quiser corrigir alguma coisa, toque em editar dados.\n\n' +
       'Sexto passo: pagar\nEscolha Pix ou cartão. No Pix, a loja monta o código e você paga no aplicativo do seu banco. No cartão, você é levado para a página segura do Mercado Pago, onde digita o número do cartão. Esta loja nunca vê esse número.\n\n' +
       'Sétimo passo: a espera\nA peça é feita à mão, então leva alguns dias. O prazo aparece na ficha de cada peça. Chega um aviso no seu WhatsApp quando o pedido entra, quando a peça fica pronta e quando sai para entrega.\n\n' +
       'Oitavo passo: receber\nQuando a peça chegar, confira com calma. Se alguma coisa estiver diferente, chame o ateliê no WhatsApp em até sete dias. O dinheiro volta: o ateliê não faz troca de peça, devolve o valor pago, e o frete dessa devolução é por conta do ateliê.\n\n' +
@@ -8079,7 +8376,7 @@ document.addEventListener('click', function(ev){
     if (ev.target.closest('[data-zoom-fecha]')) { fechaZoom(); return; }
     if (ev.target.closest('.pfoto[data-zoom]')) { abreZoom(); return; }
   }
-  var t = ev.target.closest ? ev.target.closest('[data-p],[data-fecha],[data-v],[data-a],[data-q],[data-cq],[data-crm],[data-g],[data-ent],[data-cupom-on],[data-cupom-off],[data-info],[data-zap],[data-zap-ped],[data-rastreio],[data-cancela],[data-conferir],[data-end-pick],[data-pf],[data-sem],[data-gratis],[data-tam],[data-cor],[data-limpa],[data-priv],[data-descad],[data-qrloja],[data-chama],[data-fav],[data-rapida],[data-recompra],[data-recibo],[data-imprime],[data-volta],[data-retirar-ok],[data-comparar],[data-fav-link],[data-jogo-add],[data-nota],[data-nota-dar],[data-sat],[data-nov-fecha],[data-novidades],[data-ler-letra],[data-ler-contraste],[data-ler-fecha],[data-fala],[data-ouvir],[data-foto-n],[data-bot],[data-bot-q],[data-bot-envia]') : null;
+  var t = ev.target.closest ? ev.target.closest('[data-p],[data-fecha],[data-v],[data-a],[data-q],[data-cq],[data-crm],[data-g],[data-ent],[data-cupom-on],[data-cupom-off],[data-info],[data-zap],[data-zap-ped],[data-rastreio],[data-cancela],[data-conferir],[data-acomp],[data-end-pick],[data-pf],[data-sem],[data-gratis],[data-tam],[data-cor],[data-limpa],[data-priv],[data-descad],[data-qrloja],[data-chama],[data-fav],[data-rapida],[data-recompra],[data-recibo],[data-imprime],[data-volta],[data-retirar-ok],[data-comparar],[data-fav-link],[data-jogo-add],[data-nota],[data-nota-dar],[data-sat],[data-nov-fecha],[data-novidades],[data-ler-letra],[data-ler-contraste],[data-ler-fecha],[data-fala],[data-ouvir],[data-foto-n],[data-bot],[data-bot-q],[data-bot-envia]') : null;
 
   if (ev.target.id === 'scrim' || (t && t.hasAttribute('data-fecha'))) { fechaTudo(); return; }
   if (!t) return;
@@ -8131,6 +8428,18 @@ document.addEventListener('click', function(ev){
   if (t.hasAttribute('data-descad')) { descadastra(); return; }
   if (t.hasAttribute('data-qrloja')) { docCartaoLoja(); return; }
   if (t.hasAttribute('data-chama')) { esperaChamaPede(t.getAttribute('data-chama')); return; }
+
+  if (t.hasAttribute('data-acomp')) {
+    /* p422: traz de volta o cartao do pagamento que esta no canto */
+    var acComp = String(t.getAttribute('data-acomp') || '').trim();
+    if (!acComp || TP.codigo !== acComp) {
+      toast('O ateliê está conferindo esse pagamento. Toque em “Conferir pagamento” para perguntar de novo.');
+      return;
+    }
+    try { fechaTudo(); } catch (eAcomp) {}
+    chipAbrir();
+    return;
+  }
 
   if (t.hasAttribute('data-conferir')) {
     var cc = String(t.getAttribute('data-conferir') || '').trim();
@@ -8349,6 +8658,12 @@ document.addEventListener('click', function(ev){
 });
 
 document.addEventListener('click', function(ev){
+  /* p419: o aviso do pagamento no canto */
+  if (ev.target && ev.target.closest && ev.target.closest('#tpChip')) {
+    if (ev.target.closest('#tpChipX')) { paraTelaPgto(); return; }
+    chipAbrir();
+    return;
+  }
   var el = ev.target.closest ? ev.target.closest('button, a') : null;
   if (!el) return;
 
@@ -8363,14 +8678,27 @@ document.addEventListener('click', function(ev){
   /* p417: compra direta. Poe a peca na sacola e vai para o pagamento, sem
      voltar para a vitrine. Quem ainda nao tem conta faz a conta antes. */
   if (el.id === 'btnComprarAgora') {
+    /* p418: poeNaSacola ja pede a conta quando falta, e depois volta sozinho */
     if (!poeNaSacola()) return;
     fechaTudo();
-    if (!logada()) { pedeContaParaComprar(); return; }
     desenhaCarrinho(); abreJanela('#jCarr');
     return;
   }
   if (el.id === 'btnEditaDados') { CONTA_MODO = 'editar'; desenhaConta(); abreJanela('#jConta'); return; }
-  if (el.id === 'tpVolta') { fechaTelaPgto(); return; }
+  if (el.id === 'tpVolta' || el.id === 'tpFecha') {
+    fechaTelaPgto();
+    toast('O pagamento continua sendo conferido. O aviso fica no cantinho da tela.');
+    return;
+  }
+  if (el.id === 'tpMeus') { fechaTelaPgto(); desenhaMeus(); abreJanela('#jMeus'); return; }
+  /* p420: o pedido que ja existe */
+  if (el.id === 'tpJaPaguei') {
+    if (TP.pago) { paraTelaPgto(); desenhaMeus(); abreJanela('#jMeus'); return; }
+    confereTelaPgto();
+    return;
+  }
+  if (el.id === 'tpContinuar') { continuaPagamento(); return; }
+  if (el.id === 'tpOutro') { fazerOutroPedido(); return; }
   if (el.id === 'tpVerPedido') { fechaTelaPgto(); desenhaMeus(); abreJanela('#jMeus'); return; }
   if (el.id === 'tpConfere') { confereTelaPgto(); return; }
   if (el.id === 'btnSaco') { desenhaCarrinho(); abreJanela('#jCarr'); return; }
@@ -8401,18 +8729,8 @@ document.addEventListener('click', function(ev){
   if (el.id === 'btnListaImprime') { imprimeLista(); return; }
   if (el.id.indexOf('lAdd') === 0 && LISTA && LISTA_MODO === 'convidado') {
     var ix = Number(el.id.slice(4));
-    var its = listaItens();
-    var it = its[ix];
-    if (!it) return;
-    /* p91: guarda quem esta dando, para a dona da lista saber */
-    var elD = $('#lDad');
-    if (elD) {
-      DADOR = String(elD.value || '').trim().slice(0, 60);
-      try { salvaJSON('bb_loja_dador', DADOR); } catch (e) {}
-    }
-    CARR.push({ p: it.p.id, v: it.v, a: [], q: it.q });
-    salvaCarr(); desenhaSaco(); desenhaLista();
-    toast('Na sua sacola. Veja a sacola para pagar.');
+    if (!precisaConta(function(){ poeDeLista(ix); })) return;
+    poeDeLista(ix);
     return;
   }
   if (el.id === 'btnConta') { desenhaConta(); abreJanela('#jConta'); return; }
@@ -9786,6 +10104,8 @@ function desenhaJogo(){
 }
 function poeJogo(){
   var ids = jogoPecas();
+  /* p418: o jogo so entra na sacola de quem tem conta */
+  if (!precisaConta(function(){ poeJogo(); })) return;
   var postas = 0;
   ids.forEach(function(id){
     if (noCarrinho(id)) return;
