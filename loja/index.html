@@ -167,8 +167,8 @@ h1,h2,h3,h4{font-family:var(--slab);margin:0;letter-spacing:-.015em;font-variati
 .capa p{margin:14px auto 0;color:var(--ink2);font-size:16.5px;max-width:52ch;text-wrap:pretty}
 .capa .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;justify-content:center}
 .capa .tag{
-  font-size:12px;background:var(--card2);color:var(--ink2);border:1px solid var(--line);
-  border-radius:99px;padding:6px 13px;font-weight:600;letter-spacing:.01em;
+  font-size:15px;background:var(--card2);color:var(--ink2);border:1px solid var(--line);
+  border-radius:99px;padding:7px 14px;font-weight:600;letter-spacing:.01em;
 }
 
 /* ---------- busca ---------- */
@@ -290,6 +290,10 @@ h1,h2,h3,h4{font-family:var(--slab);margin:0;letter-spacing:-.015em;font-variati
 .x:hover{background:var(--cl2);color:var(--ink)}
 .janela-corpo{padding:16px}
 .janela-pe{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:10px;align-items:center;z-index:5}
+/* p451: o pe do Mercado Pago ganhou o botao de cancelar e ficou com quatro.
+   No celular eles descem para a linha de baixo em vez de sair da tela. */
+#jPagoPe{flex-wrap:wrap}
+#jPagoPe .btn{flex:1 1 auto}
 /* p323l: o pé da janela "Minha conta" empilha os botões. Antes eles ficavam
    lado a lado numa linha flex e o texto de um botão quebrava em duas linhas,
    deixando aquele botão mais alto que os outros. Empilhado, todos têm a mesma
@@ -498,7 +502,7 @@ textarea.campo{min-height:70px;resize:vertical}
 .ghost .rot{display:none}
 @media(min-width:600px){.ghost .rot{display:inline}}
 .meu{border:1px solid var(--line);border-radius:8px;padding:12px 13px;margin-bottom:10px;background:var(--card2)}
-.meu-cab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.meu-cab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px;flex-wrap:wrap;color:var(--ink)}
 .meu-cab b{font-family:var(--mono);font-size:16px;color:var(--anil)}
 .meu-cab span{font-size:15px;color:var(--mut);flex:none}
 .meu-it{font-size:16.5px;color:var(--ink2);line-height:1.55;margin-top:2px}
@@ -509,7 +513,24 @@ textarea.campo{min-height:70px;resize:vertical}
 .sit.pag-ok{background:var(--oksoft);color:var(--ok)}
 .sit.pag-parte{background:var(--avisoBg);color:var(--avisoInk)}
 .sit.pag-falta{background:var(--ruimBg);color:var(--carm)}
-.meu-bt{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+/* p451: as acoes do pedido viram quadradinhos: simbolo em cima, uma
+   palavra embaixo. Cabem todos sem empurrar a pagina, e ela acha pelo
+   desenho. Antes eram doze botoes grandes de texto, um por linha. */
+.meu-bt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}
+@media(min-width:600px){.meu-bt{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* p452: no rastreio os botoes tem palavra comprida ("Falar no WhatsApp").
+   Ali a fila e flexivel; o quadradinho fica so em Meus pedidos. */
+.meu-bt.btf{display:flex;flex-wrap:wrap;gap:7px}
+.meu-bt.btf .btn{flex:1 1 auto}
+/* p452: o pé da lista é filho de um flex (.janela-pe): precisa pedir a
+   linha inteira, senão o quadradinho encolhe até o texto */
+.meu-bt-pe{flex:1 1 100%;width:100%;margin:0}
+.mi{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;padding:6px 3px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-family:inherit;font-size:14px;font-weight:600;line-height:1.15;text-align:center;cursor:pointer}
+.mi-i{display:inline-flex;align-items:center;justify-content:center;height:22px;color:var(--anil)}
+.mi-i svg{width:21px;height:21px}
+.mi:hover,.mi:focus-visible{background:var(--anilsoft);border-color:var(--anil)}
+.mi:active{transform:translateY(1px)}
+.mi-t{display:block;overflow-wrap:anywhere}
 .pe-links{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:15.5px}
 .pe-links button{background:none;border:0;color:var(--ink2);text-decoration:underline;cursor:pointer;padding:8px 0;min-height:44px;font-size:15px}
 /* p125: a porta do atelie fica apagada, no pe da pagina. A cliente nao repara. */
@@ -917,14 +938,10 @@ body{background-image:none;font-size:18px}
 .ghost .n{background:var(--fio);color:#fff;border-radius:99px;min-width:22px;height:22px;display:inline-grid;place-items:center;font-size:14px;font-weight:700;padding:0 6px;margin-left:2px}
 .ghost.on{background:rgba(255,255,255,.16);border-color:var(--ghostLn)}
 
-/* ---------- a capa e o barrado ---------- */
-.capa{padding:52px 0 36px;text-align:left}
-.capa h1{font-size:clamp(32px,4.6vw,54px);line-height:1.04;letter-spacing:-.028em;max-width:17ch;text-wrap:balance;color:var(--ink);font-weight:700}
-.capa p{margin:16px 0 0;font-size:19px;line-height:1.6;max-width:46ch;color:var(--ink2)}
-.capa .tags{display:flex;flex-wrap:wrap;align-items:center;margin:22px 0 0}
-.capa .tag{font-size:17px;font-weight:600;color:var(--ink2);background:none;border:0;border-radius:0;padding:2px 18px}
-.capa .tag:first-child{padding-left:0}
-.capa .tag+.tag{border-left:1px solid var(--line2)}
+/* ---------- a capa e o barrado ----------
+   p451: aqui havia um segundo desenho de capa, alinhado a esquerda, que
+   vencia o de cima. A pagina abria com dois desenhos brigando. Ficou um so:
+   o de cima, centrado. */
 
 /* ---------- a mesa ---------- */
 .rail-abre{display:none;width:100%;min-height:58px;margin:0 0 18px;align-items:center;justify-content:center;gap:10px;border:1.5px solid var(--line2);background:var(--card);color:var(--ink);font-family:inherit;font-size:18px;font-weight:600;border-radius:var(--r);cursor:pointer}
@@ -1261,16 +1278,18 @@ html[data-tema="escuro"] .pe-col button:hover,html[data-tema="escuro"] .pe-col a
    diferentes (34, 42, 44, 46, 48, 52, 54, 56) e a loja parecia montada
    por tres pessoas. */
 
-/* p449: o pedido fechado em Meus pedidos -------------------------------- */
-.meu>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0}
-.meu>summary::-webkit-details-marker{display:none}
-.meu>summary b{font-family:var(--mono);font-size:16px;color:var(--anil)}
-.meu>summary .meu-dt{font-size:15px;color:var(--mut)}
-.meu>summary .sit{font-size:13px;padding:4px 10px}
-.meu>summary .meu-val{margin-left:auto;font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ink)}
-.meu>summary .meu-flecha{font-size:15px;color:var(--mut);line-height:1;transition:transform .15s ease}
-.meu[open]>summary .meu-flecha{transform:rotate(180deg)}
-.meu .meu-corpo{margin-top:8px}
+/* p451: o pedido fechado em Meus pedidos -------------------------------
+   A linha do pedido inteira e o botao. A seta e um desenho de verdade e
+   gira quando abre. Antes era <details>, e em alguns celulares a seta
+   nao mexia: parecia que o pedido nao abria. */
+button.meu-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;margin:0;padding:0;min-height:44px;border:0;background:none;color:var(--ink);font-family:inherit;text-align:left;cursor:pointer}
+.meu-cab b{font-family:var(--mono);font-size:16px;color:var(--anil)}
+.meu-cab .meu-dt{font-size:15px;color:var(--mut)}
+.meu-cab .sit{font-size:14px;padding:4px 10px}
+.meu-cab .meu-val{margin-left:auto;font-family:var(--mono);font-size:16.5px;font-weight:700;color:var(--ink)}
+.meu-flecha{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;flex:none;color:var(--mut);transition:transform .16s ease}
+.meu.aberto .meu-flecha{transform:rotate(90deg)}
+.meu .meu-corpo{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .meu-pag{font-size:15px;font-weight:700;margin:6px 0 0}
 .meu-pag.pag-ok{color:var(--ok)}
 .meu-pag.pag-parte{color:var(--avisoInk)}
@@ -1404,9 +1423,9 @@ html[data-tema="escuro"] .pe-col button:hover,html[data-tema="escuro"] .pe-col a
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
       <span class="rot">Instalar</span>
     </button>
-    <button class="ghost" id="btnPresente" type="button" title="A lista do que você quer ganhar, para mandar no WhatsApp" aria-label="Carrinho de presente">
+    <button class="ghost" id="btnPresente" type="button" title="A lista do que você quer ganhar, para mandar no WhatsApp" aria-label="Meu enxoval">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9"/><path d="M3 7h18v5H3z"/><path d="M12 21V7"/><path d="M12 7S10.5 3 8 3a2.5 2.5 0 0 0 0 5h4z"/><path d="M12 7s1.5-4 4-4a2.5 2.5 0 0 1 0 5h-4z"/></svg>
-      <span class="rot">Presentes</span><span class="n" id="presenteN" hidden>0</span>
+      <span class="rot">Meu enxoval</span><span class="n" id="presenteN" hidden>0</span>
     </button>
     <!-- p214: Como comprar saiu do topo e mora no rodape, em Ajuda -->
     <button class="saco" id="btnSaco" type="button" aria-label="Sacola">
@@ -4002,10 +4021,10 @@ function montaTopo(){
     tags.push('Frete calculado no carrinho');
   }
   if (CFG.prazo) tags.push(CFG.prazo);
-  /* item 1: a etiqueta da capa convida a comprar e mostra o horario de
-     atendimento, em vez de dizer que a loja esta fechada. */
+  /* p451: a capa diz uma coisa so. Saiu o "Compra a qualquer hora", que
+     repetia o horario na mesma linha e nao informava nada. Fica so o aviso
+     quando a loja esta fechada. */
   if (lojaFechadaAgora()) tags.push('Loja fechada no momento');
-  else tags.push('Compra a qualquer hora');
   if (CFG.horario) tags.push('Atendimento: ' + CFG.horario);
   if (rascunhoLigado()) tags.push('Prévia: esta loja ainda não está no ar');
   $('#capaTags').innerHTML = tags.map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join('');
@@ -5004,7 +5023,7 @@ function avisoVenceLista(){
   var dias = (LISTA && LISTA.criado) ? diasAte(LISTA.criado) : -1;
   if (dias < 0) return '';
   var faltam = 30 - dias;
-  if (faltam <= 0) return '<p class="lista-dica" style="margin:0 0 12px"><b>Esta lista venceu.</b> Faça outra para receber os presentes.</p>';
+  if (faltam <= 0) return '<p class="lista-dica" style="margin:0 0 12px"><b>Esta lista venceu.</b> Faça outra para receber as peças.</p>';
   if (faltam <= 7) return '<p class="lista-dica" style="margin:0 0 12px"><b>Esta lista vence em ' + faltam + (faltam > 1 ? ' dias' : ' dia') + '.</b> Depois disso é preciso um link novo.</p>';
   return '<p class="lista-dica" style="margin:0 0 12px">Esta lista vale por 30 dias.</p>';
 }
@@ -5019,7 +5038,7 @@ function desenhaLista(){
 
   if (LISTA_MODO === 'convidado' && LISTA) {
     var its = listaItens();
-    tit.textContent = 'Presentes para ' + LISTA.n;
+    tit.textContent = 'Enxoval de ' + LISTA.n;
     corpo.innerHTML =
       '<p class="lista-p"><b>' + esc(LISTA.n) + '</b> montou esta lista. ' +
       'Escolha o que você quer dar. Pode marcar um ou vários. ' +
@@ -5047,8 +5066,8 @@ function desenhaLista(){
     var quanto = its.reduce(function(s, x){ return s + precoDe(x.p, x.v, []) * x.q; }, 0);
     pe.innerHTML =
       '<div class="pr-bar"><small>' +
-        (quantos ? quantos + (quantos > 1 ? ' presentes marcados' : ' presente marcado')
-                : 'Nenhum presente marcado ainda') + '</small>' +
+        (quantos ? quantos + (quantos > 1 ? ' peças marcadas' : ' peça marcada')
+                : 'Nenhuma peça marcada ainda') + '</small>' +
         '<b>' + BRL(quanto) + '</b></div>' +
       '<button class="btn" type="button" id="btnListaVerSaco">Ver a sacola e pagar</button>';
     return;
@@ -5056,14 +5075,14 @@ function desenhaLista(){
 
   if (LISTA_MODO === 'link' && LISTA) {
     var url = listaUrl(LISTA);
-    tit.textContent = 'Link do presente';
+    tit.textContent = 'Link do enxoval';
     corpo.innerHTML =
       '<p class="lista-p">Manda este link para quem você quer convidar. ' +
       'Cada pessoa escolhe o que quer dar e paga a parte dela. ' +
       'O frete do grupo é dividido entre as pessoas, na proporção do valor que cada uma dá.</p>' +
       '<code class="lista-link" id="listaLink">' + esc(url) + '</code>' +
       '<p class="lista-dica">A lista é para <b>' + esc(LISTA.n) + '</b>. ' +
-      'Os presentes chegam todos no endereço que você escreveu. ' +
+      'As peças chegam todas no endereço que você escreveu. ' +
       'Ninguém precisa criar conta.</p>' +
       '<p class="lista-dica">O link leva só o código da lista. O endereço fica guardado no ateliê e aparece para quem abrir o link.</p>' +
       avisoVenceLista() +
@@ -5240,9 +5259,9 @@ function contaPresentes(){
   var bp = $('#btnPresente');
   if (bp) {
     bp.className = n ? 'ghost on' : 'ghost';
-    bp.setAttribute('aria-label', n ? ('Carrinho de presente, ' + n + (n === 1 ? ' peça' : ' peças')) : 'Carrinho de presente, vazio');
+    bp.setAttribute('aria-label', n ? ('Meu enxoval, ' + n + (n === 1 ? ' peça' : ' peças')) : 'Meu enxoval, vazio');
   }
-  diz('#presenteVoz', n ? ('Lista de presentes: ' + n + (n === 1 ? ' peça' : ' peças')) : 'Lista de presentes vazia', 'presente');
+  diz('#presenteVoz', n ? ('Meu enxoval: ' + n + (n === 1 ? ' peça' : ' peças')) : 'Meu enxoval vazio', 'presente');
 }
 /* Mercado Pago só existe se o ateliê ligou e se a central responde.
    Sem os dois, a loja vende por Pix. Cartão só pelo Mercado Pago: não há maquininha. */
@@ -7017,7 +7036,10 @@ function desenhaPagoLink(){
     resumoPedido(d) +
     '<p class="obs-p">Seu pedido é o <b>' + esc(d.codigo) + '</b>. Anote ou guarde esta '
       'página: com esse código você acompanha o pedido em <b>Meus pedidos</b>.</p>';
+  /* p451: junto de Voltar e Abrir o Mercado Pago existe o botao que a
+     dona do atelie procurava: cancelar o pedido, sem sair da janela. */
   $('#jPagoPe').innerHTML = '<span style="flex:1"></span>' +
+    '<button class="btn btn-2" type="button" id="btnCancelaPedido">Cancelar esse pedido</button>' +
     '<button class="btn btn-2" type="button" id="btnVolta">Voltar</button>' +
     '<button class="btn btn-2" type="button" id="btnLinkIr">Abrir o Mercado Pago</button>' +
     '<button class="btn" type="button" id="btnPaguei">Já paguei</button>';
@@ -7262,7 +7284,7 @@ function trilhaDoPedido(r){
           ? 'O dinheiro volta pelo Mercado Pago, do mesmo jeito que você pagou. Pode levar alguns dias.'
           : 'Nada foi cobrado de você.') +
       '</p>' +
-      '<div class="meu-bt">' +
+      '<div class="meu-bt btf">' +
         '<button class="btn btn-2 btn-sm" type="button" data-recompra="' + esc(cod) + '">Comprar de novo</button>' +
         '<button class="btn btn-2 btn-sm" type="button" data-zap-ped="' + esc(cod) + '">Falar no WhatsApp</button>' +
       '</div></div>';
@@ -7275,7 +7297,7 @@ function trilhaDoPedido(r){
     h += '<div class="meu-it"><b>Cancelamento em análise.</b></div>' +
       '<p class="obs-p" style="margin:8px 0 0">O ateliê recebeu o seu pedido de cancelamento. ' +
       'Quando ele aprovar, o valor volta pelo Mercado Pago, do mesmo jeito que você pagou.</p>' +
-      '<div class="meu-bt">' +
+      '<div class="meu-bt btf">' +
         '<button class="btn btn-2 btn-sm" type="button" data-zap-ped="' + esc(cod) + '">Falar no WhatsApp</button>' +
       '</div></div>';
     return h;
@@ -7284,7 +7306,7 @@ function trilhaDoPedido(r){
     h += '<div class="meu-it"><b>O ateliê não pôde cancelar este pedido.</b></div>' +
       '<p class="obs-p" style="margin:8px 0 0">O pedido continua de pé. ' +
       'Fale com o ateliê no WhatsApp para combinar o que fazer.</p>' +
-      '<div class="meu-bt">' +
+      '<div class="meu-bt btf">' +
         '<button class="btn btn-2 btn-sm" type="button" data-zap-ped="' + esc(cod) + '">Falar no WhatsApp</button>' +
       '</div></div>';
     return h;
@@ -7344,7 +7366,7 @@ function trilhaDoPedido(r){
     bt += '<button class="btn btn-2 btn-sm" type="button" data-cancela="' + esc(cod) + '">Cancelar o pedido</button>';
   }
   bt += '<button class="btn btn-2 btn-sm" type="button" data-zap-ped="' + esc(cod) + '">Falar no WhatsApp</button>';
-  h += '<div class="meu-bt">' + bt + '</div>';
+  h += '<div class="meu-bt btf">' + bt + '</div>';
   if (!r.podeCancelar && r.motivoNao) {
     h += '<p class="obs-p" style="margin:8px 0 0">' + esc(r.motivoNao) + '</p>';
   }
@@ -7964,8 +7986,10 @@ try {
 /* p449: o botao que acaba com a busca. Aparece em todo estado que ainda
    espera dinheiro, com a letra pequena explicando que da para voltar atras. */
 function botaoDesisti(){
-  return '<button class="btn btn-2 btn-full" type="button" id="tpDesisti" style="margin-top:14px">Desisti da compra</button>' +
-    '<p class="tp-sala" style="margin-top:6px">Para de procurar este pagamento. O pedido sai da sua lista. ' +
+  /* p451: a dona do atelie pediu o nome que ela usa: cancelar o pedido.
+     O botao fica no mesmo lugar; so o nome mudou. */
+  return '<button class="btn btn-2 btn-full" type="button" id="tpDesisti" style="margin-top:14px">Cancelar esse pedido</button>' +
+    '<p class="tp-sala" style="margin-top:6px">Para de procurar este pagamento e o pedido sai da sua lista. ' +
     'Se você pagar depois, ele volta sozinho.</p>';
 }
 
@@ -8418,9 +8442,43 @@ function satisfacaoAutomatica(){
   abreJanela('#jMeus');
 }
 
+
+/* p451: os desenhos dos botoes do pedido. Sao pequenos e vivem aqui para
+   nao repetir svg em cada linha. */
+var ICO_SETA = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>';
+var ICO_P = {
+  ajuda: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.2a2.7 2.7 0 1 1 3.4 2.6c-.7.2-1.2.9-1.2 1.7v.4"/><circle cx="11.6" cy="17" r="1" fill="currentColor" stroke="none"/></svg>',
+  andar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.4 7-11a7 7 0 1 0-14 0c0 4.6 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  verpago: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18"/><path d="M7 15h4"/></svg>',
+  conferir: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/><path d="m8.4 11.2 1.9 1.9 3.4-3.6"/></svg>',
+  pagar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9.5h19"/><path d="M6 14.5h3"/></svg>',
+  denovo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V7.5A2.5 2.5 0 0 1 6.5 5H18"/><path d="m15 2 3 3-3 3"/><path d="M20 14v2.5A2.5 2.5 0 0 1 17.5 19H6"/><path d="m9 22-3-3 3-3"/></svg>',
+  recibo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6Z"/><path d="M15 3v4h4"/><path d="M9 12h6M9 16h4"/></svg>',
+  imprimir: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6"/><path d="M5 9h14a2 2 0 0 1 2 2v6H3v-6a2 2 0 0 1 2-2Z"/><path d="M7 14h10v7H7Z"/></svg>',
+  nota: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.5 2.6 5.4 6 .9-4.3 4.2 1 6-5.3-2.8-5.3 2.8 1-6L3.4 9.8l6-.9Z"/></svg>',
+  cancelar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>',
+  falar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.6-4.7A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.6 12.2h.01M12 12.2h.01M15.4 12.2h.01"/></svg>',
+  apagar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.3 7 7 20h10l.7-13"/></svg>',
+  /* p452 */
+  atualiza: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 4v4.5H16"/></svg>',
+  conta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
+  fecha: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+};
+
+/* p452: um desenho e uma palavra. E o mesmo quadradinho do pedido, e agora
+   tambem o pe da lista. attrs entra cru: id="..." ou data-...="..." */
+function chip(ico, rotulo, attrs, tit) {
+  var a = String(attrs || '');
+  var nome = esc(tit || rotulo);
+  return '<button class="mi" type="button"' + (a ? ' ' + a : '') +
+    ' aria-label="' + nome + '" title="' + nome + '">' +
+    '<span class="mi-i" aria-hidden="true">' + (ICO_P[ico] || '') + '</span>' +
+    '<span class="mi-t">' + esc(rotulo) + '</span></button>';
+}
+
 function blocoPedido(p){
-  /* p449: abre fechado. Fechado mostra código, data, situação e total, que é
-     o que ela procura. O resto abre num toque, no lugar. */
+  /* p451: abre fechado, sempre. Fechado mostra codigo, data, situacao e
+     total, que e o que ela procura. O resto abre num toque. */
   var ultPs = (p.passos && p.passos.length) ? String(p.passos[p.passos.length - 1].data || '') : '';
   var det = (p.itens || []).map(function(it){ return it.qtd + '× ' + it.peca; }).join(' · ');
   var est = pagoDe(p);
@@ -8431,15 +8489,39 @@ function blocoPedido(p){
   var rot = est === 'ok' ? 'Pago' : est === 'parte' ? 'Pago em parte'
     : (aoVivo ? 'Conferindo o pagamento' : 'Aguardando pagamento');
   var cod = esc(p.codigo);
-  var h = '<details class="meu">' +
-    '<summary>' +
+  function mi(ico, rotulo, attr, tit) {
+    return chip(ico, rotulo, attr + '="' + cod + '"', tit);
+  }
+  var bts = mi('ajuda', 'Ajuda', 'data-ajuda', 'Ajuda com o pedido') +
+    mi('andar', 'Andamento', 'data-rastreio', 'Ver o andamento');
+  if (aoVivo)
+    bts += mi('verpago', 'Ver pago', 'data-acomp', 'Ver o pagamento');
+  if (est !== 'ok' && temMP() && (p.mpId || p.pgto === 'Mercado Pago' || p.pixmp))
+    bts += mi('conferir', 'Conferir', 'data-conferir', 'Conferir pagamento');
+  /* p428: o pedido que ficou esperando dinheiro ganha o caminho de volta. */
+  if (est !== 'ok' && !p.cancelado && temMP())
+    bts += mi('pagar', 'Pagar', 'data-pagar', 'Voltar ao pagamento');
+  bts += mi('denovo', 'De novo', 'data-recompra', 'Comprar de novo');
+  bts += mi('recibo', 'Recibo', 'data-recibo', 'Baixar o recibo');
+  bts += mi('imprimir', 'Imprimir', 'data-imprime', 'Imprimir o recibo');
+  if (situacaoDe(p) === 'Entregue' && (p.itens || []).length)
+    bts += mi('nota', 'Nota', 'data-nota', 'Dar a minha nota');
+  /* p413: o cancelamento tambem aparece na lista da conta */
+  if (p.podeCancelar)
+    bts += mi('cancelar', 'Cancelar', 'data-cancela', 'Cancelar o pedido');
+  bts += mi('falar', 'WhatsApp', 'data-zap', 'Falar no WhatsApp') +
+    /* p449: apagar da lista. Dois toques, porque um toque so apaga sem querer */
+    mi('apagar', 'Apagar', 'data-esquece', 'Apagar da lista');
+
+  var h = '<div class="meu">' +
+    '<button class="meu-cab" type="button" data-abre-meu="' + cod + '" aria-expanded="false">' +
       '<b>' + cod + '</b>' +
       '<span class="meu-dt">' + esc(dataBR(p.data)) + '</span>' +
       '<span class="sit">' + esc(situacaoDe(p)) + '</span>' +
       '<span class="meu-val">' + BRL(p.total) + '</span>' +
-      '<span class="meu-flecha" aria-hidden="true">▾</span>' +
-    '</summary>' +
-    '<div class="meu-corpo">' +
+      '<span class="meu-flecha" aria-hidden="true">' + ICO_SETA + '</span>' +
+    '</button>' +
+    '<div class="meu-corpo" hidden>' +
     '<div class="meu-it">' + esc(det) + '</div>' +
     '<p class="meu-pag pag-' + est + '">' + esc(rot) + '</p>' +
     (est === 'ok' ? comprovanteHTML({ pagamento: p.mpId, quando: p.mpQuando, meio: p.mpMeio }, 'meu-comp') : '') +
@@ -8453,46 +8535,25 @@ function blocoPedido(p){
              ? '<p class="meu-aviso"><b>Devolução pedida.</b> O ateliê já foi avisado e fala com você.</p>'
              : '')))) +
     (ultPs ? '<div class="meu-atu">Atualizado em ' + esc(dataBR(ultPs)) + '</div>' : '') +
-    '<div class="meu-bt">' +
-      '<button class="btn btn-sm" type="button" data-ajuda="' + esc(p.codigo) + '">Ajuda com o pedido</button>' +
-      '<button class="btn btn-2 btn-sm" type="button" data-rastreio="' + esc(p.codigo) + '">Ver o andamento</button>';
-  if (aoVivo)
-    h += '<button class="btn btn-2 btn-sm" type="button" data-acomp="' + esc(p.codigo) + '">Ver o pagamento</button>';
-  if (est !== 'ok' && temMP() && (p.mpId || p.pgto === 'Mercado Pago' || p.pixmp))
-    h += '<button class="btn btn-2 btn-sm" type="button" data-conferir="' + esc(p.codigo) + '">Conferir pagamento</button>';
-  /* p428: o pedido que ficou esperando dinheiro ganha o caminho de volta.
-     A central só devolve pagamento que existe e que não está pago. */
-  if (est !== 'ok' && !p.cancelado && temMP())
-    h += '<button class="btn btn-sm" type="button" data-pagar="' + esc(p.codigo) + '">Voltar ao pagamento</button>';
-  h += '<button class="btn btn-2 btn-sm" type="button" data-recompra="' + esc(p.codigo) + '">Comprar de novo</button>';
-  h += '<button class="btn btn-2 btn-sm" type="button" data-recibo="' + esc(p.codigo) + '">Baixar o recibo</button>';
-  h += '<button class="btn btn-2 btn-sm" type="button" data-imprime="' + esc(p.codigo) + '">Imprimir o recibo</button>';
-  if (situacaoDe(p) === 'Entregue' && (p.itens || []).length)
-    h += '<button class="btn btn-2 btn-sm" type="button" data-nota="' + esc(p.codigo) + '">Dar a minha nota</button>';
-  /* p413: o cancelamento também aparece na lista da conta */
-  if (p.podeCancelar)
-    h += '<button class="btn btn-2 btn-sm" type="button" data-cancela="' + esc(p.codigo) + '">Cancelar o pedido</button>';
-  h += '<button class="btn btn-2 btn-sm" type="button" data-zap="' + esc(p.codigo) + '">Falar no WhatsApp</button>' +
-    /* p449: apagar da lista. Dois toques, porque um toque só apaga sem querer */
-    '<button class="btn btn-2 btn-sm" type="button" data-esquece="' + esc(p.codigo) + '">Apagar da lista</button>' +
-    '</div>';
-  if (!p.podeCancelar && p.motivoNao)
-    h += '<p class="obs-p" style="margin:8px 0 0">' + esc(p.motivoNao) + '</p>';
-  if (pedeSatisfacao(p)) {
-    h += '<div class="sat">' +
-      '<p class="sat-q"><b>De 0 a 10, você indica o ateliê?</b></p>' +
-      '<div class="sat-notas">' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function(n){
-        return '<button class="sat-bt" type="button" data-sat="' + esc(p.codigo) + '|' + n +
-          '" aria-label="Nota ' + n + ' de 10">' + n + '</button>';
-      }).join('') + '</div>' +
-      '<textarea class="campo sat-txt" data-sat-txt="' + esc(p.codigo) + '" rows="2" ' +
-        'placeholder="Quer contar o porquê? Pode deixar em branco."></textarea>' +
-      '<p class="lp">Zero é não indico de jeito nenhum; dez é indico de olhos fechados. É só essa, e pronto.</p>' +
-    '</div>';
-  }
-  h += '</div></details>';
+    '<div class="meu-bt">' + bts + '</div>' +
+    (!p.podeCancelar && p.motivoNao
+      ? '<p class="obs-p" style="margin:8px 0 0">' + esc(p.motivoNao) + '</p>' : '') +
+    (pedeSatisfacao(p) ? (function(){
+      return '<div class="sat">' +
+        '<p class="sat-q"><b>De 0 a 10, você indica o ateliê?</b></p>' +
+        '<div class="sat-notas">' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function(n){
+          return '<button class="sat-bt" type="button" data-sat="' + cod + '|' + n +
+            '" aria-label="Nota ' + n + ' de 10">' + n + '</button>';
+        }).join('') + '</div>' +
+        '<textarea class="campo sat-txt" data-sat-txt="' + cod + '" rows="2" ' +
+          'placeholder="Quer contar o porquê? Pode deixar em branco."></textarea>' +
+        '<p class="lp">Zero é não indico de jeito nenhum; dez é indico de olhos fechados. É só essa, e pronto.</p>' +
+      '</div>';
+    })() : '') +
+    '</div></div>';
   return h;
 }
+
 
 var CONFERIU_EM = 0;
 
@@ -8595,17 +8656,25 @@ function desenhaMeus(){
   if (!lista.length) {
     h += '<p class="obs-p">' + (CARREGANDO_MEUS ? 'Procurando os seus pedidos…'
       : (MEUS_ERRO ? esc(MEUS_ERRO) : 'Nenhum pedido com esta conta ainda.')) + '</p>';
+    /* p452: lista vazia nao deixa ela parada: um toque e ela esta nas pecas */
+    if (!CARREGANDO_MEUS) {
+      h += '<button class="btn btn-2 btn-full" type="button" id="btnMeusPecas" ' +
+        'style="margin-top:10px">Ver as peças</button>';
+    }
   } else {
     lista.forEach(function(p){ h += blocoPedido(p); });
   }
   $('#jMeusCorpo').innerHTML = h;
-  $('#jMeusPe').innerHTML = '<button class="btn btn-2" type="button" id="btnMeusAtualiza">Atualizar</button>' +
-    '<button class="btn btn-2" type="button" id="btnConta2">Minha conta</button>' +
-    /* p449: era "Não quero mais receber". Agora a Ajuda resolve tudo o que
-       ela precisa de um pedido, e quem quer sair da lista acha isso na
-       página de privacidade, que é o lugar certo. */
-    '<button class="btn btn-2" type="button" data-ajuda="1">Ajuda com o pedido</button>' +
-    '<button class="btn btn-full" type="button" data-fecha>Fechar</button>';
+  /* p452: o pe da lista tambem virou quadradinho. Eram quatro botoes
+     grandes embaixo de uma lista de linhas finas. p449: era "Não quero mais
+     receber"; a Ajuda resolve tudo o que ela precisa de um pedido, e quem
+     quer sair da lista acha isso na página de privacidade. */
+  $('#jMeusPe').innerHTML = '<div class="meu-bt meu-bt-pe">' +
+    chip('atualiza', 'Atualizar', 'id="btnMeusAtualiza"', 'Procurar pedidos novos') +
+    chip('conta', 'Conta', 'id="btnConta2"', 'Minha conta, seus dados e endereço') +
+    chip('ajuda', 'Ajuda', 'data-ajuda="1"', 'Ajuda com o pedido') +
+    chip('fecha', 'Fechar', 'data-fecha="1"', 'Fechar a lista') +
+    '</div>';
   /* p428: aqui não se pede nada. Quem pede é a abertura da tela e o
      "Atualizar". Era esta linha que virava rodízio. */
   carregaMeus();
@@ -8911,7 +8980,7 @@ function desenhaInfo(k){
       'Chega tudo junto\nSim. Tudo chega no seu endereço, num pacote só.\n\n' +
       'Preciso criar conta\nNão. Nem você, nem quem vai dar o presente.\n\n' +
       'Quando eu pago\nNada agora. Cada pessoa paga a parte dela, na hora que escolhe.' },
-    lista: { tit: 'Lista de presentes', pad:
+    lista: { tit: 'Meu enxoval', pad:
       'Você abriu a lista de alguém\nEscolha os presentes que quer dar e toque em Vou dar.\n\n' +
       'Pode dar mais de um\nPode. Pode dar todos, se quiser.\n\n' +
       'Para onde vai\nTudo vai para o endereço de quem montou a lista, num pacote só. Você não precisa saber o endereço.\n\n' +
@@ -9093,9 +9162,21 @@ document.addEventListener('click', function(ev){
     if (ev.target.closest('[data-zoom-fecha]')) { fechaZoom(); return; }
     if (ev.target.closest('.pfoto[data-zoom]')) { abreZoom(); return; }
   }
-  var t = ev.target.closest ? ev.target.closest('[data-p],[data-fecha],[data-v],[data-a],[data-q],[data-cq],[data-crm],[data-g],[data-ent],[data-cupom-on],[data-cupom-off],[data-info],[data-zap],[data-zap-ped],[data-rastreio],[data-cancela],[data-conferir],[data-acomp],[data-pagar],[data-end-pick],[data-pf],[data-sem],[data-gratis],[data-tam],[data-cor],[data-limpa],[data-priv],[data-descad],[data-qrloja],[data-chama],[data-fav],[data-rapida],[data-recompra],[data-recibo],[data-imprime],[data-volta],[data-retirar-ok],[data-comparar],[data-fav-link],[data-jogo-add],[data-nota],[data-nota-dar],[data-sat],[data-nov-fecha],[data-novidades],[data-ler-letra],[data-ler-contraste],[data-ler-fecha],[data-fala],[data-ouvir],[data-foto-n],[data-bot],[data-bot-q],[data-bot-envia],[data-ajuda],[data-ajuda-pick],[data-ajuda-tipo],[data-ajuda-envia],[data-esquece]') : null;
+  var t = ev.target.closest ? ev.target.closest('[data-p],[data-fecha],[data-v],[data-a],[data-q],[data-cq],[data-crm],[data-g],[data-ent],[data-cupom-on],[data-cupom-off],[data-info],[data-zap],[data-zap-ped],[data-rastreio],[data-cancela],[data-conferir],[data-acomp],[data-pagar],[data-end-pick],[data-pf],[data-sem],[data-gratis],[data-tam],[data-cor],[data-limpa],[data-priv],[data-descad],[data-qrloja],[data-chama],[data-fav],[data-rapida],[data-recompra],[data-recibo],[data-imprime],[data-volta],[data-retirar-ok],[data-comparar],[data-fav-link],[data-jogo-add],[data-nota],[data-nota-dar],[data-sat],[data-nov-fecha],[data-novidades],[data-ler-letra],[data-ler-contraste],[data-ler-fecha],[data-fala],[data-ouvir],[data-foto-n],[data-bot],[data-bot-q],[data-bot-envia],[data-ajuda],[data-ajuda-pick],[data-ajuda-tipo],[data-ajuda-envia],[data-abre-meu],[data-esquece]') : null;
 
   if (ev.target.id === 'scrim' || (t && t.hasAttribute('data-fecha'))) { fechaTudo(); return; }
+  /* p451: a seta do pedido abre e fecha o resto, no lugar */
+  if (t && t.hasAttribute('data-abre-meu')) {
+    ev.preventDefault();
+    var caixa = t.parentNode && t.parentNode.classList && t.parentNode.classList.contains('meu')
+      ? t.parentNode : null;
+    var cargo = caixa ? caixa.querySelector('.meu-corpo') : null;
+    var ab = t.getAttribute('aria-expanded') === 'true';
+    if (cargo) cargo.hidden = ab;
+    t.setAttribute('aria-expanded', ab ? 'false' : 'true');
+    if (caixa) caixa.classList.toggle('aberto', !ab);
+    return;
+  }
   if (!t) return;
 
   if (t.hasAttribute('data-recompra')) {
@@ -9459,7 +9540,20 @@ document.addEventListener('click', function(ev){
     return;
   }
   if (el.id === 'tpContinuar') { continuaPagamento(); return; }
-  if (el.id === 'tpDesisti') { desistiCompra(); return; }
+  /* p451: cancelar pergunta antes. Um toque sem querer nao pode fazer o
+     pedido sumir da lista dela. */
+  if (el.id === 'tpDesisti' || el.id === 'btnCancelaPedido') {
+    var cdc = String((TP && TP.codigo) || (PEDIDO && PEDIDO.codigo) || '');
+    var perg = 'Cancelar' + (cdc ? ' o pedido ' + cdc : ' este pedido') + '?' +
+      '\n\nEle sai da sua lista e a loja para de procurar o pagamento.' +
+      '\nSe você pagar depois, ele volta sozinho.';
+    var sim = true;
+    try { sim = window.confirm(perg); } catch (eC) { sim = true; }
+    if (!sim) return;
+    if (el.id === 'btnCancelaPedido') fechaTudo();
+    desistiCompra();
+    return;
+  }
   if (el.id === 'tpOutro') { fazerOutroPedido(); return; }
   if (el.id === 'tpVerPedido') { fechaTelaPgto(); desenhaMeus(); abreJanela('#jMeus'); return; }
   if (el.id === 'tpConfere') { confereTelaPgto(); return; }
@@ -9483,7 +9577,7 @@ document.addEventListener('click', function(ev){
   if (el.id === 'btnListaZap') {
     var lz = listaUrl(LISTA);
     var lzNome = String(CFG.nome || '').trim();
-    var lzTxt = 'Oi! Montei minha lista de presentes' + (lzNome ? ' no ateliê ' + lzNome : '') +
+    var lzTxt = 'Oi! Montei meu enxoval' + (lzNome ? ' no ateliê ' + lzNome : '') +
       '. Escolha o que você quer me dar: ' + lz;
     window.open('https://wa.me/?text=' + encodeURIComponent(lzTxt), '_blank', 'noopener');
     return;
@@ -9510,6 +9604,12 @@ document.addEventListener('click', function(ev){
   if (el.id === 'btnCancelaEdita') { CONTA_MODO = 'criar'; desenhaConta(); return; }
   if (el.id === 'btnSalvaEdita') { salvaEditaConta(); return; }
   if (el.id === 'btnMeus') { desenhaMeus(); abreJanela('#jMeus'); return; }
+  if (el.id === 'btnMeusPecas') {
+    fechaTudo();
+    var grade = $('#grade');
+    if (grade) grade.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
   if (el.id === 'btnMeusAtualiza') {
     desenhaMeus(); carregaMeus(true);
     toast('Procurando os pedidos…');
@@ -10653,7 +10753,7 @@ function imprimeLista(){
   alvo.innerHTML = '<div class="folha"><div class="rec">' +
     '<div class="rec-cab"><b>' + esc(CFG.nome || 'BLACK BIRD') + '</b>' +
       (CFG.sub ? '<span>' + esc(CFG.sub) + '</span>' : '') + '</div>' +
-    '<div class="rec-tit">LISTA DE PRESENTES</div>' +
+    '<div class="rec-tit">MEU ENXOVAL</div>' +
     '<div class="rec-sub">Para ' + esc(LISTA.n || '') +
       ' · ' + esc(dataBR(hojeISO())) + '</div>' +
     (enderecoDaLista(LISTA) ? '<div class="rec-dados">' + esc(enderecoDaLista(LISTA)) + '</div>' : '') +
