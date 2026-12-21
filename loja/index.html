@@ -232,7 +232,7 @@ h1,h2,h3,h4{font-family:var(--slab);margin:0;letter-spacing:-.015em;font-variati
 /* ---------- botões ---------- */
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:var(--r);
-  padding:15px 22px;font-weight:600;font-size:17.5px;letter-spacing:.01em;cursor:pointer;min-height:52px;
+  padding:15px 24px;font-weight:600;font-size:18px;letter-spacing:.01em;cursor:pointer;min-height:54px;
   background:linear-gradient(180deg,var(--anilf2),var(--anilf));color:#fff;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 0 var(--anilflo),0 4px 10px rgba(44,30,18,.2);
   transition:transform .1s ease,box-shadow .1s ease,filter .12s ease;
@@ -246,7 +246,7 @@ h1,h2,h3,h4{font-family:var(--slab);margin:0;letter-spacing:-.015em;font-variati
 .btn-carm:active{box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 var(--carmflo)}
 .btn-zap{background:linear-gradient(180deg,var(--zap2),var(--zap));color:#fff;text-decoration:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 0 var(--zapFlo),0 3px 6px rgba(10,16,30,.18)}
 .btn-zap:active{box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 var(--zapFlo)}
-.btn-sm{padding:11px 16px;font-size:15.5px;min-height:44px}
+.btn-sm{padding:11px 16px;font-size:16px;min-height:46px}
 .btn-full{width:100%}
 
 /* ---------- etiqueta e recibo: o papel ---------- */
@@ -317,7 +317,7 @@ h1,h2,h3,h4{font-family:var(--slab);margin:0;letter-spacing:-.015em;font-variati
 .add .nm{flex:1;font-size:16px;color:var(--ink2)}
 .add .pc{font-family:var(--mono);font-size:15px;color:var(--anil)}
 .qtd{display:flex;align-items:center;gap:0;border:1px solid var(--line2);border-radius:6px;overflow:hidden;width:fit-content}
-.qtd button{background:var(--card2);border:0;width:44px;height:44px;font-size:21px;cursor:pointer;color:var(--ink2)}
+.qtd button{background:var(--card2);border:0;width:48px;height:48px;font-size:21px;cursor:pointer;color:var(--ink2)}
 .qtd button:hover{background:var(--cl2)}
 .qtd b{min-width:48px;text-align:center;font-family:var(--mono);font-size:17px}
 .preco-linha{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line2)}
@@ -678,7 +678,7 @@ textarea.campo{min-height:70px;resize:vertical}
 .sat{margin-top:12px;border:1px solid var(--fio);border-radius:10px;padding:12px;background:var(--cart2,#fff)}
 .sat-q{margin:0 0 8px;font-size:16px;line-height:1.35}
 .sat-notas{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
-.sat-bt{min-height:42px;border:1px solid var(--fio);border-radius:8px;background:transparent;color:var(--ink);font-size:15px;font-weight:600;cursor:pointer;padding:0}
+.sat-bt{min-height:46px;border:1px solid var(--fio);border-radius:8px;background:transparent;color:var(--ink);font-size:15px;font-weight:600;cursor:pointer;padding:0}
 .sat-bt:hover,.sat-bt:focus-visible{background:var(--ink);color:var(--cart2,#fff);outline:none}
 .sat-txt{margin-top:8px;width:100%;font-size:17px}
 .sat .lp{margin:6px 0 0;font-size:13px;line-height:1.4;color:var(--muted)}
@@ -1150,7 +1150,7 @@ html[data-tema="escuro"] .pe-col button:hover,html[data-tema="escuro"] .pe-col a
 .nota span{font-size:14px;color:var(--mut);font-weight:600}
 .nota.mini b{font-size:15px}
 .nota.mini span{font-size:13px}
-.cmp-bt{position:absolute;left:8px;top:8px;z-index:2;display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 9px;border-radius:8px;background:var(--card);border:1px solid var(--line2);color:var(--ink);font-size:13px;font-weight:700;line-height:1;cursor:pointer}
+.cmp-bt{position:absolute;left:8px;top:8px;z-index:2;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 10px;border-radius:8px;background:var(--card);border:1px solid var(--line2);color:var(--ink);font-size:14px;font-weight:700;line-height:1;cursor:pointer}
 .cmp-bt.on{background:var(--anil);border-color:var(--anil);color:#fff}
 .cmp-bt:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .cmp-flut{position:fixed;left:14px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:39;min-height:52px;padding:0 18px;border:0;border-radius:26px;background:var(--anil);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(20,30,45,.28);display:none}
@@ -1168,7 +1168,7 @@ html[data-tema="escuro"] .pe-col button:hover,html[data-tema="escuro"] .pe-col a
 .contagem-faixa b{font-weight:700;color:var(--ouroOn);font-family:var(--mono)}
 .est-linha{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .est-linha .nm{font-size:16.5px;font-weight:600;flex:1;min-width:130px;color:var(--ink)}
-.est-bt{min-width:48px;min-height:48px;border:1px solid var(--line2);background:var(--card);border-radius:8px;font-size:22px;line-height:1;color:var(--ouroOn);cursor:pointer;padding:0}
+.est-bt{min-width:46px;min-height:46px;border:1px solid var(--line2);background:var(--card);border-radius:8px;font-size:22px;line-height:1;color:var(--ouroOn);cursor:pointer;padding:0}
 .est-bt:hover{background:var(--anilsoft)}
 .est-bt:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .nov-lista{margin:0 0 6px;padding:0;list-style:none}
@@ -1187,7 +1187,7 @@ html[data-tema="escuro"] .pe-col button:hover,html[data-tema="escuro"] .pe-col a
 .ler-details>summary:hover{background:rgba(255,248,238,.22)}
 .ler-details>summary:focus-visible{outline:3px solid #FFF8EE;outline-offset:2px}
 .ler-pop{position:absolute;z-index:62;right:0;top:calc(100% + 8px);min-width:250px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:8px;display:flex;flex-direction:column;gap:4px}
-.ler-pop button{font:inherit;font-size:16px;text-align:left;padding:12px;border-radius:9px;border:0;background:transparent;color:var(--ink);cursor:pointer;min-height:48px}
+.ler-pop button{font:inherit;font-size:16px;text-align:left;padding:12px;border-radius:9px;border:0;background:transparent;color:var(--ink);cursor:pointer;min-height:46px}
 .ler-pop button:hover{background:var(--card2)}
 .ler-pop button[aria-pressed="true"]{background:var(--anilsoft);font-weight:700}
 .ler-pop button[aria-pressed="true"]::after{content:" · ligado";font-size:14px;color:var(--anil)}
@@ -1220,7 +1220,7 @@ html[data-tema="escuro"] .pe-col button:hover,html[data-tema="escuro"] .pe-col a
 .pe-ajuda h4{margin:0 0 6px;font-size:22px;color:var(--ink)}
 .pe-ajuda p{margin:0 0 10px;font-size:17px;line-height:1.6;color:var(--ink2);max-width:70ch}
 .pe-ajuda .pa-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
-.pe-ajuda .pa-grade button{font:inherit;font-size:17px;font-weight:600;text-align:left;padding:16px 14px;min-height:56px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pe-ajuda .pa-grade button{font:inherit;font-size:17px;font-weight:600;text-align:left;padding:16px 14px;min-height:54px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .pe-ajuda .pa-grade button::after{content:"›";font-size:20px;color:var(--mut);line-height:1}
 .pe-ajuda .pa-grade button:hover{background:var(--card2);border-color:var(--line2)}
 .pe-ajuda .pa-grade button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
@@ -1236,7 +1236,7 @@ html[data-tema="escuro"] .pe-col button:hover,html[data-tema="escuro"] .pe-col a
 .bot-b{max-width:88%;padding:11px 13px;border-radius:14px;background:var(--card2);border:1px solid var(--line);color:var(--ink);font-size:17px;line-height:1.5}
 .bot-b.eu{align-self:flex-end;background:var(--anil);border-color:var(--anil);color:#fff}
 .bot-sug{display:flex;flex-wrap:wrap;gap:8px}
-.bot-sug button{font:inherit;font-size:16px;line-height:1.3;padding:11px 14px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--ink);cursor:pointer;text-align:left;min-height:48px}
+.bot-sug button{font:inherit;font-size:16px;line-height:1.3;padding:11px 14px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--ink);cursor:pointer;text-align:left;min-height:46px}
 .bot-sug button:hover{background:var(--card2)}
 .bot-sug button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .bot-par{display:flex;gap:8px;margin-top:2px}
@@ -1252,6 +1252,73 @@ html[data-tema="escuro"] .pe-col button:hover,html[data-tema="escuro"] .pe-col a
     color:var(--ink);font:inherit;font-size:15px;text-align:left;text-decoration:underline;
     text-underline-offset:3px;cursor:pointer;min-height:44px}
   .link-esqueci:hover,.link-esqueci:focus-visible{color:var(--ink2)}
+/* p448: estalao unico de botoes -------------------------------------------------
+   Tres alturas, e so tres. A conta fecha assim:
+     54 px  a acao da tela (pagar, criar conta, salvar)
+     46 px  a acao de dentro do cartao (cancelar, recibo, ajuda)
+     48 px  o quadradinho de quantidade, que e icone com numero
+   Todo botao com palavra cabe numa delas. Antes eram nove alturas
+   diferentes (34, 42, 44, 46, 48, 52, 54, 56) e a loja parecia montada
+   por tres pessoas. */
+
+/* p449: o pedido fechado em Meus pedidos -------------------------------- */
+.meu>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0}
+.meu>summary::-webkit-details-marker{display:none}
+.meu>summary b{font-family:var(--mono);font-size:16px;color:var(--anil)}
+.meu>summary .meu-dt{font-size:15px;color:var(--mut)}
+.meu>summary .sit{font-size:13px;padding:4px 10px}
+.meu>summary .meu-val{margin-left:auto;font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ink)}
+.meu>summary .meu-flecha{font-size:15px;color:var(--mut);line-height:1;transition:transform .15s ease}
+.meu[open]>summary .meu-flecha{transform:rotate(180deg)}
+.meu .meu-corpo{margin-top:8px}
+.meu-pag{font-size:15px;font-weight:700;margin:6px 0 0}
+.meu-pag.pag-ok{color:var(--ok)}
+.meu-pag.pag-parte{color:var(--avisoInk)}
+.meu-pag.pag-falta{color:var(--carm)}
+.meu-aviso{font-size:15px;line-height:1.45;margin:8px 0 0;padding:9px 11px;border-radius:9px;background:var(--avisoBg);color:var(--avisoInk)}
+
+/* p449: a folha Ajuda com o pedido -------------------------------------- */
+.aj-topo{font-family:var(--slab);font-size:20px;font-weight:700;margin:0 0 6px;color:var(--ink)}
+.aj-lin{display:flex;justify-content:space-between;gap:12px;font-size:16px;line-height:1.45;padding:7px 0;border-bottom:1px solid var(--line)}
+.aj-lin span{color:var(--mut);flex:none}
+.aj-lin b{color:var(--ink);text-align:right;font-weight:600}
+.aj-it{list-style:none;margin:8px 0 0;padding:0}
+.aj-it li{display:flex;justify-content:space-between;gap:10px;font-size:16px;padding:5px 0}
+.aj-op{display:grid;gap:8px;margin-top:16px}
+.aj-diz{font-size:16px;line-height:1.5;color:var(--ink2);margin:0 0 10px}
+.aj-ok{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:10px;background:var(--oksoft);color:var(--ok);font-size:16px;font-weight:700;line-height:1.4}
+
+/* p447: a tela de manutenção — a loja ainda não foi publicada.
+   Mesmo desenho dos outros avisos: logo na pastilha escura, nome serifado,
+   risco curto, subtítulo espaçado e a barra verde. Só usa cor do tema. */
+#manut{position:fixed;inset:0;z-index:9500;overflow:auto;background:var(--cl);
+ display:flex;align-items:center;justify-content:center;padding:30px 22px;text-align:center}
+#manut[hidden]{display:none}
+.mn-cx{width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center}
+.mn-selo{width:104px;height:104px;border-radius:26px;background:#1B2233;padding:16px;object-fit:contain;
+ display:block;box-shadow:var(--sh)}
+.mn-nome{font-family:var(--slab);font-weight:400;font-size:26px;line-height:1.1;letter-spacing:.14em;
+ text-indent:.14em;margin:22px 0 10px;color:var(--ink)}
+.mn-risco{width:34px;height:1px;background:var(--line2);opacity:.55;margin:0 0 12px}
+.mn-sub{font-family:var(--sans);font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin:0 0 28px}
+.mn-tit{font-family:var(--slab);font-weight:400;font-size:30px;line-height:1.15;margin:0 0 12px;color:var(--ink)}
+.mn-txt{font-family:var(--sans);font-size:18px;line-height:1.5;color:var(--ink2);margin:0 0 22px;max-width:340px}
+.mn-barra{width:100%;max-width:260px;height:8px;border-radius:99px;background:var(--line);overflow:hidden;position:relative}
+.mn-barra i{position:absolute;top:0;bottom:0;left:0;width:34%;border-radius:99px;
+ background:linear-gradient(90deg,var(--anil),var(--anilf));animation:mnAnda 2.2s ease-in-out infinite alternate}
+@keyframes mnAnda{from{transform:translateX(0)}to{transform:translateX(190%)}}
+.mn-nota{font-family:var(--sans);font-size:15px;line-height:1.5;color:var(--mut);margin:16px 0 0;max-width:340px}
+.mn-bts{display:flex;flex-direction:column;gap:10px;margin-top:26px;width:100%;max-width:300px}
+.mn-bt{display:block;width:100%;min-height:54px;padding:15px 24px;border-radius:12px;border:1px solid transparent;
+ background:var(--anilBg);color:#fff;font-family:var(--sans);font-size:18px;font-weight:600;line-height:22px;
+ text-decoration:none;cursor:pointer;box-shadow:0 2px 0 var(--anilflo)}
+.mn-bt:hover{background:var(--anilf)}
+.mn-bt:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.mn-bt2{background:var(--zap);box-shadow:0 2px 0 var(--zapFlo)}
+.mn-bt2:hover{background:var(--zap2)}
+@media (prefers-reduced-motion:reduce){
+ .mn-barra i{animation:none;width:100%}
+}
 </style>
 <script>/* pinta o tema antes da tela aparecer: nada de piscar branco */
 (function(){try{
@@ -1270,6 +1337,24 @@ html[data-tema="escuro"] .pe-col button:hover,html[data-tema="escuro"] .pe-col a
 </script>
 </head>
 <body>
+<!-- p447: a loja ainda não foi publicada. Esta tela avisa em vez de mostrar vitrine vazia. -->
+<div id="manut" hidden>
+  <div class="mn-cx" role="region" aria-label="A loja está em manutenção">
+    <img class="mn-selo" id="mnSelo" alt="Black Bird" hidden>
+    <p class="mn-nome" id="mnNome">BLACK BIRD</p>
+    <span class="mn-risco" aria-hidden="true"></span>
+    <p class="mn-sub" id="mnSub">têxteis feitos à mão</p>
+    <h2 class="mn-tit">Estamos em manutenção</h2>
+    <p class="mn-txt">Voltamos em breve. Estamos arrumando as peças para você.</p>
+    <div class="mn-barra" aria-hidden="true"><i></i></div>
+    <p class="mn-nota" id="mnNota" hidden></p>
+    <div class="mn-bts">
+      <button class="mn-bt" type="button" id="mnTenta">Tentar de novo</button>
+      <a class="mn-bt mn-bt2" id="mnZap" target="_blank" rel="noopener" hidden>Falar com o ateliê</a>
+    </div>
+  </div>
+</div>
+
 <a class="pula" href="#conteudo">Ir para as peças</a>
 
 <noscript><div style="padding:14px 18px;background:#7A2F2F;color:#fff;font-size:17px;line-height:1.5;text-align:center">Para comprar, o navegador precisa estar com o JavaScript ligado. Se não souber mexer nisso, fale com o ateliê pelo WhatsApp.</div></noscript>
@@ -2013,7 +2098,7 @@ html[data-tema="escuro"] .pe-col button:hover,html[data-tema="escuro"] .pe-col a
 <script>
 (function(){
 'use strict';
-var D = {"loja":{"nome":"BLACK BIRD","sub":"artigos têxteis · ateliê","logo":"data:image/png;base64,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","fotoBase":"https://raw.githubusercontent.com/blackbirdtextil/site/main/fotos/","aviso":"","chamada":"","texto":"","prazo":"","frete":0,"freteGratis":0,"freteModo":"fixo","fretePesoKg":0,"fretePesoMin":0,"studioUrl":"https://blackbirdtextil.github.io/site/studio/index.html","freteFaixas":"","fretePrazo":"3 a 7 dias úteis","embrulho":0,"retirada":true,"whats":"47999030762","pix":{"chave":"nataliwanesky@gmail.com","nome":"Nátali Wanesky","cidade":"Rio Negrinho - SC"},"aberta":true,"horario":"","referencia":"","feriasDe":"","feriasAte":"","feriasVolta":"","textoComoComprar":"","textoFita":"","jogoDesconto":0,"dataNome":"","dataDia":"","novidades":"","contagemData":"","contagemTexto":"","contagemPrazo":"","jogo":"","avaliacoes":"","novidadesVersao":"","api":{"url":"https://script.google.com/macros/s/AKfycbzdECu7EyJ7t4EN0vmZS9fVaemrTHawyNlx1ATK0qTJO6aTpLE7q9HN6hatGkfPDKp5nA/exec"},"mpAtivo":true,"mpSandbox":false,"mpLink":"","rastreioUrl":"","transportadora":"","cupons":"","textoTrocas":"","textoPrivacidade":"","textoEntrega":"","textoDuvidas":"","depoimentos":"","textoTermos":"","razaoSocial":"","feitoPor":"","cnpj":"","enderecoAtelie":"","enderecoRodape":"","emailContato":"","termosVersao":"2026-12-08","termosData":"","termosMudou":"","rascunho":false},"pecas":[{"id":"pdgrmos4uk","codigo":"BBP-0001","nome":"PEÇA 1","grupo":"","obs":"","composicao":"","lavar":"","cor":"","metrosTecido":0,"comprimento":0,"largura":0,"vars":[{"id":"vdtlu674uk","nome":"Padrão","preco":1}],"unica":false,"sobMedida":true,"esgotada":false,"restam":-1,"peso":0,"dim":"","embrulho":null,"fotos":0,"adds":[]},{"id":"paah4krk1m","codigo":"BBP-0004","nome":"Peça 3","grupo":"","obs":"","composicao":"","lavar":"","cor":"","metrosTecido":0,"comprimento":0,"largura":0,"vars":[{"id":"vfcl3t7k1m","nome":"Padrão","preco":0.5}],"unica":false,"sobMedida":true,"esgotada":false,"restam":-1,"peso":0,"dim":"","embrulho":null,"fotos":0,"adds":[]}]};
+var D = {"loja": {"nome": "BLACK BIRD", "sub": "artigos têxteis · ateliê", "logo": "data:image/png;base64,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", "aviso": "", "chamada": "", "texto": "", "prazo": "", "frete": 0, "freteGratis": 0, "whats": "", "freteModo": "fixo", "freteFaixas": "", "fretePrazo": "", "retirada": true, "fretePesoKg": 0, "fretePesoMin": 0, "cnpj": "", "enderecoAtelie": "", "pix": {"chave": "", "nome": "BLACK BIRD", "cidade": ""}, "aberta": true, "api": {"url": "https://script.google.com/macros/s/AKfycbzdECu7EyJ7t4EN0vmZS9fVaemrTHawyNlx1AT0qTJO6aTpLE7q9HN6hatGkfPDKp5nA/exec"}, "mpAtivo": false, "mpSandbox": false, "rastreioUrl": "", "transportadora": "", "cartaoModo": "maquina", "cartaoUrl": "", "cupons": "", "textoTrocas": "", "textoPrivacidade": "", "textoEntrega": "", "textoDuvidas": "", "textoTermos": "", "razaoSocial": ""}, "pecas": []};
 var CFG = D.loja || {};
 var PECAS = D.pecas || [];
 
@@ -2798,6 +2883,26 @@ function contaAtual(){ return chaveConta(CONTA.nome, CONTA.zap); }
 /* o CPF da conta: vem da conta salva ou, se a conta é antiga, do cadastro */
 function cpfConta(){ return soDigitos(CONTA.cpf || CLIENTE.cpf || ''); }
 function logada(){ return !!String(CONTA.sessao || ''); }
+
+/* p449: a conta e uma ficha so. Toda escrita passa por aqui: o que ja
+   estava fica, e o que chega de novo entra. Antes, uma escrita com dois
+   campos (nome e WhatsApp) apagava a sessao: a cliente continuava com o
+   nome na tela, mas o sistema achava que ela nao estava na conta. */
+function contaJunta(novos){
+  var x = {}, k;
+  for (k in CONTA) {
+    if (Object.prototype.hasOwnProperty.call(CONTA, k)) x[k] = CONTA[k];
+  }
+  novos = novos || {};
+  for (k in novos) {
+    if (!Object.prototype.hasOwnProperty.call(novos, k)) continue;
+    if (novos[k] === undefined || novos[k] === null) continue;
+    x[k] = novos[k];
+  }
+  CONTA = x;
+  salvaJSON('bb_loja_conta', CONTA);
+  return CONTA;
+}
 function rotuloConta(){
   var b = $('#contaRot');
   if (b) b.textContent = CONTA.nome ? String(CONTA.nome).trim().split(' ')[0] : 'Entrar';
@@ -2852,8 +2957,11 @@ var CONTA_MODO = 'criar';
 /* p358: o CPF vai junto com a conta. Sem ele a conta não fica inteira:
    é o CPF que prende a cliente ao nome dela na central. */
 function guardaConta(nome, zap, sessao){
-  CONTA = { nome: String(nome || ''), zap: String(zap || ''), sessao: String(sessao || ''),
-    cpf: soDigitos(CLIENTE.cpf || '') };
+  /* p449: se a central nao devolver sessao, a que ja estava vale. Perder a
+     sessao numa troca de dados deixava a cliente logada so na aparencia. */
+  CONTA = { nome: String(nome || ''), zap: String(zap || ''),
+    sessao: String(sessao || '') || String(CONTA.sessao || ''),
+    cpf: soDigitos(CLIENTE.cpf || '') || String(CONTA.cpf || '') };
   salvaJSON('bb_loja_conta', CONTA);
   CLIENTE.nome = CONTA.nome; CLIENTE.zap = CONTA.zap;
   salvaJSON('bb_loja_cliente', CLIENTE);
@@ -4353,6 +4461,8 @@ function desenhaGrade(){
   var va = $('#nada');
   if (va) {
     va.hidden = lista.length > 0;
+    /* p447: sem prateleira nenhuma a loja não foi publicada: avisa em tela cheia */
+    try { if (!PECAS.length && !BB_DONO && !BB_SIM) manutMostra(); else manutEsconde(); } catch (eMn) {}
     if (!lista.length) {
       /* p352: vitrine sem peça nenhuma não é filtro apertado: é o arquivo
          que ainda não recebeu a prateleira. O aviso diz isso, mostra o
@@ -6092,6 +6202,16 @@ function pedeContaParaComprar(onde, entao){
 
 /* p418: nada entra na sacola sem conta. Devolve false quando pediu a conta,
    e guarda o que a cliente queria fazer para rodar depois do cadastro. */
+/* p449: a conta esta aqui, mas o acesso venceu (a sessao vale 30 dias).
+   Em vez de dizer "entre na conta" do nada, abre a entrada com o CPF ou o
+   WhatsApp ja escrito e pede so o PIN. */
+function pedeSessao(recado){
+  CONTA_MODO = 'entrar';
+  desenhaConta();
+  abreJanela('#jConta');
+  toast(recado || 'O seu acesso venceu. Escreva o PIN para continuar.');
+}
+
 function precisaConta(entao){
   if (logada()) return true;
   pedeContaParaComprar('sacola', entao);
@@ -7706,17 +7826,27 @@ function vigiaTelaPgto(){
   var voltas = 0;
   TP_VIGIA = setInterval(function(){
     voltas++;
-    if (voltas > 900 || TP.codigo !== cod || TP.estado === 'aprovado') {
-      /* p419: meia hora sem resposta: o aviso do canto para de girar e
-         aponta para Meus pedidos */
-      if (voltas > 900 && TP.codigo === cod && TP.estado === 'conferindo') {
+    /* p449: dez minutos, e nao meia hora. Depois disso a loja para de
+       perguntar e diz o que fazer: nao fica insistindo a tarde inteira. */
+    if (voltas > 300 || TP.codigo !== cod || TP.estado === 'aprovado') {
+      /* p419: tempo esgotado: o aviso do canto para de girar e aponta
+         para Meus pedidos */
+      if (voltas > 300 && TP.codigo === cod && TP.estado === 'conferindo') {
         TP.estado = 'demorando'; desenhaTelaPgto(); desenhaChip();
       }
       clearInterval(TP_VIGIA); TP_VIGIA = 0; return;
     }
+    /* p450: fora da tela de pagamento a pressa acabou. Com a tela fechada
+       (ela voltou para a loja), a conferência é a cada 30 s e o Mercado Pago
+       a cada 90 s, só para o aviso do canto não mentir. Antes eram 30
+       perguntas por minuto enquanto ela olhava vitrine — o que ela chamou
+       de insistir. A tela aberta continua no ritmo de sempre. */
+    var elTp = $('#telaPgto');
+    var naTela = !!(elTp && !elTp.hidden);
+    if (!naTela && (voltas % 15)) return;
     /* p427: o Mercado Pago de verdade a cada 6 s (era 10 s). A cliente está
        ali olhando a tela; a lâmpada de 2 s continua sendo o caminho barato. */
-    var pedeMP = (voltas % 3 === 0);
+    var pedeMP = (voltas % 3 === 0) && (naTela || (voltas % 45 === 0));
     if (document.hidden && !pedeMP) return;
     mandaCentral(pedeMP ? 'mpStatus' : 'checaPago', { codigo: cod }).then(function(r){
       /* p425: "o pedido não chegou no ateliê" é outro problema, e a cliente
@@ -7780,6 +7910,65 @@ function tpLogoHTML(){
   return '';
 }
 
+/* p447: a tela de manutenção. Aparece quando a loja não tem prateleira nenhuma
+   — site ainda não publicado, o Publicar nunca rodou, ou a central não respondeu.
+   A dona do ateliê não vê esta tela: ela vê o motivo no aviso da vitrine.
+   A cliente vê a frase calma e o caminho do WhatsApp. */
+var MANUT_FORA = false;
+function manutMonta(){
+  var cx = document.getElementById('manut');
+  if (!cx) return null;
+  var sl = document.getElementById('mnSelo');
+  if (sl && !sl.getAttribute('data-pronto')) {
+    var t = '';
+    try { var el = document.getElementById('topoLogo'); if (el) t = String(el.getAttribute('src') || el.src || ''); } catch (e) { t = ''; }
+    if (/^(data:image\/|https?:\/\/)/.test(t)) { sl.src = t; sl.hidden = false; } else { sl.hidden = true; }
+    sl.setAttribute('data-pronto', '1');
+  }
+  var no = document.getElementById('mnNome');
+  if (no) { try { no.textContent = tpNomeLoja() || 'BLACK BIRD'; } catch (e) {} }
+  var zap = document.getElementById('mnZap');
+  if (zap && !zap.getAttribute('data-pronto')) {
+    var l = '';
+    try { l = botZap('Oi! Vi que a loja está em manutenção e queria falar com o ateliê.'); } catch (e) { l = ''; }
+    if (l) { zap.href = l; zap.hidden = false; } else { zap.hidden = true; }
+    zap.setAttribute('data-pronto', '1');
+  }
+  return cx;
+}
+function manutMostra(){
+  if (BB_SIM || BB_DONO) return;
+  if (MANUT_FORA) return;
+  var cx = manutMonta();
+  if (!cx) return;
+  MANUT_FORA = true;
+  cx.hidden = false;
+  try { document.title = 'Black Bird · em manutenção'; } catch (e) {}
+}
+function manutEsconde(){
+  var cx = document.getElementById('manut');
+  if (!cx || !MANUT_FORA) return;
+  MANUT_FORA = false;
+  cx.hidden = true;
+  try { if (document.title.indexOf('em manuten') >= 0) document.title = 'Black Bird'; } catch (e) {}
+}
+try {
+  var mnB = document.getElementById('mnTenta');
+  if (mnB) mnB.addEventListener('click', function () {
+    mnB.textContent = 'Abrindo…';
+    try { location.reload(); } catch (e) {}
+  });
+} catch (e) {}
+
+
+/* p449: o botao que acaba com a busca. Aparece em todo estado que ainda
+   espera dinheiro, com a letra pequena explicando que da para voltar atras. */
+function botaoDesisti(){
+  return '<button class="btn btn-2 btn-full" type="button" id="tpDesisti" style="margin-top:14px">Desisti da compra</button>' +
+    '<p class="tp-sala" style="margin-top:6px">Para de procurar este pagamento. O pedido sai da sua lista. ' +
+    'Se você pagar depois, ele volta sozinho.</p>';
+}
+
 function desenhaTelaPgto(){
   var m = $('#tpMiolo'), cab = $('#tpCab');
   if (!m) return;
@@ -7817,7 +8006,8 @@ function desenhaTelaPgto(){
       '<p class="tp-sala">Guarde este código. Com ele você acompanha o pedido em <b>Meus pedidos</b>.</p>' +
       '<button class="btn btn-full" type="button" id="tpConfere">Conferir de novo</button>' +
       zapAviso('Oi! Paguei o pedido ' + cod + ' e a loja ainda não mostrou o pagamento.') +
-      '<button class="btn btn-2 btn-full" type="button" id="tpVolta" style="margin-top:8px">Voltar para a loja</button>';
+      '<button class="btn btn-2 btn-full" type="button" id="tpVolta" style="margin-top:8px">Voltar para a loja</button>' +
+      botaoDesisti();
   } else if (TP.estado === 'espera') {
     /* p420: antes de cobrar de novo, o pedido que ja existe */
     h += '<div class="tp-ico">' + reloIco + '</div>' +
@@ -7830,7 +8020,8 @@ function desenhaTelaPgto(){
       '<button class="btn btn-full" type="button" id="tpJaPaguei" style="margin-top:14px">' +
         (TP.pago ? 'Ver em Meus pedidos' : 'Já paguei — conferir agora') + '</button>' +
       (TP.pago ? '' : '<button class="btn btn-2 btn-full" type="button" id="tpContinuar" style="margin-top:8px">Continuar o pagamento desse pedido</button>') +
-      '<button class="btn btn-2 btn-full" type="button" id="tpOutro" style="margin-top:8px">Fazer outro pedido</button>';
+      '<button class="btn btn-2 btn-full" type="button" id="tpOutro" style="margin-top:8px">Fazer outro pedido</button>' +
+      botaoDesisti();
   } else {
     h += '<div class="tp-ico">' + reloIco + '</div>' +
       '<h2 class="tp-t">Pedido recebido</h2>' +
@@ -7838,7 +8029,8 @@ function desenhaTelaPgto(){
       '<div class="tp-cod">' + esc(cod) + '</div>' +
       '<p class="tp-sala">Este aviso fica no canto da loja e muda sozinho quando o Mercado Pago confirmar. Você pode continuar vendo as peças.</p>' +
       '<button class="btn btn-full" type="button" id="tpVolta" style="margin-top:14px">Voltar para a loja</button>' +
-      '<button class="btn btn-2 btn-full" type="button" id="tpMeus" style="margin-top:8px">Ver os meus pedidos</button>';
+      '<button class="btn btn-2 btn-full" type="button" id="tpMeus" style="margin-top:8px">Ver os meus pedidos</button>' +
+      botaoDesisti();
   }
   m.innerHTML = h;
 }
@@ -7985,8 +8177,8 @@ function guardaPedido(){
   cpfNomeGuarda(d.cpf, d.nome);
   /* sem conta ainda? o primeiro pedido cria uma, com o nome e o WhatsApp dele */
   if (!contaAtual() && chaveConta(d.nome, d.zap)) {
-    CONTA = { nome: String(d.nome || '').trim(), zap: String(d.zap || '').trim() };
-    salvaJSON('bb_loja_conta', CONTA);
+    /* p449: era aqui que a sessao sumia. Ela entra junto, e nao por cima. */
+    contaJunta({ nome: String(d.nome || '').trim(), zap: String(d.zap || '').trim() });
     rotuloConta();
   }
   MEUS.lista = MEUS.lista.filter(function(x){ return x.codigo !== d.codigo; });
@@ -8227,6 +8419,8 @@ function satisfacaoAutomatica(){
 }
 
 function blocoPedido(p){
+  /* p449: abre fechado. Fechado mostra código, data, situação e total, que é
+     o que ela procura. O resto abre num toque, no lugar. */
   var ultPs = (p.passos && p.passos.length) ? String(p.passos[p.passos.length - 1].data || '') : '';
   var det = (p.itens || []).map(function(it){ return it.qtd + '× ' + it.peca; }).join(' · ');
   var est = pagoDe(p);
@@ -8236,24 +8430,31 @@ function blocoPedido(p){
     TP.estado !== 'aprovado' && TP.estado !== 'espera');
   var rot = est === 'ok' ? 'Pago' : est === 'parte' ? 'Pago em parte'
     : (aoVivo ? 'Conferindo o pagamento' : 'Aguardando pagamento');
-  var h = '<div class="meu">' +
-    '<div class="meu-cab"><b>' + esc(p.codigo) + '</b><span>' + esc(dataBR(p.data)) + '</span></div>' +
-    '<div class="meu-it">' + esc(det) + '</div>' +
-    '<div class="meu-pe">' +
+  var cod = esc(p.codigo);
+  var h = '<details class="meu">' +
+    '<summary>' +
+      '<b>' + cod + '</b>' +
+      '<span class="meu-dt">' + esc(dataBR(p.data)) + '</span>' +
       '<span class="sit">' + esc(situacaoDe(p)) + '</span>' +
-      '<span class="sit pag-' + est + '">' + rot + '</span>' +
-      '<b style="font-family:var(--mono);font-size:15px">' + BRL(p.total) + '</b>' +
-    '</div>' +
+      '<span class="meu-val">' + BRL(p.total) + '</span>' +
+      '<span class="meu-flecha" aria-hidden="true">▾</span>' +
+    '</summary>' +
+    '<div class="meu-corpo">' +
+    '<div class="meu-it">' + esc(det) + '</div>' +
+    '<p class="meu-pag pag-' + est + '">' + esc(rot) + '</p>' +
     (est === 'ok' ? comprovanteHTML({ pagamento: p.mpId, quando: p.mpQuando, meio: p.mpMeio }, 'meu-comp') : '') +
     (p.cancelamento === 'pedido'
-       ? '<p class="obs-p" style="margin:8px 0 0"><b>Cancelamento pedido.</b> O ateliê confere e devolve o valor.</p>'
+       ? '<p class="meu-aviso"><b>Cancelamento pedido.</b> O ateliê confere e devolve o valor.</p>'
        : (p.cancelamento === 'estornado'
-         ? '<p class="obs-p" style="margin:8px 0 0"><b>Valor devolvido.</b> O dinheiro volta pelo Mercado Pago.</p>'
+         ? '<p class="meu-aviso"><b>Valor devolvido.</b> O dinheiro volta pelo Mercado Pago.</p>'
          : (p.cancelamento === 'recusado'
-           ? '<p class="obs-p" style="margin:8px 0 0">O ateliê não pôde cancelar. Fale com ele no WhatsApp.</p>'
-           : ''))) +
+           ? '<p class="meu-aviso">O ateliê não pôde cancelar. Fale com ele no WhatsApp.</p>'
+           : (p.cancelamento === 'devolucao'
+             ? '<p class="meu-aviso"><b>Devolução pedida.</b> O ateliê já foi avisado e fala com você.</p>'
+             : '')))) +
     (ultPs ? '<div class="meu-atu">Atualizado em ' + esc(dataBR(ultPs)) + '</div>' : '') +
     '<div class="meu-bt">' +
+      '<button class="btn btn-sm" type="button" data-ajuda="' + esc(p.codigo) + '">Ajuda com o pedido</button>' +
       '<button class="btn btn-2 btn-sm" type="button" data-rastreio="' + esc(p.codigo) + '">Ver o andamento</button>';
   if (aoVivo)
     h += '<button class="btn btn-2 btn-sm" type="button" data-acomp="' + esc(p.codigo) + '">Ver o pagamento</button>';
@@ -8272,6 +8473,8 @@ function blocoPedido(p){
   if (p.podeCancelar)
     h += '<button class="btn btn-2 btn-sm" type="button" data-cancela="' + esc(p.codigo) + '">Cancelar o pedido</button>';
   h += '<button class="btn btn-2 btn-sm" type="button" data-zap="' + esc(p.codigo) + '">Falar no WhatsApp</button>' +
+    /* p449: apagar da lista. Dois toques, porque um toque só apaga sem querer */
+    '<button class="btn btn-2 btn-sm" type="button" data-esquece="' + esc(p.codigo) + '">Apagar da lista</button>' +
     '</div>';
   if (!p.podeCancelar && p.motivoNao)
     h += '<p class="obs-p" style="margin:8px 0 0">' + esc(p.motivoNao) + '</p>';
@@ -8287,6 +8490,7 @@ function blocoPedido(p){
       '<p class="lp">Zero é não indico de jeito nenhum; dez é indico de olhos fechados. É só essa, e pronto.</p>' +
     '</div>';
   }
+  h += '</div></details>';
   return h;
 }
 
@@ -8346,14 +8550,22 @@ function carregaMeus(forca){
    duas vezes: quem manda é a versão da central. */
 function listaMeus(){
   var vistos = {}, out = [];
+  /* p449: o que ela apagou da lista não volta, e o pagamento que ela largou
+     some até o dia em que a central disser que foi pago. */
+  function some(p){
+    var c = String((p && p.codigo) || '');
+    if (ESCONDE.indexOf(c) >= 0) return true;
+    if (DESISTI.indexOf(c) >= 0 && pagoDe(p) !== 'ok') return true;
+    return false;
+  }
   (PEDIDOS_SERV || []).forEach(function(p){
     var c = String((p && p.codigo) || '');
-    if (!c || vistos[c]) return;
+    if (!c || vistos[c] || some(p)) return;
     vistos[c] = 1; out.push(p);
   });
   (MEUS.lista || []).forEach(function(p){
     var c = String((p && p.codigo) || '');
-    if (!c || vistos[c]) return;
+    if (!c || vistos[c] || some(p)) return;
     if (String(p.conta || '') !== contaAtual()) return;
     vistos[c] = 1; out.push(p);
   });
@@ -8389,7 +8601,10 @@ function desenhaMeus(){
   $('#jMeusCorpo').innerHTML = h;
   $('#jMeusPe').innerHTML = '<button class="btn btn-2" type="button" id="btnMeusAtualiza">Atualizar</button>' +
     '<button class="btn btn-2" type="button" id="btnConta2">Minha conta</button>' +
-    '<button class="btn btn-2" type="button" data-descad="1">Não quero mais receber</button>' +
+    /* p449: era "Não quero mais receber". Agora a Ajuda resolve tudo o que
+       ela precisa de um pedido, e quem quer sair da lista acha isso na
+       página de privacidade, que é o lugar certo. */
+    '<button class="btn btn-2" type="button" data-ajuda="1">Ajuda com o pedido</button>' +
     '<button class="btn btn-full" type="button" data-fecha>Fechar</button>';
   /* p428: aqui não se pede nada. Quem pede é a abertura da tela e o
      "Atualizar". Era esta linha que virava rodízio. */
@@ -8878,7 +9093,7 @@ document.addEventListener('click', function(ev){
     if (ev.target.closest('[data-zoom-fecha]')) { fechaZoom(); return; }
     if (ev.target.closest('.pfoto[data-zoom]')) { abreZoom(); return; }
   }
-  var t = ev.target.closest ? ev.target.closest('[data-p],[data-fecha],[data-v],[data-a],[data-q],[data-cq],[data-crm],[data-g],[data-ent],[data-cupom-on],[data-cupom-off],[data-info],[data-zap],[data-zap-ped],[data-rastreio],[data-cancela],[data-conferir],[data-acomp],[data-pagar],[data-end-pick],[data-pf],[data-sem],[data-gratis],[data-tam],[data-cor],[data-limpa],[data-priv],[data-descad],[data-qrloja],[data-chama],[data-fav],[data-rapida],[data-recompra],[data-recibo],[data-imprime],[data-volta],[data-retirar-ok],[data-comparar],[data-fav-link],[data-jogo-add],[data-nota],[data-nota-dar],[data-sat],[data-nov-fecha],[data-novidades],[data-ler-letra],[data-ler-contraste],[data-ler-fecha],[data-fala],[data-ouvir],[data-foto-n],[data-bot],[data-bot-q],[data-bot-envia]') : null;
+  var t = ev.target.closest ? ev.target.closest('[data-p],[data-fecha],[data-v],[data-a],[data-q],[data-cq],[data-crm],[data-g],[data-ent],[data-cupom-on],[data-cupom-off],[data-info],[data-zap],[data-zap-ped],[data-rastreio],[data-cancela],[data-conferir],[data-acomp],[data-pagar],[data-end-pick],[data-pf],[data-sem],[data-gratis],[data-tam],[data-cor],[data-limpa],[data-priv],[data-descad],[data-qrloja],[data-chama],[data-fav],[data-rapida],[data-recompra],[data-recibo],[data-imprime],[data-volta],[data-retirar-ok],[data-comparar],[data-fav-link],[data-jogo-add],[data-nota],[data-nota-dar],[data-sat],[data-nov-fecha],[data-novidades],[data-ler-letra],[data-ler-contraste],[data-ler-fecha],[data-fala],[data-ouvir],[data-foto-n],[data-bot],[data-bot-q],[data-bot-envia],[data-ajuda],[data-ajuda-pick],[data-ajuda-tipo],[data-ajuda-envia],[data-esquece]') : null;
 
   if (ev.target.id === 'scrim' || (t && t.hasAttribute('data-fecha'))) { fechaTudo(); return; }
   if (!t) return;
@@ -8928,6 +9143,33 @@ document.addEventListener('click', function(ev){
 
   if (t.hasAttribute('data-priv')) { desenhaPrivacidade(); return; }
   if (t.hasAttribute('data-descad')) { descadastra(); return; }
+
+  /* p449: Ajuda com o pedido */
+  if (t.hasAttribute('data-ajuda')) { abreAjuda(t.getAttribute('data-ajuda')); return; }
+  if (t.hasAttribute('data-ajuda-pick')) { abreAjuda(t.getAttribute('data-ajuda-pick')); return; }
+  if (t.hasAttribute('data-ajuda-tipo')) {
+    var ajT = String(t.getAttribute('data-ajuda-tipo') || '');
+    if (ajT === 'cancelar') { abreCancelamento(AJUDA_COD); return; }
+    if (ajT === 'recompra' || ajT === 'recomprar') { fechaTudo(); compraDeNovo(AJUDA_COD); return; }
+    if (ajT === 'devolver' || ajT === 'outros') { ajudaTexto(ajT); return; }
+    return;
+  }
+  if (t.hasAttribute('data-ajuda-envia')) { mandaAjuda(String(t.getAttribute('data-ajuda-envia') || '')); return; }
+
+  /* p449: apagar da lista em dois toques */
+  if (t.hasAttribute('data-esquece')) {
+    var esqCod = String(t.getAttribute('data-esquece') || '').trim();
+    var agoraEsq = (new Date()).getTime();
+    if (ESQUECE_PEDE !== esqCod || agoraEsq - ESQUECE_EM > 5000) {
+      ESQUECE_PEDE = esqCod; ESQUECE_EM = agoraEsq;
+      t.textContent = 'Toque de novo para apagar';
+      toast('Toque de novo para apagar o pedido ' + esqCod + ' da sua lista.');
+      return;
+    }
+    ESQUECE_PEDE = ''; ESQUECE_EM = 0;
+    esquecePedido(esqCod);
+    return;
+  }
   if (t.hasAttribute('data-qrloja')) { docCartaoLoja(); return; }
   if (t.hasAttribute('data-chama')) { esperaChamaPede(t.getAttribute('data-chama')); return; }
 
@@ -9217,6 +9459,7 @@ document.addEventListener('click', function(ev){
     return;
   }
   if (el.id === 'tpContinuar') { continuaPagamento(); return; }
+  if (el.id === 'tpDesisti') { desistiCompra(); return; }
   if (el.id === 'tpOutro') { fazerOutroPedido(); return; }
   if (el.id === 'tpVerPedido') { fechaTelaPgto(); desenhaMeus(); abreJanela('#jMeus'); return; }
   if (el.id === 'tpConfere') { confereTelaPgto(); return; }
@@ -9979,6 +10222,260 @@ function desenhaPrivacidade(){
   abreJanela('#jPriv');
 }
 
+/* ---------- p449: o que a cliente apagou e o que ela desistiu ---------- */
+/* Dois caderninhos no aparelho: o pedido que ela mandou apagar da lista e o
+   pagamento que ela largou. Nada aqui apaga nada na central: o atelie
+   continua com o pedido dele. */
+var ESCONDE = leJSON('bb_loja_esconde', []);
+if (!Array.isArray(ESCONDE)) ESCONDE = [];
+var DESISTI = leJSON('bb_loja_desisti', []);
+if (!Array.isArray(DESISTI)) DESISTI = [];
+var ESQUECE_PEDE = '', ESQUECE_EM = 0;
+var AJUDA_COD = '';
+
+function esquecePedido(cod){
+  cod = String(cod || '').trim();
+  if (!cod) return;
+  MEUS.lista = (MEUS.lista || []).filter(function(x){ return String(x.codigo) !== cod; });
+  salvaJSON('bb_loja_pedidos', MEUS);
+  if (ESCONDE.indexOf(cod) < 0) ESCONDE.push(cod);
+  ESCONDE = ESCONDE.slice(-80);
+  salvaJSON('bb_loja_esconde', ESCONDE);
+  PEDIDOS_SERV = (PEDIDOS_SERV || []).filter(function(x){ return String(x.codigo) !== cod; });
+  desenhaMeus();
+  toast('Pedido apagado da sua lista.');
+}
+
+/* p449: desistir da compra. Para a conferencia na hora, tira o pedido da
+   lista e avisa a central. Se ela pagar depois, a central volta a dizer que
+   o pedido foi pago e ele reaparece: nada se perde. */
+function desistiCompra(){
+  var cod = '';
+  try { cod = String(TP.codigo || (PEDIDO && PEDIDO.codigo) || '').trim(); } catch (e) { cod = ''; }
+  if (TP_VIGIA) { clearInterval(TP_VIGIA); TP_VIGIA = 0; }
+  paraTelaPgto();
+  limpaPendente();
+  if (cod) {
+    if (DESISTI.indexOf(cod) < 0) DESISTI.push(cod);
+    DESISTI = DESISTI.slice(-40);
+    salvaJSON('bb_loja_desisti', DESISTI);
+    PEDIDOS_SERV = (PEDIDOS_SERV || []).filter(function(x){ return String(x.codigo) !== cod; });
+    MEUS.lista = (MEUS.lista || []).filter(function(x){ return String(x.codigo) !== cod; });
+    salvaJSON('bb_loja_pedidos', MEUS);
+    try {
+      mandaCentral('desistiPedido', { codigo: cod, cpf: cpfConta(),
+        sessao: CONTA.sessao || '' }).then(function(){}, function(){});
+    } catch (eD) {}
+  }
+  PEDIDO = null;
+  try { desenhaMeus(); } catch (eM) {}
+  toast('Tudo bem. Não vamos mais procurar esse pagamento, e o pedido saiu da sua lista.');
+}
+
+/* ---------- p449: Ajuda com o pedido ---------- */
+function abreAjuda(v){
+  var cod = String(v || '').trim();
+  if (!cod || cod === '1') {
+    AJUDA_COD = '';
+    desenhaAjudaEscolhe();
+    abreJanela('#jRastro');
+    return;
+  }
+  AJUDA_COD = cod;
+  desenhaAjuda(cod);
+  abreJanela('#jRastro');
+}
+
+function desenhaAjudaEscolhe(){
+  var t = $('#jRastroTit'), c = $('#jRastroCorpo'), p = $('#jRastroPe');
+  if (t) t.textContent = 'Ajuda com o pedido';
+  var lista = listaMeus();
+  var h = '<p class="aj-diz">De qual pedido você precisa? Toque no número.</p>';
+  if (!lista.length) {
+    h += '<p class="obs-p">Nenhum pedido nesta conta ainda.</p>';
+  } else {
+    lista.slice(0, 12).forEach(function (o) {
+      h += '<button class="btn btn-2 btn-full" style="margin-top:8px" type="button" data-ajuda-pick="' +
+        esc(o.codigo) + '">' + esc(o.codigo) + ' · ' + esc(dataBR(o.data)) + ' · ' + BRL(o.total) + '</button>';
+    });
+  }
+  h += '<p class="obs-p" style="margin-top:16px">Não achou? Fale com o ateliê no WhatsApp que a gente resolve.</p>';
+  if (c) c.innerHTML = h;
+  if (p) p.innerHTML = '<button class="btn btn-2" type="button" data-fecha>Fechar</button>' +
+    zapAviso('Oi! Preciso de ajuda com um pedido.');
+}
+
+function pagamentoDe(o){
+  var est = pagoDe(o);
+  if (est === 'ok') return 'Pago' + (String(o.mpMeio || '') ? ' · ' + String(o.mpMeio) : '');
+  if (est === 'parte') return 'Pago em parte';
+  return 'Aguardando o pagamento';
+}
+
+function enderecoDoPedido(o){
+  var p = [];
+  var rua = String(o.endereco || '').trim();
+  if (rua) p.push(rua);
+  var bai = String(o.bairro || '').trim();
+  if (bai) p.push(bai);
+  var cid = String(o.cidade || '').trim();
+  var uf = String(o.uf || '').trim();
+  if (cid || uf) p.push(cid + (uf ? '/' + uf : ''));
+  var cep = soDigitos(o.cep || '');
+  if (cep) p.push('CEP ' + cep);
+  return p.join(' · ');
+}
+
+/* p450: o nome da etapa que a cliente já conhece, o mesmo da trilha */
+function nomeEtapaLoja(k){
+  var achou = '';
+  try {
+    ETAPAS_LOJA.forEach(function(e){ if (String(e.k) === String(k)) achou = e.n; });
+  } catch (e) { achou = ''; }
+  return achou || String(k || '');
+}
+
+function desenhaAjuda(cod){
+  var o = achaMeuPedido(cod);
+  var t = $('#jRastroTit'), c = $('#jRastroCorpo'), p = $('#jRastroPe');
+  if (!o) {
+    if (c) c.innerHTML = '<div class="aviso-api">Não achei esse pedido. Ele pode ter sido apagado da lista.</div>';
+    if (p) p.innerHTML = '<button class="btn btn-full" type="button" data-fecha>Fechar</button>';
+    return;
+  }
+  if (t) t.textContent = 'Pedido ' + cod;
+  var h = '<p class="aj-diz">Tudo o que a gente sabe deste pedido está aqui. Escolha abaixo o que você precisa.</p>' +
+    '<h3 class="aj-topo">Pedido ' + esc(cod) + '</h3>' +
+    '<div class="aj-lin"><span>Feito em</span><b>' + esc(dataBR(o.data)) + '</b></div>' +
+    '<div class="aj-lin"><span>Situação</span><b>' + esc(situacaoDe(o)) + '</b></div>' +
+    '<div class="aj-lin"><span>Pagamento</span><b>' + esc(pagamentoDe(o)) + '</b></div>';
+  var its = o.itens || [];
+  if (its.length) {
+    h += '<div class="aj-lin" style="border:0;padding-bottom:0"><span>O que você levou</span><b></b></div><ul class="aj-it">';
+    its.forEach(function (it) {
+      h += '<li><span>' + esc(it.qtd + '× ' + it.peca +
+        (String(it.variacao || '') ? ' · ' + it.variacao : '')) + '</span><b>' + BRL(it.total) + '</b></li>';
+    });
+    h += '</ul>';
+  }
+  h += '<div class="aj-lin" style="border:0"><span>Total</span><b>' + BRL(o.total) + '</b></div>';
+  var end = enderecoDoPedido(o);
+  /* p450: a central grava "retirada" em minúscula. Comparar com maiúscula
+     nunca casava, e a cliente lia "Entrega" num pedido de retirada. */
+  var ehRet = String(o.entrega || '').toLowerCase() === 'retirada';
+  h += '<div class="aj-lin"><span>Entrega</span><b>' +
+    esc(ehRet ? 'Retirada no ateliê' : (end || 'Entrega')) + '</b></div>';
+  if (String(o.prazo || '').trim()) {
+    h += '<div class="aj-lin"><span>Prazo combinado</span><b>' + esc(o.prazo) + '</b></div>';
+  }
+  if (String(o.contato || '').trim()) {
+    h += '<div class="aj-lin"><span>Contato do pedido</span><b>' + esc(o.contato) + '</b></div>';
+  }
+  if (String(o.rastreio || '').trim()) {
+    h += '<div class="aj-lin"><span>Rastreio</span><b>' + esc(o.rastreio) +
+      (String(o.transportadora || '') ? ' · ' + esc(o.transportadora) : '') + '</b></div>';
+  }
+  /* p450: o andamento inteiro. Era o que ela mais perguntava no WhatsApp. */
+  var psAjuda = Array.isArray(o.passos) ? o.passos : [];
+  if (psAjuda.length) {
+    h += '<h3 class="aj-topo">O que já aconteceu</h3><ul class="aj-it">';
+    psAjuda.slice(-8).forEach(function (x) {
+      h += '<li><span>' + esc(nomeEtapaLoja(x.etapa)) + '</span><b>' +
+        esc(x.data ? dataBR(x.data) : '') + '</b></li>';
+    });
+    h += '</ul>';
+  }
+  if (String(o.cancelamento || '') === 'devolucao') {
+    h += '<p class="meu-aviso"><b>Devolução pedida.</b> O ateliê já sabe e vai falar com você.</p>';
+  } else if (String(o.cancelamento || '') === 'pedido') {
+    h += '<p class="meu-aviso"><b>Cancelamento pedido.</b> O ateliê confere e devolve o valor.</p>';
+  }
+  h += '<div class="aj-op">' +
+    '<button class="btn btn-2 btn-full" type="button" data-ajuda-tipo="cancelar">Cancelar o pedido</button>' +
+    '<button class="btn btn-2 btn-full" type="button" data-ajuda-tipo="devolver">Devolver o pedido</button>' +
+    '<button class="btn btn-2 btn-full" type="button" data-ajuda-tipo="recomprar">Comprar de novo</button>' +
+    '<button class="btn btn-2 btn-full" type="button" data-ajuda-tipo="outros">Outros assuntos</button>' +
+    '</div>' +
+    '<p class="obs-p" style="margin-top:12px">O ateliê recebe este pedido por e-mail e no WhatsApp, com tudo o que está aqui, ' +
+    'e fala com você pelo número da sua conta.</p>';
+  if (c) c.innerHTML = h;
+  if (p) p.innerHTML = '<button class="btn btn-2" type="button" data-ajuda="1">Outro pedido</button>' +
+    '<button class="btn btn-full" type="button" data-fecha>Fechar</button>';
+}
+
+/* devolver e outros precisam de uma frase dela: o atelie nao adivinha */
+function ajudaTexto(tipo){
+  var cod = AJUDA_COD;
+  var o = achaMeuPedido(cod);
+  var t = $('#jRastroTit'), c = $('#jRastroCorpo'), p = $('#jRastroPe');
+  if (!o) return;
+  if (t) t.textContent = tipo === 'devolver' ? 'Devolver o pedido' : 'Outros assuntos';
+  var h = '<p class="aj-diz">' +
+    (tipo === 'devolver'
+      ? 'Conte o que aconteceu com a peça. Quanto mais detalhe, mais rápido o ateliê resolve.'
+      : 'Escreva o que você precisa. O ateliê lê tudo.') + '</p>' +
+    '<div class="aj-lin"><span>Pedido</span><b>' + esc(cod) + '</b></div>' +
+    '<label class="lbl" for="ajTexto" style="margin-top:12px">' +
+      (tipo === 'devolver' ? 'O que aconteceu' : 'O que você precisa') + '</label>' +
+    '<textarea class="campo" id="ajTexto" rows="5" maxlength="600" ' +
+      'placeholder="' + (tipo === 'devolver'
+        ? 'A peça chegou com um furo na barra.'
+        : 'Quero trocar o tamanho.') + '"></textarea>' +
+    '<p class="obs-p">Vai junto: o seu nome, o seu WhatsApp, o número do pedido e o que você levou. Você não precisa escrever nada disso.</p>' +
+    '<div id="ajAviso" aria-live="polite"></div>';
+  if (c) c.innerHTML = h;
+  if (p) p.innerHTML = '<button class="btn btn-2" type="button" data-ajuda="' + esc(cod) + '">Voltar</button>' +
+    '<button class="btn" type="button" style="flex:1" data-ajuda-envia="' + esc(tipo) + '">Enviar para o ateliê</button>';
+}
+
+function mandaAjuda(tipo){
+  var cod = AJUDA_COD;
+  var o = achaMeuPedido(cod);
+  if (!o) return;
+  var txt = String(val('ajTexto') || '').trim();
+  if (txt.length < 4) {
+    toast('Escreva uma frase para o ateliê.');
+    var el = $('#ajTexto'); if (el) { try { el.focus(); } catch (e) {} }
+    return;
+  }
+  var bt = document.querySelector('[data-ajuda-envia]');
+  if (bt) { bt.disabled = true; bt.textContent = 'Enviando…'; }
+  var av = $('#ajAviso');
+  var recado = 'Olá! Sobre o pedido ' + cod + ' (' + String(o.itens || []).map(function (it) {
+    return it.qtd + 'x ' + it.peca;
+  }).join(', ') + '): ' + txt;
+  var zap = String(CFG.whats || '').replace(/\D/g, '');
+  var link = zap ? 'https://wa.me/' + zap + '?text=' + encodeURIComponent(recado) : '';
+  mandaCentral('pedeAjuda', {
+    codigo: cod, tipo: tipo, texto: txt,
+    nome: CONTA.nome || '', zap: contaAtual(), cpf: cpfConta(),
+    sessao: CONTA.sessao || ''
+  }).then(function (r) {
+    var enviou = !!(r && r.ok);
+    /* p450: se este aparelho não tem o número do ateliê, vale o que a
+       central devolveu — o link do WhatsApp não pode sair vazio */
+    if (!zap && r && r.wa) link = 'https://wa.me/' + String(r.wa).replace(/\D/g, '') +
+      '?text=' + encodeURIComponent(recado);
+    var c = $('#jRastroCorpo'), p = $('#jRastroPe');
+    if (c) c.innerHTML =
+      '<div class="aj-ok">O ateliê já recebeu o seu pedido.</div>' +
+      '<p class="aj-diz" style="margin-top:10px">' +
+        (enviou ? 'Mandamos por e-mail para o ateliê com todos os dados deste pedido. '
+                : 'A central não respondeu agora, então mande a mensagem pelo WhatsApp: ela já vai escrita. ') +
+        'Se quiser adiantar, é só tocar no botão verde: a mensagem já vai pronta.</p>' +
+      '<div class="aj-lin"><span>Pedido</span><b>' + esc(cod) + '</b></div>' +
+      '<div class="aj-lin"><span>Assunto</span><b>' + esc(tipo === 'devolver' ? 'Devolução' : 'Outro assunto') + '</b></div>';
+    if (p) p.innerHTML = (link ? '<a class="btn btn-zap" style="flex:1" href="' + link +
+      '" target="_blank" rel="noopener">Mandar no WhatsApp</a>' : '') +
+      '<button class="btn btn-2" type="button" data-fecha>Fechar</button>';
+    if (enviou) toast('O ateliê recebeu o seu pedido.');
+  }).catch(function () {
+    if (av) av.innerHTML = '<div class="aviso-api" style="margin-top:10px">Não deu para falar com a central. ' +
+      (link ? 'Use o botão do WhatsApp.' : 'Tente de novo daqui a pouco.') + '</div>';
+    if (bt) { bt.disabled = false; bt.textContent = 'Enviar para o ateliê'; }
+  });
+}
+
 /* ---------- 20: sair da lista ---------- */
 function descadastra(){
   var c = $('#jPrivCorpo');
@@ -9986,9 +10483,15 @@ function descadastra(){
   var feh = '<button class="btn btn-full" type="button" data-fecha>Fechar</button>';
   abreJanela('#jPriv');
   if (!logada()) {
+    /* p449: a conta pode estar no aparelho com o acesso vencido. Nesse caso
+       a loja pede so o PIN, com o CPF ou o WhatsApp ja escrito. */
+    var temAPessoa = !!contaAtual();
     if (c) c.innerHTML = '<p class="priv-topo">Não quero mais receber</p>' +
-      '<p class="info-p">Entre na sua conta primeiro. Assim a gente sabe qual cadastro apagar.</p>';
-    if (p) p.innerHTML = '<button class="btn btn-2" type="button" id="btnConta3">Entrar na minha conta</button>' + feh;
+      '<p class="info-p">' + (temAPessoa
+        ? 'A sua conta está aqui, mas o acesso venceu. Entre com o PIN e a gente apaga na hora.'
+        : 'Entre na sua conta primeiro. Assim a gente sabe qual cadastro apagar.') + '</p>';
+    if (p) p.innerHTML = '<button class="btn btn-2" type="button" id="btnConta3">' +
+      (temAPessoa ? 'Digitar o meu PIN' : 'Entrar na minha conta') + '</button>' + feh;
     return;
   }
   if (c) c.innerHTML = '<p class="vazio" style="padding:18px 0">Apagando…</p>';
@@ -10288,8 +10791,8 @@ function abreNota(cod){
   var o = achaMeuPedido(cod);
   if (!o) { toast('Não achei esse pedido.'); return; }
   if (!logada()) {
-    desenhaConta(); abreJanela('#jConta');
-    toast('Entre na sua conta para dar a sua nota.');
+    /* p449: nota presa a conta. Se a sessao venceu, pede o PIN na hora. */
+    pedeSessao('Entre na sua conta para dar a sua nota.');
     return;
   }
   NOTA_PED = String(cod);
@@ -10822,7 +11325,6 @@ function trocaContraste(){
 }
 
 /* ---------- comeco ---------- */
-/* ---------- começo ---------- */
 try { aplicaTema(); } catch (e) {}
 try { aplicaConforto(); } catch (e) {}
 try { ligaFala(); } catch (e) {}
