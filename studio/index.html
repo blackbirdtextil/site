@@ -1808,7 +1808,11 @@ label.chk input{width:16px;height:16px;accent-color:var(--anil);flex:none;cursor
 
     <div class="gate-liga" id="gLiga" hidden>
       <p class="gate-liga-t">Primeira vez neste computador?</p>
-      <p class="gate-liga-s">Escreva a senha do ateliê. Os dados vêm para cá e este computador passa a trabalhar junto com os outros.</p>
+      <p class="gate-liga-s">Entre com o seu usuário e senha, aqui em cima. Os dados do ateliê vêm sozinhos para cá, do jeito que estão no outro computador.</p>
+      <button type="button" class="linklike" id="gLigaMais">Tenho a senha do ateliê</button>
+    </div>
+
+    <div class="gate-liga" id="gLiga2" hidden>
       <label class="lbl" for="gLigaPass">Senha do ateliê</label>
       <input class="field" id="gLigaPass" type="password" autocomplete="current-password" spellcheck="false">
       <button class="btn btn-block" type="button" id="gLigaBtn" style="margin-top:10px">Puxar os dados do ateliê</button>
@@ -3637,7 +3641,8 @@ function cofreNaCentral() {
   try {
     if (ghTemToken()) return false;
     if (!centralLigada()) return false;
-    return !!centralSenha();
+    /* p458: a sessão do login vale tanto quanto a senha do ateliê */
+    return !!centralSenha() || !!centralSessao();
   } catch (e) { return false; }
 }
 function ghLigado() { return (ghTemToken() && ghRepoBom()) || cofreNaCentral(); }
@@ -3888,13 +3893,22 @@ function ghLapes(meus, deles) {
 function ghJunta(col, meu, dele, emMeu, emDele, lapes) {
   var cMeu = {}, cDele = {}, mortos = {}, saida = [], perdidos = [], semId = [];
   var deleManda = String(emDele || '') >= String(emMeu || '');
+  /* p458: usuário não tem id, tem o nome de entrar. Sem esta chave, a lista
+     de usuários do outro computador era descartada inteira na junção: o
+     login de lá não chegava aqui nunca. */
+  function key(o) {
+    var k = String((o && o.id) || '');
+    if (!k && col === 'usuarios') k = 'u:' + String((o && o.user) || '').toLowerCase().trim();
+    if (k === 'u:') k = '';
+    return k;
+  }
 
   (Array.isArray(meu) ? meu : []).forEach(function (x) {
-    var k = String((x && x.id) || '');
+    var k = key(x);
     if (k) cMeu[k] = x; else semId.push(x);
   });
   (Array.isArray(dele) ? dele : []).forEach(function (x) {
-    var k = String((x && x.id) || '');
+    var k = key(x);
     if (k) cDele[k] = x;
   });
   (Array.isArray(lapes) ? lapes : []).forEach(function (t) {
@@ -3906,6 +3920,10 @@ function ghJunta(col, meu, dele, emMeu, emDele, lapes) {
     var a = cMeu[k], b = cDele[k];
     if (!b) { saida.push(a); return; }
     if (JSON.stringify(a) === JSON.stringify(b)) { saida.push(a); return; }
+    /* p458: a senha de fábrica nunca passa por cima de uma senha de verdade.
+       Um computador novo nasce com o admin de fábrica; se ele enviasse antes
+       de puxar, apagaria a senha real que está no cofre. */
+    if (col === 'usuarios' && senhaFabrica(a) && !senhaFabrica(b)) { saida.push(b); return; }
     if (mortos[k]) { perdidos.push(deleManda ? b : a); return; }
     perdidos.push(deleManda ? a : b);
     saida.push(deleManda ? b : a);
@@ -4040,6 +4058,49 @@ async function centralLigaCofre() {
     try { renderTopbar(); } catch (e) {}
     if (S.view === 'conexoes') viewConexoes();
   } catch (e) { toast(e.message, 'err'); }
+}
+
+/* p458: entrar sem a senha do ateliê. O Studio manda o usuário e os dois
+   hashes que ele já calcula — a senha em si nunca sai daqui — e a central
+   confere contra usuarios.json, que mora no cofre. Deu certo: volta uma
+   sessão, o banco inteiro vem, e deste ponto em diante o login é local.
+   Quem chama é o portão de entrada, quando o usuário não existe neste
+   computador ou a senha não é a que está gravada aqui. */
+async function atelieEntraCentral(user, pass) {
+  const dito = { ok: false, erro: '', tentou: false, usuario: '', nome: '' };
+  if (!centralUrl() || !centralLigada()) {
+    dito.erro = 'Sem endereço de central neste aparelho.';
+    return dito;
+  }
+  const chave = String(user || '').toLowerCase().trim();
+  let corpo = null;
+  try {
+    corpo = {
+      usuario: chave,
+      forte: await hashPass(chave, pass),
+      simples: hashSimples('bb|' + chave + '|' + String(pass))
+    };
+  } catch (e) {
+    dito.erro = 'Não consegui preparar a senha neste navegador. Recarregue a página.';
+    return dito;
+  }
+  dito.tentou = true;
+  let r = null;
+  try { r = await centralPede('atelieEntra', corpo); }
+  catch (e) { dito.erro = (e && e.message) || 'A central não respondeu.'; return dito; }
+  if (!r || r.ok !== true) {
+    dito.erro = String((r && r.error) || 'A central não deixou entrar.');
+    return dito;
+  }
+  centralSessaoGrava(r.sessao || '');
+  if (!centralSessao()) {
+    dito.erro = 'A central respondeu sem a sessão do cofre.';
+    return dito;
+  }
+  dito.ok = true;
+  dito.usuario = String(r.usuario || chave);
+  dito.nome = String(r.nome || '');
+  return dito;
 }
 
 async function ghConfere(calado) {
@@ -5343,7 +5404,10 @@ function viewConexoes() {
       <div><label class="lbl">Ramo</label><input class="field" data-c="ghRamo" value="${esc(c.ghRamo || 'main')}" placeholder="main"></div>
     </div>
     <p class="hint">O cofre é um repositório <b style="color:inherit">privado</b> e guarda tudo: peças, pedidos, clientes, fotos. Cada coleção é um arquivo.</p>
-    <p class="hint">${cofreNaCentral() ? 'Sem chave neste aparelho, o cofre passa pela central: a chave do GitHub fica só lá, e este computador lê e grava o mesmo banco dos outros.' : 'A chave do GitHub não é obrigatória: com o endereço e a senha da central preenchidos acima, o cofre abre por ela em qualquer computador.'}</p>
+    <p class="hint">${cofreNaCentral() ? (centralSessao() && !centralSenha()
+        ? 'Este computador entrou pelo login: a central confere o usuário e o cofre abre por ela. A chave do GitHub fica só do lado de lá, e este aparelho lê e grava o mesmo banco dos outros. A senha do ateliê não é necessária; o campo acima é só para quem quiser usar a senha em vez do login.'
+        : 'Sem chave neste aparelho, o cofre passa pela central: a chave do GitHub fica só lá, e este computador lê e grava o mesmo banco dos outros.')
+      : 'A chave do GitHub não é obrigatória: com o endereço e a senha da central preenchidos acima, o cofre abre por ela em qualquer computador.'}</p>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px">
       <button class="btn btn-2" data-act="cxTesta" data-q="cofre">Testar o cofre</button>
       <button class="btn btn-sm" data-act="ghSobe">Enviar para o GitHub</button>
@@ -13465,7 +13529,7 @@ function renderAjustes() {
       <input type="file" id="arqPedidoLoja" accept=".json,application/json" hidden>
       <input type="file" id="arqXmlCompra" accept=".xml,text/xml,application/xml" hidden>`,
     usuarios: () => `
-      ${senhaFabrica(DB.usuarios.find(x => x && x.user === 'admin')) ? `<p class="hint" style="margin:0 0 10px;color:var(--carmim)"><b>A senha do admin ainda é a de fábrica.</b> Saia e entre de novo: o app pede uma senha nova.</p>` : ''}      <p class="hint" style="margin-bottom:10px">Todos os usuários são administradores. A senha fica guardada só neste aparelho — não é uma proteção de servidor.</p>
+      ${senhaFabrica(DB.usuarios.find(x => x && x.user === 'admin')) ? `<p class="hint" style="margin:0 0 10px;color:var(--carmim)"><b>A senha do admin ainda é a de fábrica.</b> Saia e entre de novo: o app pede uma senha nova.</p>` : ''}      <p class="hint" style="margin-bottom:10px">Todos os usuários são administradores. A senha fica guardada aqui e também no cofre: a central confere o login, então o mesmo usuário e a mesma senha entram em qualquer computador.</p>
       ${DB.usuarios.map(u => `<div class="hist-row" style="grid-template-columns:1fr 1fr auto">
         <div><b style="font-size:12.5px">${esc(u.nome || u.user)}</b><span style="display:block;font-size:11px;color:var(--muted)">${esc(u.user)} · ${esc(u.perfil)}</span></div>
         <div>${souAdm()
@@ -14993,6 +15057,17 @@ function centralSenhaGrava(t) {
     else localStorage.removeItem(CENTRAL_SENHA);
   } catch (e) {}
 }
+/* p458: a sessão que a central devolveu no login. Ela abre o cofre sem a
+   senha do ateliê: mora neste aparelho, como a senha da loja, e não vai
+   para o banco, para a cópia do dia nem para o site publicado. */
+var CENTRAL_SESSAO = 'blackbird.central.sessao.v1';
+function centralSessao() { try { return String(localStorage.getItem(CENTRAL_SESSAO) || ''); } catch (e) { return ''; } }
+function centralSessaoGrava(t) {
+  try {
+    if (String(t || '').trim()) localStorage.setItem(CENTRAL_SESSAO, String(t).trim());
+    else localStorage.removeItem(CENTRAL_SESSAO);
+  } catch (e) {}
+}
 function centralUrl() {
   /* o que o atelie escreveu na aba Conexoes manda; sem nada escrito, vale
      o endereco que veio dentro do app */
@@ -15567,6 +15642,9 @@ function centralPede(action, payload) {
   const corpo = { action: action, payload: payload || null };
   const senha = centralSenha();
   if (senha) corpo.token = senha;
+  /* p458: sem a senha do ateliê, a sessão do login abre os dados */
+  const sessao = centralSessao();
+  if (sessao) corpo.sessao = sessao;
   return fetch(url, {
     method: 'POST',
     redirect: 'follow',
@@ -15576,7 +15654,12 @@ function centralPede(action, payload) {
     if (!r.ok) throw new Error('A central respondeu ' + r.status + '.');
     return r.text();
   }).then(txt => {
-    try { return JSON.parse(txt); }
+    try {
+      const o = JSON.parse(txt);
+      /* p458: a sessão do cofre venceu. Sai daqui; o próximo login renova. */
+      if (o && o.ok === false && /sessao/i.test(String(o.error || ''))) centralSessaoGrava('');
+      return o;
+    }
     catch (e) { throw new Error('A central devolveu uma página em vez de dados. Confira o endereço dela na aba Conexões.'); }
   });
 }
@@ -20235,10 +20318,16 @@ function mostraEntrada() {
   if (p3) { p3.value = ''; p3.type = 'password'; }
   $$('.olho').forEach(b => { if (b.getAttribute('data-olho') !== 'gPass') { b.setAttribute('aria-pressed', 'false'); b.innerHTML = OLHO_VE; } });
   /* p451: o bloco do atelie so aparece quando este aparelho ainda nao tem
-     a base do cofre e existe um endereco de central para chamar. */
+     a base do cofre e existe um endereco de central para chamar.
+     p458: agora ele so avisa que o login traz os dados. O campo da senha do
+     atelie ficou atras do link "Tenho a senha do ateliê". */
   try {
-    const lg = $('#gLiga');
-    if (lg) lg.hidden = !(!!centralUrl() && !ghLigado());
+    const ligado = !!centralUrl() && !ghLigado();
+    const lg = $('#gLiga'), lg2 = $('#gLiga2'), mais = $('#gLigaMais');
+    if (lg) lg.hidden = !ligado;
+    if (lg2) lg2.hidden = true;
+    if (mais) mais.hidden = !ligado;
+    const diz = $('#gLigaDiz'); if (diz) { diz.textContent = ''; diz.className = 'gate-diz'; }
   } catch (e) {}
 }
 
@@ -20302,6 +20391,19 @@ document.addEventListener('click', ev => {
   ligaEsteAparelho();
 });
 
+/* p458: o campo da senha do ateliê fica escondido atrás deste link: quem
+   entra com o login não precisa dele. */
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('#gLigaMais');
+  if (!b) return;
+  ev.preventDefault();
+  const lg = $('#gLiga'), lg2 = $('#gLiga2');
+  if (lg) lg.hidden = true;
+  if (lg2) lg2.hidden = false;
+  const inp = $('#gLigaPass');
+  if (inp) { inp.value = ''; try { inp.focus(); } catch (e) {} }
+});
+
 document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('#gVolta');
   if (!b) return;
@@ -20363,43 +20465,90 @@ document.addEventListener('submit', async ev => {
     if (!user) { dizErro('Escreva o usuário.'); return; }
     if (!pass) { dizErro('Escreva a senha.'); return; }
 
-    const u = DB.usuarios.find(x => x && x.user === user.toLowerCase());
-    if (!u) {
-      dizErro('Usuário "' + user + '" não existe. O primeiro acesso é o usuário admin.');
-      return;
-    }
-
-    /* p205h (item 48): depois de varias senhas erradas, o portao espera */
-    const espera = tentaEspera(u.user);
-    if (espera > 0) {
-      const min = Math.ceil(espera / 60);
-      dizErro('Muitas senhas erradas. Espere ' + (espera >= 60 ? min + ' minuto(s)' : espera + ' segundo(s)') + ' e tente de novo.');
-      return;
-    }
-
+    const chave = user.toLowerCase();
+    let u = DB.usuarios.find(x => x && x.user === chave) || null;
     let ok = false;
-    try { ok = await confereSenha(u, pass); }
-    catch (e) { dizErro('Não consegui conferir a senha neste navegador. Recarregue a página.'); return; }
+    /* p458: entrou pela central? Então a senha de fábrica não vale mais
+       como assunto: quem entrou já escolheu a senha dele no outro
+       computador, e pedir outra aqui só criaria uma senha a mais. */
+    let viaCentral = false;
 
-    if (!ok) {
-      const seg = tentaErrou(u.user);
-      bbLog('senha errada', u.user);
-      if (seg > 0) {
-        const min = Math.ceil(seg / 60);
-        dizErro('Muitas senhas erradas. Espere ' + (seg >= 60 ? min + ' minuto(s)' : seg + ' segundo(s)') + ' e tente de novo.');
-        const p0 = $('#gPass'); if (p0) { p0.value = ''; p0.focus(); }
+    if (u) {
+      /* p205h (item 48): depois de varias senhas erradas, o portao espera */
+      const espera = tentaEspera(u.user);
+      if (espera > 0) {
+        const min = Math.ceil(espera / 60);
+        dizErro('Muitas senhas erradas. Espere ' + (espera >= 60 ? min + ' minuto(s)' : espera + ' segundo(s)') + ' e tente de novo.');
         return;
       }
-      dizErro('A senha do usuário "' + u.user + '" está errada. No primeiro acesso a senha é blackbird.');
-      const p = $('#gPass'); if (p) { p.value = ''; p.focus(); }
-      return;
+      try { ok = await confereSenha(u, pass); }
+      catch (e) { dizErro('Não consegui conferir a senha neste navegador. Recarregue a página.'); return; }
+    }
+
+    /* p458: neste computador o usuário pode não existir ainda, e a senha pode
+       ser a que foi escolhida no outro aparelho. Antes de recusar, o Studio
+       pergunta à central, que confere contra usuarios.json no cofre. Deu
+       certo: a base inteira vem para cá, com o login e o resto do jeito que
+       estavam no outro computador. */
+    if (!ok) {
+      const rotulo = btn ? btn.textContent : '';
+      if (btn) { btn.textContent = 'Buscando o ateliê…'; }
+      const v = await atelieEntraCentral(chave, pass);
+      if (btn) { btn.textContent = rotulo; }
+      if (!v.ok) {
+        const conta = (u && u.user) || chave;
+        const seg = tentaErrou(conta);
+        if (seg > 0) {
+          const min = Math.ceil(seg / 60);
+          dizErro('Muitas senhas erradas. Espere ' + (seg >= 60 ? min + ' minuto(s)' : seg + ' segundo(s)') + ' e tente de novo.');
+          const p0 = $('#gPass'); if (p0) { p0.value = ''; p0.focus(); }
+          return;
+        }
+        bbLog('senha errada', conta);
+        if (u) dizErro('A senha do usuário "' + u.user + '" está errada. ' + (v.tentou ? v.erro : ''));
+        else if (v.tentou) dizErro('O usuário "' + user + '" não existe neste computador, e o ateliê não deixou entrar. ' + v.erro);
+        else dizErro('Usuário "' + user + '" não existe neste computador. O primeiro acesso é o usuário admin, com a senha blackbird.');
+        const p = $('#gPass'); if (p) { p.value = ''; p.focus(); }
+        return;
+      }
+      /* a central deixou entrar: traz o banco e o usuário passa a existir aqui */
+      const diz = $('#gLigaDiz');
+      if (diz) { diz.textContent = 'Entrando. Os dados do ateliê estão vindo…'; diz.className = 'gate-diz'; }
+      try { await centralLigaCofre(); } catch (e) {}
+      const nomeDele = String(v.usuario || chave).toLowerCase();
+      const achado = (DB.usuarios || []).find(x => x && x.user === nomeDele);
+      if (achado) {
+        u = achado;
+      } else {
+        /* o banco não trouxe este usuário (o puxão tropeçou, por exemplo).
+           Vai buscar a linha no cofre, com os hashes, em vez de inventar
+           um usuário sem senha — inventado, ele subiria e apagaria a
+           senha de verdade no outro computador. */
+        let linha = null;
+        try {
+          const rr = await ghLe(ghArq('usuarios'));
+          if (rr && rr.texto) {
+            const jj = JSON.parse(rr.texto);
+            linha = ((jj && jj.itens) || []).find(x => x && String(x.user || '').toLowerCase() === nomeDele) || null;
+          }
+        } catch (e) { linha = null; }
+        /* sem a linha, entra com a identidade que a central confirmou, mas
+           não grava nada: o próximo login vai pela central de novo. */
+        u = linha || { user: nomeDele, nome: v.nome || nomeDele, perfil: 'admin' };
+        if (linha) { DB.usuarios = DB.usuarios || []; DB.usuarios.push(linha); try { save(); } catch (e) {} }
+      }
+      ok = true;
+      viaCentral = true;
+      try { mostraEntrada(); } catch (e) {}
     }
 
     /* primeiro acesso: a senha de fábrica não entra direto, ela pede uma nova */
-    if (senhaFabrica(u)) { mostraNova(u); return; }
+    if (!viaCentral && senhaFabrica(u)) { mostraNova(u); return; }
 
     tentaAcertou(u.user);
     entra(u, (($('#gKeep') || {}).checked) !== false);
+    /* p458: o login local também renova a chave do cofre, em silêncio */
+    if (!centralSessao()) atelieEntraCentral(u.user, pass).catch(() => {});
   } catch (e) {
     dizErro('Deu um erro ao entrar: ' + (e && e.message ? e.message : 'desconhecido') + '. Recarregue a página.');
   } finally {
