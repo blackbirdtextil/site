@@ -7947,8 +7947,16 @@ function manutMonta(){
     if (/^(data:image\/|https?:\/\/)/.test(t)) { sl.src = t; sl.hidden = false; } else { sl.hidden = true; }
     sl.setAttribute('data-pronto', '1');
   }
+  /* p454: tpNomeLoja() devolve {nome, sub}, não texto. Sem o .nome, esta
+     tela mostrava "[object Object]" no lugar do nome da loja. O subtítulo
+     fica o que já está escrito: "ateliê" sozinho é pior que a frase. */
   var no = document.getElementById('mnNome');
-  if (no) { try { no.textContent = tpNomeLoja() || 'BLACK BIRD'; } catch (e) {} }
+  if (no) {
+    var m = null;
+    try { m = tpNomeLoja(); } catch (e) { m = null; }
+    var nome = (m && typeof m === 'object') ? String(m.nome || '') : String(m || '');
+    no.textContent = nome || 'BLACK BIRD';
+  }
   var zap = document.getElementById('mnZap');
   if (zap && !zap.getAttribute('data-pronto')) {
     var l = '';
