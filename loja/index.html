@@ -7210,7 +7210,8 @@ var VOLTA_STATUS = '';
 function abreTelaPgto(cod, dados, estado, soChip){
   cod = String(cod || '').toUpperCase().replace(/[^A-Za-z0-9#\-]/g, '').slice(0, 24);
   if (!cod) return;
-  TP = { codigo: cod, dados: dados || null, estado: estado || 'conferindo', desde: (new Date()).getTime() };
+  TP = { codigo: cod, dados: dados || null, estado: estado || 'conferindo',
+    desde: (new Date()).getTime(), semPedido: false };
   /* p419: pedido que ja estava esperando nao abre tela cheia por cima da
      loja: vira o aviso do canto. A tela cheia e so para quem acabou de
      voltar do Mercado Pago. */
@@ -7422,14 +7423,36 @@ function vigiaTelaPgto(){
       }
       clearInterval(TP_VIGIA); TP_VIGIA = 0; return;
     }
-    var pedeMP = (voltas % 5 === 0);
+    /* p427: o Mercado Pago de verdade a cada 6 s (era 10 s). A cliente está
+       ali olhando a tela; a lâmpada de 2 s continua sendo o caminho barato. */
+    var pedeMP = (voltas % 3 === 0);
     if (document.hidden && !pedeMP) return;
     mandaCentral(pedeMP ? 'mpStatus' : 'checaPago', { codigo: cod }).then(function(r){
+      /* p425: "o pedido não chegou no ateliê" é outro problema, e a cliente
+         precisa saber: antes ela ficava olhando um ponto girando */
+      var semPed = !!(r && r.semPedido);
+      if (semPed !== !!TP.semPedido) { TP.semPedido = semPed; desenhaTelaPgto(); }
       if (!r || !r.pago) return;
       tpAprovado(cod);
     }, function(){});
   }, 2000);
 }
+
+/* p425: a cliente saiu para pagar no aplicativo do banco e voltou para a
+   loja. Antes, a próxima conferência só vinha na volta do relógio. Agora,
+   quando a aba volta a aparecer, a loja pergunta na hora. */
+try {
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) return;
+    if (!TP.codigo || TP.estado === 'aprovado' || TP.estado === 'espera') return;
+    /* sem recado na tela: é conferência de fundo, não um pedido da cliente */
+    var codV = TP.codigo;
+    mandaCentral('mpStatus', { codigo: codV }).then(function(r){
+      if (r && r.pago) { tpAprovado(codV); return; }
+      if (r && r.semPedido && !TP.semPedido) { TP.semPedido = true; desenhaTelaPgto(); }
+    }, function(){});
+  });
+} catch (eVis) { /* sem esse atalho, o relógio continua conferindo */ }
 
 /* a cliente toca em "conferir de novo": pergunta ao Mercado Pago na hora */
 function confereTelaPgto(){
@@ -7493,11 +7516,15 @@ function desenhaTelaPgto(){
   } else if (TP.estado === 'demorando') {
     h += '<div class="tp-ico">' + reloIco + '</div>' +
       '<h2 class="tp-t">Ainda não apareceu</h2>' +
-      '<p class="tp-p">O Mercado Pago ainda não confirmou este pagamento. No Pix, isso às vezes leva alguns minutos. ' +
-      'Se você pagou com cartão e a tela do banco disse que passou, é só esperar: a confirmação chega.</p>' +
+      '<p class="tp-p">' + (TP.semPedido
+        ? 'O Mercado Pago recebeu o seu pagamento, mas o pedido ainda não apareceu aqui no ateliê. ' +
+          'Toque em “Conferir de novo”. Se continuar assim, chame o ateliê no WhatsApp: o seu dinheiro está guardado.'
+        : 'O Mercado Pago ainda não confirmou este pagamento. No Pix, isso às vezes leva alguns minutos. ' +
+          'Se você pagou com cartão e a tela do banco disse que passou, é só esperar: a confirmação chega.') + '</p>' +
       '<div class="tp-cod">' + esc(cod) + '</div>' +
       '<p class="tp-sala">Guarde este código. Com ele você acompanha o pedido em <b>Meus pedidos</b>.</p>' +
       '<button class="btn btn-full" type="button" id="tpConfere">Conferir de novo</button>' +
+      zapAviso('Oi! Paguei o pedido ' + cod + ' e a loja ainda não mostrou o pagamento.') +
       '<button class="btn btn-2 btn-full" type="button" id="tpVolta" style="margin-top:8px">Voltar para a loja</button>';
   } else if (TP.estado === 'espera') {
     /* p420: antes de cobrar de novo, o pedido que ja existe */
