@@ -2373,14 +2373,16 @@ function bbSimResponde(action, p) {
   /* p230: na demonstração o Mercado Pago responde como se tivesse dado
      certo: nada é cobrado, mas a cliente vê o caminho inteiro do pedido. */
   if (a === 'mp') return { ok: true, simulado: true, id: 'SIM-' + String(agora).slice(0, 19).replace(/[^0-9]/g, '') };
-  if (a === 'mpStatus') return { ok: true, pago: true, status: 'approved', em: agora,
-    recibo: { codigo: String(d.codigo || '').toUpperCase(),
-      pagamento: 'SIM-' + String(agora).replace(/\D/g, '').slice(0, 10),
-      valor: num(d.total || d.valor || 0), quando: agora, meio: 'pix' } };
+  /* p444: a demonstração só diz "pago" no pedido em que a própria cliente
+     tocou em "Concluir a compra". Antes ela dizia "pago" para qualquer
+     pedido: a conferência aprovava a compra sem ninguém ter pago nada. */
+  if (a === 'mpStatus') return demoMPStatus(d, agora);
   /* p415: a pergunta de dois em dois segundos da demonstração. Aqui ninguém
      paga de verdade; o que conclui a compra é o botão. */
-  if (a === 'checaPago') return { ok: true, pago: false, codigo: String(d.codigo || ''), em: agora };
-if (a === 'mpStatus') return { ok: true, pago: false, situacao: 'aguardando', codigo: String(d.codigo || '') };
+  if (a === 'checaPago') {
+    var codCh = String(d.codigo || '').toUpperCase().replace(/[^A-Z0-9#\-]/g, '').slice(0, 24);
+    return { ok: true, pago: demoPagoLe(codCh), codigo: codCh, em: agora };
+  }
   if (a === 'mpPix') return { ok: true, simulado: true, id: 'SIM-PIX-' + String(agora).slice(0, 19).replace(/[^0-9]/g, ''),
     qr: '00020126580014BR.GOV.BCB.PIX0136pix@simulacao.blackbird520400005303986540510.005802BR5911BLACK BIRD6006CIDADE62070503***6304SIMU', valor: num(d.total), em: agora };
   if (a === 'pedidoLoja') return { ok: true, codigo: String(d.codigo || ''), em: agora };
@@ -2755,24 +2757,6 @@ function cupomdePrimeira(){
   try { desenhaCarrinho(); } catch(e){}
   toast('O cupom ' + achou.cod + ' entrou sozinho na sua sacola.');
 }
-
-/* ---------- 13: data de aniversario, so dia e mes ---------- */
-function nascBR(iso){
-  iso = String(iso || '');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
-  return iso.slice(8, 10) + '/' + iso.slice(5, 7);
-}
-function nascISO(txt){
-  txt = String(txt || '').replace(/[^0-9]/g, '');
-  if (!txt) return '';
-  var d = 0, mo = 0;
-  if (txt.length === 4) { d = Number(txt.slice(0, 2)); mo = Number(txt.slice(2, 4)); }
-  else if (txt.length === 3) { d = Number(txt.slice(0, 1)); mo = Number(txt.slice(1, 3)); }
-  else return '';
-  if (!(d >= 1 && d <= 31) || !(mo >= 1 && mo <= 12)) return '';
-  return '1900-' + (mo < 10 ? '0' + mo : mo) + '-' + (d < 10 ? '0' + d : d);
-}
-
 /* ---------- 15: indique e ganhe ---------- */
 function codIndique(){
   var ref = '';
@@ -5155,10 +5139,6 @@ function contaPresentes(){
 function temMP(){
   return !!(CFG.mpAtivo && CFG.api && CFG.api.url);
 }
-/* o link de pagamento do Mercado Pago e uma pagina pronta do atelie: nao precisa de token */
-function temLink(){
-  return /^https:\/\//i.test(String(CFG.mpLink || ''));
-}
 function textoPagamento(){
   if (temMP())
     return 'No Pix, o código aparece aqui mesmo: você paga no app do seu banco e a loja confere sozinha. No cartão, em até 12 vezes, o pagamento abre na página segura do Mercado Pago — o número do cartão é digitado lá, nunca aqui. O pedido só conta como pago quando o banco ou o Mercado Pago confirma.';
@@ -5897,86 +5877,6 @@ function novoPedido(d, pgto, extra){
    Mostra nome, CPF, zap, onde recebe, cada peca e os totais. Os dados vem
    do coleta() - por isso o CPF e o CEP voltam mascarados aqui. */
 var CONFERIR = null;
-
-function mascaraDigitos(d, ehCpf){
-  var x = String(d || '').replace(/\D/g, '');
-  if (ehCpf) {
-    x = x.slice(0, 11);
-    if (x.length !== 11) return x;
-    return x.slice(0, 3) + '.' + x.slice(3, 6) + '.' + x.slice(6, 9) + '-' + x.slice(9);
-  }
-  x = x.slice(0, 8);
-  if (x.length !== 8) return x;
-  return x.slice(0, 5) + '-' + x.slice(5);
-}
-
-function conferirItens(){
-  return montaItens(linhasDoCarrinho());
-}
-
-function desenhaConferir(){
-  var c = CONFERIR;
-  if (!c || !c.d) { desenhaCarrinho(); return; }
-  var d = c.d;
-  var lista = (LISTA_MODO === 'convidado' && LISTA);
-  var onde = lista ? enderecoDaLista(LISTA) : d.endereco;
-  var h = '<h4 class="conf-tit">Confira o seu pedido</h4>';
-
-  h += '<div class="conf-bloco">' +
-    '<div class="conf-lin"><span>Nome</span><b>' + esc(d.nome) + '</b></div>';
-  if (d.cpf) h += '<div class="conf-lin"><span>CPF</span><b>' + esc(mascaraDigitos(d.cpf, true)) + '</b></div>';
-  if (d.zap) h += '<div class="conf-lin"><span>WhatsApp</span><b>' + esc(foneBR(d.zap)) + '</b></div>';
-  if (d.email) h += '<div class="conf-lin"><span>E-mail</span><b>' + esc(d.email) + '</b></div>';
-  h += '</div>';
-
-  h += '<div class="conf-bloco">' +
-    '<div class="conf-lin"><span>' + (d.entrega === 'Entrega' ? 'Entregar em' : 'Retirar') + '</span>' +
-    '<b>' + esc(d.entrega === 'Entrega' ? (onde || 'endereço não informado') : 'no ateliê') + '</b></div>';
-  if (lista) h += '<div class="conf-lin"><span>Presente para</span><b>' + esc(LISTA.n) + '</b></div>';
-  if (d.obs) h += '<div class="conf-lin"><span>Recado</span><b>' + esc(d.obs) + '</b></div>';
-  h += '</div>';
-
-  var it = conferirItens();
-  h += '<div class="conf-bloco">';
-  it.forEach(function(i){
-    var det = [i.variacao].concat(i.extras || []).filter(Boolean).join(', ');
-    h += '<div class="conf-item"><span>' + i.qtd + 'x ' + esc(i.peca) +
-      (det ? '<small>' + esc(det) + '</small>' : '') +
-      '</span><b>' + BRL((Number(i.unit) || 0) * (Number(i.qtd) || 1)) + '</b></div>';
-  });
-  h += '<div class="conf-lin" style="margin-top:9px"><span>Subtotal</span><b>' + BRL(subtotal()) + '</b></div>';
-  if (desconto() > 0) {
-    h += '<div class="conf-lin"><span>Cupom ' + esc(cupomAtivo().cod) + '</span><b style="color:var(--ok)">− ' + BRL(desconto()) + '</b></div>';
-  }
-  if (lista) {
-    var fg = freteGrupo(LISTA);
-    h += '<div class="conf-lin"><span>Frete do grupo</span><b>' + (fg > 0 ? BRL(fg) : 'Grátis') + '</b></div>';
-    h += '<div class="conf-lin"><span><b>Sua parte do frete</b></span><b>' + (frete() > 0 ? BRL(frete()) : 'Grátis') + '</b></div>';
-    if (fg > 0) h += '<div class="conf-lin"><span style="color:var(--ink2);font-size:15px">Frete dividido na proporção do valor que cada um dá</span><span></span></div>';
-  } else {
-    h += '<div class="conf-lin"><span>Frete</span><b>' + (d.entrega === 'Entrega' ? (frete() > 0 ? BRL(frete()) : 'Grátis') : '—') + '</b></div>';
-  }
-  if (jogoDescontoValor() > 0)
-    h += '<div class="conf-lin"><span>Jogo completo (' + pctJogo() + '% de desconto)</span><b>-' + BRL(jogoDescontoValor()) + '</b></div>';
-  if (presenteValor() > 0)
-    h += '<div class="conf-lin"><span>Embrulho de presente</span><b>' + BRL(presenteValor()) + '</b></div>';
-  h += '<div class="conf-lin conf-tot"><span>Total</span><b>' + BRL(totalLoja()) + '</b></div>';
-  h += '</div>';
-
-  h += '<p class="conf-pe">Ao confirmar, o pagamento abre. ' +
-    'No Pix, o código aparece na tela na hora. ' +
-    'No cartão, a página segura do Mercado Pago abre em outra aba. ' +
-    'A peça sai do estoque quando o pagamento é confirmado.' + '</p>';
-
-  $('#jCarrCorpo').innerHTML = h;
-  document.getElementById('jCarrTit').textContent = 'Confira o seu pedido';
-
-  $('#jCarrPe').innerHTML =
-    '<button class="btn btn-2" type="button" id="btnConfVolta">Voltar e corrigir</button>' +
-    '<button class="btn" type="button" id="btnConfirma" style="flex:1">Confirmar e pagar ' +
-    BRL(totalLoja()) + '</button>';
-}
-
 /* p252s: a aba do Mercado Pago tem de nascer no mesmo toque do botao.
    Depois de uma espera (a conferencia do estoque, por exemplo) o navegador
    nao deixa mais abrir aba, e era por isso que a janela do pagamento nunca
@@ -6677,8 +6577,64 @@ function comprovanteHTML(rec, cls){
     (meio ? ' · ' + esc(meio) : '') + '</div>';
 }
 
+/* p444: a regra do "pago", num lugar so --------------------------------
+   Um pedido so aparece como pago com a resposta de verdade da central:
+   pago, nao recusada, e o codigo batendo. Resposta vazia, erro de rede ou
+   resposta de outro pedido sao "ainda nao sei", nunca "pago". Antes cada
+   tela decidia sozinha, e uma conferencia que falhava podia terminar com o
+   pedido marcado como pago. */
+function respostaPaga(r, cod){
+  if (!r || r.pago !== true) return false;
+  var meu = String(cod || '').toUpperCase().replace(/[^A-Z0-9#\-]/g, '').slice(0, 24);
+  var dele = String(r.codigo || '').toUpperCase().replace(/[^A-Z0-9#\-]/g, '').slice(0, 24);
+  if (!meu) return false;
+  /* a central que nomeia este pedido como pago vale, mesmo quando a acao
+     que a gente pediu nao deu certo (por exemplo: reabrir um pedido que ja
+     esta pago). O que nao vale e resposta de outro pedido, ou resposta sem
+     codigo que tambem nao disse que deu certo. */
+  if (dele === meu) return true;
+  if (dele) return false;
+  /* p445: sem código no recibo, só vale se a central disse "deu certo".
+     Antes, qualquer resposta com pago:true e sem código passava — inclusive
+     uma resposta truncada que não disse que tinha dado certo. */
+  return r.ok === true;
+}
+
+/* p444: a demonstracao nao inventa pagamento. Ela guarda, no aparelho, so
+   os pedidos em que a cliente tocou no botao "Concluir a compra" - que e o
+   botao que a propria demonstracao mostra. Todo o resto continua "ainda
+   nao apareceu". */
+function demoPagoGrava(codigo, total){
+  var cod = String(codigo || '').toUpperCase().replace(/[^A-Z0-9#\-]/g, '').slice(0, 24);
+  if (!cod) return false;
+  var lista = bbSimLe('bb_loja_pagos', {});
+  if (!lista || typeof lista !== 'object') lista = {};
+  var agora = new Date().toISOString();
+  lista[cod] = { em: agora, total: Number(total) || 0,
+    id: 'SIM' + String(new Date().getTime()).slice(-9) };
+  bbSimGrava('bb_loja_pagos', lista);
+  return true;
+}
+function demoPagoLe(codigo){
+  var cod = String(codigo || '').toUpperCase().replace(/[^A-Z0-9#\-]/g, '').slice(0, 24);
+  if (!cod) return false;
+  var lista = bbSimLe('bb_loja_pagos', {});
+  return !!(lista && typeof lista === 'object' && lista[cod]);
+}
+function demoMPStatus(d, agora){
+  var cod = String((d && d.codigo) || '').toUpperCase().replace(/[^A-Z0-9#\-]/g, '').slice(0, 24);
+  if (!demoPagoLe(cod)) {
+    return { ok: true, pago: false, situacao: 'aguardando', codigo: cod };
+  }
+  var pg = bbSimLe('bb_loja_pagos', {})[cod] || {};
+  return { ok: true, pago: true, situacao: 'approved', status: 'approved', codigo: cod, em: agora,
+    recibo: { codigo: cod, pagamento: String(pg.id || ''),
+      valor: Number(pg.total) || 0, quando: String(pg.em || agora), meio: 'pix' } };
+}
+
 function pagoAchado(r){
   if (!PEDIDO) return;
+  if (!respostaPaga(r, PEDIDO.codigo)) return;
   guardaRecibo(r);
   PEDIDO.mpStatus = 'approved';
   PEDIDO.pagamento = 'recebido';
@@ -6718,20 +6674,20 @@ function vigiaPago(){
     if (escondida && !pedeMP) return;
     if (pedeMP) {
       mandaCentral('mpStatus', { codigo: cod }).then(function(r){
-        if (!r || !r.ok || !r.pago) return;
+        if (!respostaPaga(r, cod)) return;
         if (!PEDIDO || PEDIDO.codigo !== cod) return;
         pagoAchado(r);
       }, function(){});
       return;
     }
     mandaCentral('checaPago', { codigo: cod }).then(function(r){
-      if (!r || !r.pago) return;
+      if (!respostaPaga(r, cod)) return;
       if (!PEDIDO || PEDIDO.codigo !== cod) return;
       /* p436: a lâmpada sem comprovante ainda não prova o pagamento; a
          pergunta de verdade ao Mercado Pago traz o número. */
       if (!r.recibo) {
         mandaCentral('mpStatus', { codigo: cod }).then(function(r2){
-          if (r2 && r2.pago && PEDIDO && PEDIDO.codigo === cod) pagoAchado(r2);
+          if (respostaPaga(r2, cod) && PEDIDO && PEDIDO.codigo === cod) pagoAchado(r2);
         }, function(){});
         return;
       }
@@ -6882,13 +6838,6 @@ try {
   document.addEventListener('visibilitychange', function(){ if (!document.hidden) conferePendenteAgora(); });
   window.addEventListener('focus', function(){ conferePendenteAgora(); });
 } catch (e) {}
-
-/* o pedido pelo link: a conta fica no Mercado Pago, o pedido fica aqui */
-function vaiLink(d){
-  PEDIDO = novoPedido(d, 'Link do Mercado Pago');
-  desenhaPago();
-  abreJanela('#jPago');
-}
 /* p410: o motivo escrito pelo Mercado Pago, à vista de todos. A cliente lê
    a frase calma; quem cuida do ateliê abre "Detalhes técnicos", copia a
    linha e manda para o suporte, sem precisar do console do navegador. */
@@ -7450,7 +7399,7 @@ function reabreDeVerdade(){
       REABRE_ABRINDO = false;
       if (bt) { bt.disabled = false; bt.textContent = 'Abrir o pagamento'; }
       if (!r) { toast('Não deu para conferir agora. Tente de novo em instantes.'); return; }
-      if (r.pago) {
+      if (respostaPaga(r, cod)) {
         mudaPago(cod, true);
         try { desenhaMeus(); } catch (e) {}
         fechaTudo();
@@ -7774,7 +7723,7 @@ function vigiaTelaPgto(){
          precisa saber: antes ela ficava olhando um ponto girando */
       var semPed = !!(r && r.semPedido);
       if (semPed !== !!TP.semPedido) { TP.semPedido = semPed; desenhaTelaPgto(); }
-      if (!r || !r.pago) return;
+      if (!respostaPaga(r, cod)) return;
       tpAprovado(cod, r);
     }, function(){});
   }, 2000);
@@ -7790,7 +7739,7 @@ try {
     /* sem recado na tela: é conferência de fundo, não um pedido da cliente */
     var codV = TP.codigo;
     mandaCentral('mpStatus', { codigo: codV }).then(function(r){
-      if (r && r.pago) { tpAprovado(codV, r); return; }
+      if (respostaPaga(r, codV)) { tpAprovado(codV, r); return; }
       if (r && r.semPedido && !TP.semPedido) { TP.semPedido = true; desenhaTelaPgto(); }
     }, function(){});
   });
@@ -7802,9 +7751,9 @@ function confereTelaPgto(){
   if (!cod) return;
   toast('Conferindo no Mercado Pago…');
   mandaCentral('mpStatus', { codigo: cod }).then(function(r){
-    if (r && r.pago) { tpAprovado(cod, r); return; }
+    if (respostaPaga(r, cod)) { tpAprovado(cod, r); return; }
     toast((r && r.alerta) || 'O Mercado Pago ainda não confirmou este pagamento.');
-  }, function(){ toast('Não deu para falar com o ateliê agora.'); });
+  }, function(){ toast('Não deu para falar com o ateliê agora. O pagamento continua sem confirmação: toque em "Conferir de novo".'); });
 }
 
 /* p422: o nome e o recado que estao no alto da loja, para o cartao do
@@ -7928,7 +7877,7 @@ function confereCodigo(cod){
      esperar os dois segundos, e sem acreditar so na barra de endereco */
   if (VOLTA_STATUS === 'approved') {
     mandaCentral('mpStatus', { codigo: cod }).then(function(r){
-      if (r && r.pago) tpAprovado(cod);
+      if (respostaPaga(r, cod)) tpAprovado(cod);
     }, function(){});
   }
 }
@@ -8144,7 +8093,7 @@ function conferePagamentoAgora(){
     PEDIDO.pagamento = 'recebido';
     limpaPendente();
     fim();
-  }).catch(function(){ toast('Não deu para falar com o ateliê agora.'); });
+  }).catch(function(){ toast('Não deu para falar com o ateliê agora. O pagamento continua sem confirmação: toque em "Conferir o pagamento" de novo.'); });
 }
 
 /* ---------- meus pedidos ---------- */
@@ -9013,7 +8962,7 @@ document.addEventListener('click', function(ev){
     mandaCentral('mpStatus', { codigo: cc }).then(function(r){
       t.disabled = false;
       t.textContent = rotC;
-      if (r && r.ok && r.pago) {
+      if (respostaPaga(r, cc)) {
         mudaPago(cc, true);
         var pendCc = lePendente();
         if (pendCc && pendCc.codigo === cc) limpaPendente();
@@ -9025,7 +8974,7 @@ document.addEventListener('click', function(ev){
     }).catch(function(){
       t.disabled = false;
       t.textContent = rotC;
-      toast('Não deu para conferir agora. Tente de novo em instantes.');
+      toast('Não deu para conferir agora. O pagamento continua sem confirmação: tente de novo em instantes.');
     });
     return;
   }
@@ -9408,6 +9357,8 @@ document.addEventListener('click', function(ev){
        este botao nao existe. */
     if (!BB_SIM) { return; }
     if (!PEDIDO) { return; }
+    /* p444: este toque é a prova de pagamento da demonstração */
+    demoPagoGrava(PEDIDO.codigo, PEDIDO.total);
     PEDIDO.pagamento = 'recebido';
     PEDIDO.mpStatus = 'approved';
     fechaPedido();
@@ -9515,7 +9466,7 @@ document.addEventListener('click', function(ev){
     };
 
     mandaCentral('mpStatus', { codigo: PEDIDO.codigo }).then(function(r){
-      if (r && r.ok && r.pago) {
+      if (respostaPaga(r, PEDIDO.codigo)) {
         PEDIDO.mpStatus = 'approved';
         seguePedido();
         return;
@@ -9528,7 +9479,7 @@ document.addEventListener('click', function(ev){
     }).catch(function(){
       el.disabled = false;
       el.innerHTML = rotulo;
-      avisa('Não deu para conferir o pagamento agora. Toque em "Já paguei" de novo em instantes, ou fale com o ateliê no WhatsApp.');
+      avisa('Não deu para conferir o pagamento agora. O pedido continua sem confirmação de pagamento. Toque em "Já paguei" de novo em instantes, ou fale com o ateliê no WhatsApp.');
       toast('Não deu para conferir o pagamento. Tente de novo.');
     });
     return;
@@ -9760,68 +9711,6 @@ document.addEventListener('keydown', function(ev){
    O aparelho guarda so uma sessao de 12 horas.
    ============================================================ */
 var ADM = { sessao: '', aba: 'pedidos', dados: null, cfg: null, zapDica: null, pend: '', restaura: '', apaga: '' };
-
-/* p320l: o painel de vendas mora em painel/index.html e o Studio publicado
-   em studio/index.html; o codigo de nenhum dos dois viaja com a loja. */
-/* ------- WhatsApp: abre a conversa com o texto pronto -------
-   O atelie nao paga API. O painel monta a mensagem e abre o wa.me.
-   A dona so aperta enviar. */
-function zapNum(v){
-  var d = String(v == null ? '' : v).replace(/\D/g, '').slice(0, 15);
-  if (!d) return '';
-  if (d.length <= 11 && d.slice(0, 2) !== '55') d = '55' + d;
-  return d.length >= 12 ? d : '';
-}
-
-function zapTexto(o, etapa){
-  var nome = String(o.cliente || '').split(' ')[0];
-  var cod = String(o.codigo || '');
-  var L = [];
-  L.push('Olá' + (nome ? ', ' + nome : '') + '!');
-  if (etapa === 'postado') {
-    L.push('Seu pedido ' + cod + ' foi postado.');
-    if (o.rastreio) L.push('Código de rastreio: ' + o.rastreio);
-    if (o.transportadora) L.push('Transportadora: ' + o.transportadora);
-    if (o.prazo) L.push('Prazo: ' + o.prazo);
-    L.push('Guarde o código. Com ele você vê o caminho do pedido.');
-  } else if (etapa === 'transito') {
-    L.push('Seu pedido ' + cod + ' está a caminho.');
-    if (o.rastreio) L.push('Código de rastreio: ' + o.rastreio);
-  } else if (etapa === 'entregue') {
-    L.push('Seu pedido ' + cod + ' chegou.');
-    L.push('Espero que você goste. É peça feita à mão, uma por uma.');
-    L.push('Se puder, me conte o que achou.');
-  } else if (etapa === 'pronto') {
-    L.push('Seu pedido ' + cod + ' está pronto.');
-    L.push('Já vou postar e aviso você do código de rastreio.');
-  } else if (etapa === 'producao') {
-    L.push('Seu pedido ' + cod + ' está em produção.');
-  } else {
-    L.push('Recebi seu pedido ' + cod + '.');
-    L.push('Já vou começar.');
-  }
-  L.push('');
-  L.push([CFG.nome || 'Ateliê', CFG.sub].filter(Boolean).join(' - '));
-  return L.join('\n');
-}
-
-function zapLink(o, etapa){
-  var num = zapNum(o.contato);
-  if (!num) return '';
-  return 'https://wa.me/' + num + '?text=' + encodeURIComponent(zapTexto(o, etapa));
-}
-
-function zapBotao(o, etapa, rotulo){
-  var link = zapLink(o, etapa);
-  if (!link) {
-    return '<div class="adm-lin"><button class="btn btn-2 btn-sm btn-full" type="button" ' +
-      'data-admzap="' + esc(String(o.codigo || '')) + '|' + esc(String(etapa || '')) + '">' +
-      'Buscar o WhatsApp na central</button></div>';
-  }
-  return '<div class="adm-lin"><a class="btn btn-zap btn-sm btn-full" href="' + esc(link) +
-    '" target="_blank" rel="noopener">' + esc(rotulo || 'Avisar no WhatsApp') + '</a></div>';
-}
-
 /* ---------- etiqueta e recibo ----------
    Quem imprime e o navegador. Para PDF, a dona escolhe
    "Salvar como PDF" na janela de impressao. Nada de biblioteca de fora. */
@@ -9845,13 +9734,6 @@ function zapBR(v){
   if (d.length <= 6) return '(' + d.slice(0, 2) + ') ' + d.slice(2);
   if (d.length <= 10) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6);
   return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
-}
-function foneBR(v){
-  var d = String(v == null ? '' : v).replace(/\D/g, '');
-  if (d.length === 13 && d.slice(0, 2) === '55') d = d.slice(2);
-  if (d.length === 11) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
-  if (d.length === 10) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6);
-  return String(v || '');
 }
 function kgTxt(v){
   return (Number(v) || 0).toFixed(2).replace('.', ',') + ' kg';
@@ -10011,8 +9893,6 @@ function desenhaMeta(){
 
 function linkLoja(){ return String(location.href).split('#')[0].split('?')[0]; }
 function linkPeca(id){ return linkLoja() + '?peca=' + encodeURIComponent(String(id || '')); }
-function linkPedido(cod){ return linkLoja() + '?pedido=' + encodeURIComponent(String(cod || '')); }
-
 /* ---------- 10: lista de espera (bb_loja_espera_ls) ---------- */
 function esperaPede(zap){
   var p = (PAINEL && PAINEL.peca) || null;
@@ -10046,32 +9926,6 @@ function rascunhoLigado(){
 function lojaFechadaAgora(){
   return CFG.aberta === false && !rascunhoLigado();
 }
-
-/* ---------- a fila de espera dentro do painel ---------- */
-function admEspera(){
-  var d = ADM.dados || {};
-  var es = Array.isArray(d.esperas) ? d.esperas : [];
-  if (!es.length) return '';
-  var h = '<div class="adm-espera"><div class="adm-espera-t">Lista de espera · ' + es.length + (es.length === 1 ? ' pedido' : ' pedidos') + '</div><div class="adm-espera-l">';
-  es.slice(0, 60).forEach(function(e){
-    var z = soDigitos(e.zap);
-    var nm = String(e.pecaNome || e.peca || 'Peça');
-    var txt = 'Oi! Chegou parecida com a peça que você pediu: ' + nm + '. Ainda quer?';
-    h += '<div class="adm-espera-i"><div><b>' + esc(nm) + '</b>' +
-      '<span>' + esc(String(e.data || '')) + '</span></div>' +
-      '<div class="adm-espera-b">' +
-      (z.length >= 10
-        ? '<a class="btn btn-sm" href="https://wa.me/' + z + '?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener">Chamar</a>'
-        : '') +
-      (String(e.id || '')
-        ? '<button class="btn btn-2 btn-sm" type="button" data-chama="' + esc(String(e.id)) + '">Já chamei</button>'
-        : '') +
-      '</div></div>';
-  });
-  h += '</div></div>';
-  return h;
-}
-
 /* bb_loja_espera_chama · some da fila depois de chamar no WhatsApp */
 function esperaChamaPede(id){
   if (!id) return;
@@ -10309,42 +10163,6 @@ function imprimeLista(){
   if (typeof window.print === 'function') window.print();
   else toast('O navegador não deixou imprimir.');
 }
-
-/* ---------- 18: recibo no WhatsApp ---------- */
-function textoRecibo(o){
-  var L = [];
-  L.push('*' + String(CFG.nome || 'BLACK BIRD') + '*');
-  L.push('Recibo do pedido ' + String(o.codigo || ''));
-  if (o.data) L.push('Data: ' + dataBR(o.data));
-  L.push('');
-  (o.itens || []).forEach(function(i){
-    var nome = String(i.peca || '');
-    if (!nome || nome.toLowerCase().indexOf('desconto') === 0) return;
-    L.push((Number(i.qtd) || 1) + 'x ' + nome +
-      (i.variacao ? ' (' + String(i.variacao) + ')' : '') +
-      ' - ' + BRL((Number(i.unit) || 0) * (Number(i.qtd) || 1)));
-  });
-  L.push('');
-  L.push('Total: ' + BRL(Number(o.total) || 0));
-  if (Number(o.recebido)) L.push('Já pago: ' + BRL(Number(o.recebido)));
-  if (Number(o.falta)) L.push('Ainda falta: ' + BRL(Number(o.falta)));
-  L.push('');
-  L.push('Obrigada pela compra!');
-  return L.join('\n');
-}
-
-function reciboZap(cod){
-  var o = null;
-  ((ADM.dados && ADM.dados.pedidos) || []).forEach(function(x){
-    if (String(x.codigo) === String(cod)) o = x;
-  });
-  if (!o) { toast('Não achei esse pedido.'); return; }
-  var num = zapNum(o.contato);
-  if (!num) { toast('Este pedido não tem WhatsApp.'); return; }
-  var txt = textoRecibo(o);
-  window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(txt), '_blank');
-}
-
 /* ---------- em quantas vezes (estilo Mercado Livre) ---------- */
 var PARCELAS = 12;
 function parcelas(preco){
