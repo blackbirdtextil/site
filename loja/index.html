@@ -19,7 +19,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2C2622" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15130F" media="(prefers-color-scheme: dark)">
-<meta name="description" content="Panos de prato, toalhas e jogos de cozinha feitos à mão no ateliê. Compra pelo celular, pagamento por Pix ou cartão pelo Mercado Pago.">
+<meta name="description" content="Têxteis feitos à mão no ateliê: mesa, cozinha e banho. Compra pelo celular, pagamento por Pix ou cartão pelo Mercado Pago.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Peças feitas à mão no ateliê">
 <meta property="og:title" content="Peças feitas à mão no ateliê">
@@ -366,6 +366,10 @@ h1,h2,h3,h4{font-family:var(--slab);margin:0;letter-spacing:-.015em;font-variati
 .tp-ico.ok{background:var(--oksoft);color:var(--ok)}
 .tp-t{font-size:22px;line-height:1.2;text-align:center;margin:0 0 8px}
 .tp-p{font-size:16.5px;line-height:1.45;color:var(--mut,#4A5058);text-align:center;margin:0 0 12px}
+.tp-comp{margin:0 0 12px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-size:15.5px;line-height:1.45;text-align:center}
+.tp-comp b{color:var(--ink);font-size:17px;letter-spacing:.02em}
+.meu-comp{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--mut)}
+.meu-comp b{color:var(--ink);letter-spacing:.02em}
 .tp-cod{font-family:monospace;font-size:26px;letter-spacing:.06em;text-align:center;padding:10px;background:var(--card2);color:var(--ink);border:1px dashed var(--line);border-radius:8px;margin:0 0 12px}
 .tp-sala{font-size:15px;line-height:1.45;color:var(--mut,#4A5058);text-align:center;margin:0 0 12px}
 .tp-pontos::after{content:'';animation:tpP 1.2s steps(4,end) infinite}
@@ -383,6 +387,12 @@ h1,h2,h3,h4{font-family:var(--slab);margin:0;letter-spacing:-.015em;font-variati
 .bb-barra i{display:block;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,#3E5C49,#7FA06E);animation:bbCorre 1.4s ease-in-out infinite}
 @keyframes bbCorre{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
 @media (prefers-reduced-motion:reduce){.bb-barra i{animation:none;width:100%;opacity:.55}}
+/* p433: roda do botão ocupado. Enquanto a central responde, o botão gira e
+   não aceita outro toque — antes, tocar de novo só multiplicava a espera. */
+.bb-gira{display:inline-block;width:17px;height:17px;margin-right:8px;vertical-align:-3px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:bbGira .8s linear infinite}
+@keyframes bbGira{to{transform:rotate(360deg)}}
+.btn[aria-busy="true"]{opacity:.7;cursor:progress}
+@media (prefers-reduced-motion:reduce){.bb-gira{animation:none;border-right-color:currentColor;opacity:.7}}
 .carr-lin{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:11px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
 .carr-lin .mini{width:56px;height:56px;border-radius:5px;background:var(--cl2);display:grid;place-items:center;overflow:hidden;flex:none}
 .carr-lin .mini img{width:100%;height:100%;object-fit:cover}
@@ -1459,7 +1469,7 @@ html[data-tema="escuro"] .pe-col button:hover,html[data-tema="escuro"] .pe-col a
       <p><b>Para receber.</b> Em casa pelos Correios, ou buscar no ateliê sem pagar frete. O frete aparece antes de pagar, nunca depois.</p>
       <p><b>Quanto tempo leva.</b> Cada peça é feita à mão depois do pedido. O prazo de cada uma está escrito na ficha da peça.</p>
       <p><b>Se não servir.</b> Você tem sete dias, contados do dia em que a peça chega, para desistir. O dinheiro volta. O ateliê não faz troca de peça: devolve o dinheiro.</p>
-      <p><b>Sobre os panos.</b> São de algodão e linho, cortados e costurados no ateliê. Podem lavar na máquina em água fria e passar em temperatura média.</p>
+      <p><b>Sobre as peças.</b> São de algodão e linho, cortados e costurados no ateliê. Podem lavar na máquina em água fria e passar em temperatura média.</p>
     </div>
 
     <div class="pa-btns">
@@ -2003,7 +2013,7 @@ html[data-tema="escuro"] .pe-col button:hover,html[data-tema="escuro"] .pe-col a
 <script>
 (function(){
 'use strict';
-var D = {"loja": {"nome": "BLACK BIRD", "sub": "artigos têxteis · ateliê", "logo": "data:image/png;base64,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", "aviso": "", "chamada": "", "texto": "", "prazo": "", "frete": 0, "freteGratis": 0, "whats": "", "freteModo": "fixo", "freteFaixas": "", "fretePrazo": "", "retirada": true, "fretePesoKg": 0, "fretePesoMin": 0, "cnpj": "", "enderecoAtelie": "", "pix": {"chave": "", "nome": "BLACK BIRD", "cidade": ""}, "aberta": true, "api": {"url": "https://script.google.com/macros/s/AKfycbzdECu7EyJ7t4EN0vmZS9fVaemrTHawyNlx1ATK0qTJO6aTpLE7q9HN6hatGkfPDKp5nA/exec"}, "mpAtivo": false, "mpSandbox": false, "rastreioUrl": "", "transportadora": "", "cartaoModo": "maquina", "cartaoUrl": "", "cupons": "", "textoTrocas": "", "textoPrivacidade": "", "textoEntrega": "", "textoDuvidas": "", "textoTermos": "", "razaoSocial": ""}, "pecas": []};
+var D = {"loja": {"nome": "BLACK BIRD", "sub": "artigos têxteis · ateliê", "logo": "data:image/png;base64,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", "aviso": "", "chamada": "", "texto": "", "prazo": "", "frete": 0, "freteGratis": 0, "whats": "", "freteModo": "fixo", "freteFaixas": "", "fretePrazo": "", "retirada": true, "fretePesoKg": 0, "fretePesoMin": 0, "cnpj": "", "enderecoAtelie": "", "pix": {"chave": "", "nome": "BLACK BIRD", "cidade": ""}, "aberta": true, "api": {"url": "https://script.google.com/macros/s/AKfycbzdECu7EyJ7t4EN0vmZS9fVaemrTHawyNlx1AT0qTJO6aTpLE7q9HN6hatGkfPDKp5nA/exec"}, "mpAtivo": false, "mpSandbox": false, "rastreioUrl": "", "transportadora": "", "cartaoModo": "maquina", "cartaoUrl": "", "cupons": "", "textoTrocas": "", "textoPrivacidade": "", "textoEntrega": "", "textoDuvidas": "", "textoTermos": "", "razaoSocial": ""}, "pecas": []};
 var CFG = D.loja || {};
 var PECAS = D.pecas || [];
 
@@ -2363,7 +2373,10 @@ function bbSimResponde(action, p) {
   /* p230: na demonstração o Mercado Pago responde como se tivesse dado
      certo: nada é cobrado, mas a cliente vê o caminho inteiro do pedido. */
   if (a === 'mp') return { ok: true, simulado: true, id: 'SIM-' + String(agora).slice(0, 19).replace(/[^0-9]/g, '') };
-  if (a === 'mpStatus') return { ok: true, pago: true, status: 'approved', em: agora };
+  if (a === 'mpStatus') return { ok: true, pago: true, status: 'approved', em: agora,
+    recibo: { codigo: String(d.codigo || '').toUpperCase(),
+      pagamento: 'SIM-' + String(agora).replace(/\D/g, '').slice(0, 10),
+      valor: num(d.total || d.valor || 0), quando: agora, meio: 'pix' } };
   /* p415: a pergunta de dois em dois segundos da demonstração. Aqui ninguém
      paga de verdade; o que conclui a compra é o botão. */
   if (a === 'checaPago') return { ok: true, pago: false, codigo: String(d.codigo || ''), em: agora };
@@ -2384,7 +2397,8 @@ if (a === 'mpStatus') return { ok: true, pago: false, situacao: 'aguardando', co
       um.total = num(x.total);
       um.cancelado = /cancel/i.test(String(x.status || ''));
       um.devolver = um.cancelado && String(x.pagamento || '') === 'recebido';
-      um.podeCancelar = !um.cancelado;
+      um.cancelamento = String(x.cancelamento || '');
+      um.podeCancelar = !um.cancelado && !um.cancelamento;
       um.motivoNao = um.cancelado ? 'Este pedido já foi cancelado.' : '';
       return um;
     });
@@ -2393,15 +2407,39 @@ if (a === 'mpStatus') return { ok: true, pago: false, situacao: 'aguardando', co
       pedidos: achadosA, temConta: true };
   }
   if (a === 'cancelaPedido') {
+    /* p435: pago vira pedido de cancelamento; sem dinheiro, cancela na hora */
     var listaC = bbSimMeus();
+    var pediuC = false;
     listaC.forEach(function(x){
-      if (String(x.codigo) === String(d.codigo)) {
-        x.status = 'cancelado';
-        x.passos = (x.passos || []).concat([{ etapa: 'recebido', data: hojeISO() }]);
-      }
+      if (String(x.codigo) !== String(d.codigo)) return;
+      if (String(x.pagamento || '') === 'recebido') { x.cancelamento = 'pedido'; pediuC = true; return; }
+      x.status = 'cancelado';
+      x.cancelamento = 'estornado';
+      x.passos = (x.passos || []).concat([{ etapa: 'recebido', data: hojeISO() }]);
     });
     bbSimGrava('bb_loja_pedidos', { lista: listaC });
+    if (pediuC) return { ok: true, codigo: String(d.codigo || ''), cancelado: false, pedidoCancelamento: true,
+      mensagem: 'Pedido de cancelamento enviado. O ateliê confere e devolve o valor pelo Mercado Pago.' };
     return { ok: true, codigo: String(d.codigo || ''), cancelado: true, devolver: false };
+  }
+  if (a === 'estornaPedido') {
+    var listaE = bbSimMeus();
+    listaE.forEach(function(x){
+      if (String(x.codigo) !== String(d.codigo)) return;
+      x.status = 'cancelado';
+      x.cancelamento = 'estornado';
+      x.estorno = 'SIM · ' + hojeISO();
+      x.pagamento = 'devolvido';
+      x.passos = (x.passos || []).concat([{ etapa: 'recebido', data: hojeISO() }]);
+    });
+    bbSimGrava('bb_loja_pedidos', { lista: listaE });
+    return { ok: true, codigo: String(d.codigo || ''), cancelado: true, devolvido: true, estorno: 'SIM' };
+  }
+  if (a === 'recusaCancelamento') {
+    var listaR = bbSimMeus();
+    listaR.forEach(function(x){ if (String(x.codigo) === String(d.codigo)) x.cancelamento = 'recusado'; });
+    bbSimGrava('bb_loja_pedidos', { lista: listaR });
+    return { ok: true, codigo: String(d.codigo || ''), recusado: true };
   }
   if (a === 'rastreio') return bbSimRastreio(String(d.codigo || ''));
   if (a === 'admEntra' || a === 'codigoConfere') {
@@ -2542,6 +2580,10 @@ function toast(msg){
   clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove('on'); }, 2600);
 }
 function salvaCarr(){
+  /* p439: a primeira peca na sacola ja pede o numero do pedido. Chega
+     antes de a cliente terminar de preencher os dados. Pedir de novo e
+     de graca: pedeCodigoServ() nao repete enquanto ha um a caminho. */
+  try { if (CARR && CARR.length) pedeCodigoServ(); } catch(e){}
   try { localStorage.setItem('bb_loja_carr', JSON.stringify(CARR)); } catch(e){}
   try { localStorage.setItem('bb_loja_carrEm', String(Date.now())); } catch(e){}
   /* p356: com conta, a sacola também vai para a central */
@@ -4679,7 +4721,7 @@ function atualizaSug(){
   box.hidden = false;
   if (!achou.length) {
     box.innerHTML = '<div class="sug-nada">Nada com esse nome. ' +
-      'Tente escrever de outro jeito, por exemplo <b>pano</b> ou <b>toalha</b>.</div>';
+      'Tente escrever de outro jeito, por exemplo <b>mesa</b> ou <b>algodão</b>.</div>';
     if (voz) voz.textContent = 'Nenhuma peça com esse nome.';
     return;
   }
@@ -5311,6 +5353,10 @@ function desenhaCarrinho(){
         : '') +
       (temConta && String(CLIENTE.email || '').trim() ? '' :
         '<input class="campo" id="cEmail" aria-required="true" title="Obrigatório. É por ele que chega o comprovante do Mercado Pago e o aviso de cada passo do pedido. Não mandamos propaganda." placeholder="E-mail" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" value="' + esc(CLIENTE.email || '') + '" enterkeyhint="next">') +
+      /* p440: muita cliente do ateliê não usa e-mail, e o campo é obrigatório
+         porque o Mercado Pago manda o recibo por ele. Dizer o que fazer é
+         melhor do que deixar a cliente desistir no meio do preenchimento. */
+      '<p class="obs-p" style="margin:4px 0 10px">Não usa e-mail? Escreva o de uma filha, de um filho ou de alguém da família: é por ele que chega o recibo do pagamento. Se preferir, chame o ateliê no WhatsApp que a gente faz o pedido junto com você.</p>' +
       (temConta ? '' :
         '<input class="campo" id="cNome" aria-required="true" title="Seu nome completo, como quer que o ateliê te chame." placeholder="Nome e sobrenome" autocomplete="name" maxlength="60" value="' + esc(CLIENTE.nome || '') + '">' +
         '<input class="campo" id="cZap" aria-required="true" title="WhatsApp com DDD. É por ele que o ateliê fala com você." placeholder="(11) 91234-5678" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" value="' + esc(zapBR(CLIENTE.zap || '')) + '" enterkeyhint="next">' +
@@ -5398,9 +5444,9 @@ var ATEND = [
       return 'Você tem 7 dias para desistir, contados do dia em que a peça chega, sem precisar explicar o motivo ' +
         '(artigo 49 do Código de Defesa do Consumidor). Peça com defeito de feitura: o ateliê conserta; se não tiver conserto, o dinheiro volta.';
     } },
-  { q: 'Qual é o tamanho?', k: ['tamanho', 'medida', 'cabe', 'mesa', 'toalha', 'centimetro', 'centímetro'],
+  { q: 'Qual é o tamanho?', k: ['tamanho', 'medida', 'cabe', 'mesa', 'tecido', 'centimetro', 'centímetro'],
     a: function(){
-      return 'Cada peça mostra a medida na própria página, em centímetros. Pano de prato e toalha grande servem em qualquer mesa. ' +
+      return 'Cada peça mostra a medida na própria página, em centímetros. As peças maiores servem em qualquer mesa. ' +
         'Na dúvida, me diga o tamanho da sua mesa que eu passo para o ateliê conferir.';
     } },
   { q: 'Embrulha para presente?', k: ['presente', 'embrulho', 'cartao escrito', 'cartão escrito', 'laço', 'laco'],
@@ -5550,10 +5596,45 @@ function preencheEnd(j){
 function soDigitos(s){
   return String(s||'').replace(/\D/g,'');
 }
+/* p438: o número do pedido vem da central, em fila, não do sorteio. A loja
+   pede um número de véspera e guarda. Quando a cliente fecha, usa o
+   guardado e pede outro. Sem central, ou sem resposta, cai no sorteio
+   antigo: a cliente nunca fica sem código. */
+var CODIGO_SERV = '';
+var CODIGO_PEDINDO = false;
+function codigoServBom(c){
+  return /^BB[0-9]{6,12}$/.test(String(c || ''));
+}
+function pedeCodigoServ(){
+  if (CODIGO_SERV || CODIGO_PEDINDO) return;
+  if (typeof CFG === 'undefined' || BB_SIM || !CFG.api || !CFG.api.url) return;
+  CODIGO_PEDINDO = true;
+  mandaCentral('codigoNovo', {}).then(function(r){
+    CODIGO_PEDINDO = false;
+    if (r && r.ok && codigoServBom(r.codigo)) CODIGO_SERV = String(r.codigo).toUpperCase();
+  }, function(){ CODIGO_PEDINDO = false; });
+}
 function novoCodigo(){
+  var serv = String(CODIGO_SERV || '');
+  if (codigoServBom(serv)) {
+    CODIGO_SERV = '';
+    /* p439: pede o proximo na hora. A espera de 300 ms fazia a segunda
+       compra da mesma visita cair no sorteio sem precisar: novoCodigo()
+       responde na hora, e o numero novo ja estava a caminho tarde demais. */
+    try { pedeCodigoServ(); } catch (e) {}
+    return serv;
+  }
+  try { pedeCodigoServ(); } catch (e) {}
+  return novoCodigoSorteado();
+}
+/* p438b: o código sorteado leva sempre uma letra, então nunca cai no formato
+   do contador (BB + só números) nem ocupa o número que a central vai dar. */
+function novoCodigoSorteado(){
   var t = Date.now().toString(36).toUpperCase().slice(-5);
   var r = Math.random().toString(36).toUpperCase().slice(2,5);
-  return 'BB' + t + r;
+  var c = 'BB' + t + r;
+  if (!/[A-Z]/.test(c.slice(2))) c = c.slice(0, -1) + 'X';
+  return c;
 }
 /* p410: a imagem do QR que o Mercado Pago manda pronta, já conferida: só
    entra se for base64 de verdade. Vazia, o desenho local assume. */
@@ -5984,6 +6065,36 @@ function mpEsperaHTML(erro, titulo, texto, vai){
     + roteiro + '</body></html>';
 }
 
+/* p433: botão que trabalha. Fica desligado, com a roda girando e o texto
+   do momento; ao terminar, volta ao que era. Sem isso, quem toca duas
+   vezes no "Pagar" acha que travou. */
+var PAGANDO = false;
+function ocupa(sel, texto){
+  var b = typeof sel === 'string' ? $(sel) : sel;
+  if (!b || b.getAttribute('aria-busy') === 'true') return;
+  b.setAttribute('data-rot', b.innerHTML);
+  b.setAttribute('aria-busy', 'true');
+  b.disabled = true;
+  b.innerHTML = '<span class="bb-gira" aria-hidden="true"></span>' + esc(texto || 'Aguarde…');
+}
+function libera(sel){
+  var b = typeof sel === 'string' ? $(sel) : sel;
+  if (!b || b.getAttribute('aria-busy') !== 'true') return;
+  b.removeAttribute('aria-busy');
+  b.disabled = false;
+  var r = b.getAttribute('data-rot');
+  if (r !== null) { b.innerHTML = r; b.removeAttribute('data-rot'); }
+}
+/* p433: o "Abrir o Mercado Pago" é um link de verdade quando existe link.
+   Link o navegador não bloqueia; botão que chama window.open, sim. */
+function btnMPIrHTML(){
+  var ip = String((PEDIDO && PEDIDO.initPoint) || '');
+  if (/^https:\/\//i.test(ip)) {
+    return '<a class="btn" id="btnMPIr" href="' + esc(ip) + '" target="_blank" rel="noopener">Abrir o Mercado Pago</a>';
+  }
+  return '<button class="btn" type="button" id="btnMPIr">Abrir o Mercado Pago</button>';
+}
+
 function abreAbaMP(){
   try { MP_ABA = window.open('', '_blank'); } catch (e) { MP_ABA = null; }
   if (MP_ABA) {
@@ -6014,6 +6125,7 @@ function abaMPDiz(titulo, texto){
 }
 
 function confirmaDeVerdade(){
+  if (PAGANDO) { toast('Só um instante. O pagamento já está abrindo.'); return; }
   if (lojaFechadaAgora()) {
     fechaAbaMP();
     toast('A loja está fechada agora. Chame o ateliê no WhatsApp que a gente fecha o pedido com você.');
@@ -6023,13 +6135,31 @@ function confirmaDeVerdade(){
   if (!c || !c.d) { return; }
   CONFERIR = null;
   var d = c.d, pgto = c.pgto;
-  /* p407: a aba de espera só serve ao cartão, que abre a página do
-     Mercado Pago. No Pix, nada abre fora desta tela. */
-  if (temMP() && pgto !== 'Pix') abreAbaMP();
+  /* p433: a aba do pagamento nasce agora, no toque, para o Pix e para o
+     cartão. Aberta depois da resposta da central, o navegador barra a janela:
+     era o pop-up que fechava sozinho e o link que não abria, e a cliente
+     tocando de novo sem parar. */
+  PAGANDO = true;
+  ocupa('btnPagar', 'Abrindo…');
+  ocupa('btnConfirma', 'Abrindo…');
+  if (temMP()) abreAbaMP();
+  if (temMP() && !MP_ABA) {
+    toast('O navegador barrou a janela. Libere as janelas deste site e toque em abrir o Mercado Pago.');
+  }
   /* p248: última conferência, já com a conta da central, antes de pagar */
   confereEstoqueCentral().then(function(pode){
-    if (!pode) { fechaAbaMP(); desenhaCarrinho(); abreJanela('#jCarr'); return; }
+    if (!pode) {
+      PAGANDO = false;
+      libera('btnPagar'); libera('btnConfirma');
+      fechaAbaMP(); desenhaCarrinho(); abreJanela('#jCarr'); return;
+    }
     seguePagamento(d, pgto);
+  }, function(eEst){
+    /* p433: a conferência de estoque falhou de vez. Sem esta porta, o botão
+       ficava ocupado para sempre e a cliente não conseguia pagar mais. */
+    PAGANDO = false;
+    libera('btnPagar'); libera('btnConfirma');
+    toast('Não conseguimos conferir o estoque agora. Tente de novo.');
   });
 }
 function seguePagamento(d, pgto){
@@ -6119,6 +6249,9 @@ function poeNaSacola(){
 }
 
 function vaiPagar(){
+  /* p438b: a compra pode começar sem número guardado (a véspera não veio).
+     Pede de novo agora, enquanto a cliente preenche os dados. */
+  try { pedeCodigoServ(); } catch (e) {}
   if (lojaFechadaAgora()) {
     toast('A loja está fechada agora. Chame o ateliê no WhatsApp que a gente fecha o pedido com você.');
     return;
@@ -6265,7 +6398,7 @@ function gravaPendente(puro){
     return mandaCentral('pedidoLoja', dadosPedidoLoja()).then(function(r2){
       return (r2 && r2.ok) ? r2 : { ok: false, error: (r2 && r2.error) || 'Não deu para registrar o pedido na central.' };
     }, function(e2){
-      return { ok: false, error: (e2 && e2.message) || 'Não deu para falar com a central do ateliê.' };
+      return { ok: false, error: (e2 && e2.message) || 'Não deu para falar com o ateliê agora.' };
     });
   }
   return mandaCentral(junto ? 'pedidoLojaMP' : 'pedidoLoja', corpo).then(function(r){
@@ -6279,7 +6412,7 @@ function gravaPendente(puro){
     if (rep) return { ok: false, repetido: String(rep.repetido), codigo: String(rep.codigo || ''), error: String(rep.error || '') };
     return { ok: false, error: (r && r.error) || 'Não deu para registrar o pedido na central.' };
   }, function(e){
-    return { ok: false, error: (e && e.message) || 'Não deu para falar com a central do ateliê.' };
+    return { ok: false, error: (e && e.message) || 'Não deu para falar com o ateliê agora.' };
   });
 }
 
@@ -6385,14 +6518,22 @@ function abreMP(){
     }
     desenhaPagoMP('pronto');
   }).catch(function(e){
-    var erroC = e && e.message ? e.message : 'Não deu para falar com a central do ateliê.';
+    var erroC = e && e.message ? e.message : 'Não deu para falar com o ateliê agora.';
     abaMPDiz('O pagamento não abriu', erroC);
     desenhaPagoMP('erro', erroC);
+  }).then(function(){
+    PAGANDO = false; /* p433: acabou a espera; os botões voltam ao normal */
+    libera('btnPagar'); libera('btnConfirma');
+    libera('btnMPNovo'); libera('btnMPSeguro');
   });
 }
 
 function vaiMP(d, pgtoEscolha){
-  if (!temMP()) { toast('O pagamento pelo Mercado Pago ainda não está ligado. Chame o ateliê no WhatsApp.'); return; }
+  if (!temMP()) {
+    /* p433: solta o botão, senão ele fica ocupado para sempre */
+    PAGANDO = false; libera('btnPagar'); libera('btnConfirma');
+    toast('O pagamento pelo Mercado Pago ainda não está ligado. Chame o ateliê no WhatsApp.'); return;
+  }
   if (!MP_ABA || MP_ABA.closed) abreAbaMP();
   PEDIDO = novoPedido(d, pgtoEscolha === 'Pix' ? 'Pix' : 'Mercado Pago', { mpId: '', mpStatus: 'pendente' });
   salvaPendente();
@@ -6447,7 +6588,7 @@ function tentaPixMP(){
     desenhaPago();
     pixVigia();
   }).catch(function(e){
-    pixDeuErrado(e && e.message ? e.message : 'Não deu para falar com a central do ateliê.');
+    pixDeuErrado(e && e.message ? e.message : 'Não deu para falar com o ateliê agora.');
   });
 }
 
@@ -6493,8 +6634,52 @@ var VIGIA_VOLTAS = 0;
    Se a tela do pagamento não está aberta (a cliente foi pagar em outra aba e
    ficou navegando na loja), a loja só avisa e guarda o pedido pago: puxar a
    cliente para a tela de confirmação no meio de outra compra seria grosseiro. */
-function pagoAchado(){
+/* p436: O COMPROVANTE. O número do pagamento nasce no Mercado Pago e chega
+   pela central; a Loja nunca inventa um. Sem número, sem comprovante: a
+   tela pede a conferência de verdade ao Mercado Pago antes de dizer "pago". */
+function guardaRecibo(r){
+  if (!PEDIDO || !r || !r.recibo) return;
+  PEDIDO.recibo = {
+    pagamento: String(r.recibo.pagamento || ''),
+    quando: String(r.recibo.quando || ''),
+    meio: String(r.recibo.meio || ''),
+    valor: r.recibo.valor
+  };
+  if (PEDIDO.recibo.pagamento) PEDIDO.mpId = PEDIDO.recibo.pagamento;
+}
+function nomeMeio(m){
+  var x = String(m || '').toLowerCase();
+  if (!x) return '';
+  if (x === 'pix') return 'Pix';
+  if (x.indexOf('master') === 0) return 'Cartão Mastercard';
+  if (x.indexOf('visa') === 0) return 'Cartão Visa';
+  if (x.indexOf('elo') === 0) return 'Cartão Elo';
+  if (x.indexOf('amex') === 0) return 'Cartão American Express';
+  if (x.indexOf('account_money') === 0) return 'Saldo do Mercado Pago';
+  if (x.indexOf('debvisa') === 0 || x.indexOf('debmaster') === 0) return 'Cartão de débito';
+  return 'Cartão';
+}
+function dataDoMP(q){
+  if (!q) return '';
+  try {
+    var d = new Date(q);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  } catch (e) { return ''; }
+}
+function comprovanteHTML(rec, cls){
+  if (!rec || !rec.pagamento) return '';
+  var quando = dataDoMP(rec.quando);
+  var meio = nomeMeio(rec.meio);
+  return '<div class="' + (cls || 'tp-comp') + '">Pago pelo Mercado Pago<br>' +
+    '<b>Comprovante nº ' + esc(String(rec.pagamento)) + '</b>' +
+    (quando ? '<br>' + esc(quando) : '') +
+    (meio ? ' · ' + esc(meio) : '') + '</div>';
+}
+
+function pagoAchado(r){
   if (!PEDIDO) return;
+  guardaRecibo(r);
   PEDIDO.mpStatus = 'approved';
   PEDIDO.pagamento = 'recebido';
   limpaPendente();
@@ -6505,7 +6690,8 @@ function pagoAchado(){
   var tela = $('#jPago');
   if (!tela || !tela.classList.contains('on')) {
     guardaPedido();
-    toast('Pagamento confirmado! O pedido ' + PEDIDO.codigo + ' já está pago.');
+    toast('Pagamento confirmado! O pedido ' + PEDIDO.codigo + ' já está pago' +
+      (PEDIDO.recibo && PEDIDO.recibo.pagamento ? ' · comprovante nº ' + PEDIDO.recibo.pagamento : '') + '.');
     return;
   }
   toast('Pagamento confirmado!');
@@ -6534,14 +6720,22 @@ function vigiaPago(){
       mandaCentral('mpStatus', { codigo: cod }).then(function(r){
         if (!r || !r.ok || !r.pago) return;
         if (!PEDIDO || PEDIDO.codigo !== cod) return;
-        pagoAchado();
+        pagoAchado(r);
       }, function(){});
       return;
     }
     mandaCentral('checaPago', { codigo: cod }).then(function(r){
       if (!r || !r.pago) return;
       if (!PEDIDO || PEDIDO.codigo !== cod) return;
-      pagoAchado();
+      /* p436: a lâmpada sem comprovante ainda não prova o pagamento; a
+         pergunta de verdade ao Mercado Pago traz o número. */
+      if (!r.recibo) {
+        mandaCentral('mpStatus', { codigo: cod }).then(function(r2){
+          if (r2 && r2.pago && PEDIDO && PEDIDO.codigo === cod) pagoAchado(r2);
+        }, function(){});
+        return;
+      }
+      pagoAchado(r);
     }, function(){});
   }, 2000);
 }
@@ -6552,6 +6746,9 @@ function mpVigia(){ vigiaPago(); }
 
 function vaiPixMP(d){
   if (!CFG.api || !CFG.api.url) { toast('O Pix pelo Mercado Pago ainda não está ligado. Chame o ateliê no WhatsApp.'); return; }
+  /* p433: o Pix nasce nesta tela, então a aba do Mercado Pago que tinha
+     sobrado não serve para nada e só confunde: fecha. */
+  try { fechaAbaMP(); } catch (eFimAba) {}
   PEDIDO = novoPedido(d, 'Pix', { mpId: '', mpStatus: 'pendente', pixmp: 1 });
   salvaPendente();
   /* p412: sem e-mail guardado, a loja pede o e-mail aqui mesmo, na tela do
@@ -6605,6 +6802,7 @@ function confirmaPixEmail(){
   if (!PEDIDO) return;
   PEDIDO.email = v;
   salvaPendente();
+  ocupa('btnPixEmailOK', 'Gerando o QR…');
   desenhaPagoMP('carregando');
   abreJanela('#jPago');
   tentaPixMP();
@@ -6677,7 +6875,7 @@ function conferePendenteAgora(){
     if (!atual || atual.codigo !== cod) return;
     if (!PEDIDO || !PEDIDO.codigo) PEDIDO = pend.dados;
     if (PEDIDO.codigo !== cod) return;
-    pagoAchado();
+    pagoAchado(r);
   }, function(){ retomaPendente(); });
 }
 try {
@@ -6863,7 +7061,7 @@ function desenhaPagoMP(estado, erro){
       resumoPedido(d);
     $('#jPagoPe').innerHTML = '<span style="flex:1"></span>' +
       '<button class="btn btn-2" type="button" id="btnVolta">Voltar</button>' +
-      '<button class="btn" type="button" id="btnMPIr">Abrir o Mercado Pago</button>';
+      btnMPIrHTML();
     mpVigia();
     return;
   }
@@ -6879,7 +7077,7 @@ function desenhaPagoMP(estado, erro){
     resumoPedido(d);
   $('#jPagoPe').innerHTML = '<span style="flex:1"></span>' +
     '<button class="btn btn-2" type="button" id="btnVolta">Voltar</button>' +
-    '<button class="btn" type="button" id="btnMPIr">Abrir o Mercado Pago</button>';
+    btnMPIrHTML();
   mpVigia();
 }
 
@@ -6908,7 +7106,7 @@ function desenhaRastro(cod){
     '<p class="obs-p" style="margin:0 0 10px">Escreva o código do pedido e veja em que pé ele está.</p>' +
     '<label class="lbl" for="rCodigo">Código do pedido</label>' +
     '<div class="cod-lin">' +
-      '<input class="campo" id="rCodigo" placeholder="BB·····" maxlength="24" autocapitalize="characters" autocomplete="off" spellcheck="false" value="' + esc(inicial) + '">' +
+      '<input class="campo" id="rCodigo" placeholder="BB000000" maxlength="24" autocapitalize="characters" autocomplete="off" spellcheck="false" value="' + esc(inicial) + '">' +
       '<button class="btn btn-2" type="button" id="btnRastro">Ver</button>' +
     '</div>' +
     /* p413: quem perdeu o código entra pelo CPF e mais um dado. */
@@ -7002,6 +7200,26 @@ function trilhaDoPedido(r){
     return h;
   }
 
+  /* p435: pedido pago cancelado pela cliente não some da trilha: ele
+     espera a resposta do ateliê, e a tela diz isso com todas as letras */
+  if (r.cancelamento === 'pedido') {
+    h += '<div class="meu-it"><b>Cancelamento em análise.</b></div>' +
+      '<p class="obs-p" style="margin:8px 0 0">O ateliê recebeu o seu pedido de cancelamento. ' +
+      'Quando ele aprovar, o valor volta pelo Mercado Pago, do mesmo jeito que você pagou.</p>' +
+      '<div class="meu-bt">' +
+        '<button class="btn btn-2 btn-sm" type="button" data-zap-ped="' + esc(cod) + '">Falar no WhatsApp</button>' +
+      '</div></div>';
+    return h;
+  }
+  if (r.cancelamento === 'recusado') {
+    h += '<div class="meu-it"><b>O ateliê não pôde cancelar este pedido.</b></div>' +
+      '<p class="obs-p" style="margin:8px 0 0">O pedido continua de pé. ' +
+      'Fale com o ateliê no WhatsApp para combinar o que fazer.</p>' +
+      '<div class="meu-bt">' +
+        '<button class="btn btn-2 btn-sm" type="button" data-zap-ped="' + esc(cod) + '">Falar no WhatsApp</button>' +
+      '</div></div>';
+    return h;
+  }
   var passos = (r.passos && r.passos.length) ? r.passos : [{ etapa: 'recebido', data: '' }];
   var atualK = String(passos[passos.length - 1].etapa || 'recebido');
   var quando = {};
@@ -7163,6 +7381,17 @@ function cancelaDeVerdade(){
   if (bt) { bt.disabled = true; bt.textContent = 'Cancelando…'; }
   mandaCentral('cancelaPedido', { cpf: cpf, codigo: cod, pin: pin }).then(function(r){
     if (!r || !r.ok) throw new Error((r && r.error) || 'Não deu para cancelar o pedido.');
+    /* p435: pedido pago vira pedido de cancelamento, com o ateliê decidindo
+       e devolvendo o dinheiro. A tela não pode dizer "cancelado". */
+    if (r.pedidoCancelamento) {
+      CANCELA_COD = '';
+      if (logada()) { PEDIDOS_SERV = null; try { carregaMeus(); } catch (ePC) {} }
+      toast(r.mensagem || 'Pedido de cancelamento enviado. O ateliê devolve o valor.');
+      desenhaRastro('');
+      var rcP = $('#rCodigo'); if (rcP) rcP.value = cod;
+      buscaAcompanha({ cpf: cpf, codigo: cod });
+      return;
+    }
     CANCELA_COD = '';
     if (logada()) { PEDIDOS_SERV = null; try { carregaMeus(); } catch (e) {} }
     toast('Pedido cancelado. Obrigado por avisar.');
@@ -7496,9 +7725,12 @@ function chipAbrir(){
   vigiaTelaPgto();
 }
 
-function tpAprovado(cod){
+function tpAprovado(cod, r){
   if (TP.codigo !== cod) return;
+  /* p436: o comprovante fica guardado na tela de aprovação */
+  if (r && r.recibo) TP.recibo = r.recibo;
   if (PEDIDO && PEDIDO.codigo === cod) {
+    guardaRecibo(r);
     PEDIDO.mpStatus = 'approved';
     PEDIDO.pagamento = 'recebido';
     limpaPendente();
@@ -7543,7 +7775,7 @@ function vigiaTelaPgto(){
       var semPed = !!(r && r.semPedido);
       if (semPed !== !!TP.semPedido) { TP.semPedido = semPed; desenhaTelaPgto(); }
       if (!r || !r.pago) return;
-      tpAprovado(cod);
+      tpAprovado(cod, r);
     }, function(){});
   }, 2000);
 }
@@ -7558,7 +7790,7 @@ try {
     /* sem recado na tela: é conferência de fundo, não um pedido da cliente */
     var codV = TP.codigo;
     mandaCentral('mpStatus', { codigo: codV }).then(function(r){
-      if (r && r.pago) { tpAprovado(codV); return; }
+      if (r && r.pago) { tpAprovado(codV, r); return; }
       if (r && r.semPedido && !TP.semPedido) { TP.semPedido = true; desenhaTelaPgto(); }
     }, function(){});
   });
@@ -7570,7 +7802,7 @@ function confereTelaPgto(){
   if (!cod) return;
   toast('Conferindo no Mercado Pago…');
   mandaCentral('mpStatus', { codigo: cod }).then(function(r){
-    if (r && r.pago) { tpAprovado(cod); return; }
+    if (r && r.pago) { tpAprovado(cod, r); return; }
     toast((r && r.alerta) || 'O Mercado Pago ainda não confirmou este pagamento.');
   }, function(){ toast('Não deu para falar com o ateliê agora.'); });
 }
@@ -7620,6 +7852,7 @@ function desenhaTelaPgto(){
       '<h2 class="tp-t">Pagamento aprovado</h2>' +
       '<p class="tp-p">O Mercado Pago confirmou o pagamento. O ateliê já sabe e começa a preparar a sua peça.</p>' +
       '<div class="tp-cod">' + esc(cod) + '</div>' +
+      comprovanteHTML(TP.recibo || (d && d.recibo)) +
       (d ? resumoPedido(d) : '') +
       '<button class="btn btn-full" type="button" id="tpVerPedido" style="margin-top:14px">Ver o meu pedido</button>' +
       '<button class="btn btn-2 btn-full" type="button" id="tpVolta" style="margin-top:8px">Voltar para a loja</button>';
@@ -7902,11 +8135,16 @@ function conferePagamentoAgora(){
   mandaCentral('mpStatus', { codigo: cod }).then(function(r){
     if (!r || !r.ok) { toast((r && r.error) || 'Não deu para conferir agora. Tente de novo.'); return; }
     if (!r.pago) { toast(r.alerta || 'O Mercado Pago ainda não confirmou este pagamento.'); return; }
+    /* p434: resposta de outro pedido não confirma este */
+    if (r.codigo && String(r.codigo).toUpperCase() !== String(cod).toUpperCase()) {
+      toast('A central respondeu por outro pedido. Confira de novo em instantes.');
+      return;
+    }
     PEDIDO.mpStatus = 'approved';
     PEDIDO.pagamento = 'recebido';
     limpaPendente();
     fim();
-  }).catch(function(){ toast('Não deu para falar com a central do ateliê.'); });
+  }).catch(function(){ toast('Não deu para falar com o ateliê agora.'); });
 }
 
 /* ---------- meus pedidos ---------- */
@@ -8057,6 +8295,14 @@ function blocoPedido(p){
       '<span class="sit pag-' + est + '">' + rot + '</span>' +
       '<b style="font-family:var(--mono);font-size:15px">' + BRL(p.total) + '</b>' +
     '</div>' +
+    (est === 'ok' ? comprovanteHTML({ pagamento: p.mpId, quando: p.mpQuando, meio: p.mpMeio }, 'meu-comp') : '') +
+    (p.cancelamento === 'pedido'
+       ? '<p class="obs-p" style="margin:8px 0 0"><b>Cancelamento pedido.</b> O ateliê confere e devolve o valor.</p>'
+       : (p.cancelamento === 'estornado'
+         ? '<p class="obs-p" style="margin:8px 0 0"><b>Valor devolvido.</b> O dinheiro volta pelo Mercado Pago.</p>'
+         : (p.cancelamento === 'recusado'
+           ? '<p class="obs-p" style="margin:8px 0 0">O ateliê não pôde cancelar. Fale com ele no WhatsApp.</p>'
+           : ''))) +
     (ultPs ? '<div class="meu-atu">Atualizado em ' + esc(dataBR(ultPs)) + '</div>' : '') +
     '<div class="meu-bt">' +
       '<button class="btn btn-2 btn-sm" type="button" data-rastreio="' + esc(p.codigo) + '">Ver o andamento</button>';
@@ -8135,10 +8381,10 @@ function carregaMeus(forca){
         PEDIDOS_SERV = r.pedidos;
         MEUS_ERRO = '';
       } else {
-        MEUS_ERRO = String((r && r.error) || 'A central do ateliê não respondeu.');
+        MEUS_ERRO = String((r && r.error) || 'O ateliê não respondeu. Tente de novo em instantes.');
       }
     })
-    .catch(function(e){ MEUS_ERRO = 'A central do ateliê não respondeu.'; })
+    .catch(function(e){ MEUS_ERRO = 'O ateliê não respondeu. Tente de novo em instantes.'; })
     .then(function(){
       CARREGANDO_MEUS = false;
       if ($('#jMeus') && !$('#jMeus').hidden) desenhaMeus();
@@ -8341,7 +8587,7 @@ function desenhaConta(){
   if (!logada()) {
     var criar = CONTA_MODO !== 'entrar';
     var corpo = '<p class="obs-p" style="margin-top:0">A conta guarda o seu nome, o seu WhatsApp e o seu endereço '
-      + 'e o seu e-mail na central do ateliê. Assim você acha os seus pedidos em qualquer celular.</p>';
+      + 'e o seu e-mail, guardados com o ateliê. Assim você acha os seus pedidos em qualquer celular.</p>';
     if (criar) {
       corpo +=
         '<label class="lbl" for="aNome">Seu nome</label>' +
@@ -8399,7 +8645,7 @@ function desenhaConta(){
     '</div>' +
     '<button class="btn btn-2 btn-full" style="margin-top:14px" type="button" id="btnEditaConta">Editar os meus dados</button>' +
     '<button class="btn btn-2 btn-full" style="margin-top:8px" type="button" id="btnTrocaPin">Trocar o meu PIN</button>' +
-    '<p class="obs-p" style="margin-top:14px">A conta fica na central do ateliê. '
+    '<p class="obs-p" style="margin-top:14px">A conta fica guardada com o ateliê. '
       + 'Em qualquer celular, entre com o CPF ou o WhatsApp e o PIN.</p>' +
     '<p class="obs-p">Para sair, use o botão abaixo. Os seus pedidos continuam guardados.</p>';
   $('#jContaCorpo').innerHTML = h;
@@ -8434,7 +8680,7 @@ function desenhaInfo(k){
         + 'ou de tecido, chame o ateliê no WhatsApp em até 30 dias com o código do pedido e uma foto. '
         + 'A gente devolve o seu dinheiro: o ateliê não faz troca de peça.\n\n'
         + 'O que acontece por uso e lavagem não é defeito. Água sanitária, máquina muito quente e '
-        + 'secadora estragam o pano, e a garantia não cobre isso.\n\n'
+        + 'secadora estragam a peça, e a garantia não cobre isso.\n\n'
         + 'O prazo de 7 dias para desistir da compra, sem precisar de motivo, continua valendo: é o artigo 49 do Código de Defesa do Consumidor. '
         + 'Para isso, chame o ateliê no WhatsApp.'
     },
@@ -8464,7 +8710,7 @@ function desenhaInfo(k){
         'O que a loja guarda: nome completo, WhatsApp, e-mail, CPF e, quando é entrega, o endereço. Nada além disso.\n\n' +
         'Para que serve: separar, embalar e enviar o seu pedido, falar com você sobre ele, emitir a nota e guardar o registro da venda.\n\n' +
         'Por que a lei deixa: para cumprir o contrato de compra e venda e para cumprir obrigação fiscal. O CPF é pedido porque a nota e a transportadora exigem; sem ele a compra não fecha.\n\n' +
-        'Onde fica: na central do ateliê, numa conta do Google do próprio ateliê. O carrinho fica no seu aparelho. Nada disso é vendido, alugado ou trocado.\n\n' +
+        'Onde fica: guardado com o ateliê, numa conta do Google do próprio ateliê. O carrinho fica no seu aparelho. Nada disso é vendido, alugado ou trocado.\n\n' +
         'Com quem divide: com a transportadora (nome, endereço e, quando exigido, CPF) e com o Mercado Pago, só quando você escolhe pagar por lá. Fora esses, ninguém.\n\n' +
         'Cartão: a loja não pede e não guarda número de cartão, senha de banco nem código de segurança. Quem recebe isso é a página do Mercado Pago.\n\n' +
         'Por quanto tempo: o registro da venda fica guardado por cinco anos, porque a lei fiscal manda. O resto — conta, endereço, carrinho — fica enquanto você quiser, e some quando você pede.\n\n' +
@@ -8487,11 +8733,11 @@ function desenhaInfo(k){
         'Posso cancelar um pedido?\nPode, enquanto a peça não saiu do ateliê. Em “Acompanhar pedido”, ache o pedido e toque em “Cancelar o pedido”. A loja pergunta se você tem certeza e pede o seu PIN de 6 números. Se você já pagou, o dinheiro volta pelo Mercado Pago. Depois de postado, fale com o ateliê no WhatsApp.\n\n' +
         'Posso escolher cor e tamanho?\nSim. Cada peça mostra as variações e os adicionais com o preço do lado.\n\n' +
         'Tem cupom de desconto?\nTem. Escreva o cupom na sacola, antes de pagar.\n\n' +
-        'Preciso criar conta?\nPode criar. A sua conta precisa só do cadastro de um PIN de 6 números: o nome, o WhatsApp, o e-mail e o PIN digitado duas vezes. O CPF é obrigatório e o nome completo tem de casar com ele — é o que impede alguém de usar o CPF de outra pessoa. A conta fica na central do ateliê, então você entra em qualquer celular com o WhatsApp e o PIN. Depois de entrar, é você quem corrige o seu nome, o e-mail, o CPF, o aniversário e o endereço, em Minha conta. A conta é o que abre a sacola: sem ela não dá para pôr peça na sacola nem comprar. É de propósito: assim o seu pedido fica preso ao seu nome, com o CPF, e ninguém compra no seu lugar.\n\n' +
+        'Preciso criar conta?\nPode criar. A sua conta precisa só do cadastro de um PIN de 6 números: o nome, o WhatsApp, o e-mail e o PIN digitado duas vezes. O CPF é obrigatório e o nome completo tem de casar com ele — é o que impede alguém de usar o CPF de outra pessoa. A conta fica guardada com o ateliê, então você entra em qualquer celular com o WhatsApp e o PIN. Depois de entrar, é você quem corrige o seu nome, o e-mail, o CPF, o aniversário e o endereço, em Minha conta. A conta é o que abre a sacola: sem ela não dá para pôr peça na sacola nem comprar. É de propósito: assim o seu pedido fica preso ao seu nome, com o CPF, e ninguém compra no seu lugar.\n\n' +
         'Esqueci o PIN. E agora?\nChame o ateliê no WhatsApp. A gente confere os seus dados e cria um PIN novo para você. Se o que você quer é só corrigir um dado, entre em Minha conta: para editar não precisa de PIN.\n\n' +
         'A loja está aberta?\nPode comprar a qualquer hora do dia ou da noite: o pedido entra na hora. '
         + 'O que tem horário é só o atendimento no WhatsApp. Fora do horário, aparece um aviso no topo da página dizendo quando a gente responde.\n\n' +
-        'Qual é a medida do pano?\nOs panos de copa vão de 40 × 65 cm até 50 × 80 cm. Os panos de lavabo vão de 30 × 45 cm até 35 × 50 cm. Cada peça mostra as medidas na hora de escolher, com o preço ao lado. O tamanho é medido na peça esticada, de ponta a ponta, sem contar a bainha.'
+        'Qual é a medida da peça?\nAs peças de copa vão de 40 × 65 cm até 50 × 80 cm. As de lavabo vão de 30 × 45 cm até 35 × 50 cm. Cada peça mostra as medidas na hora de escolher, com o preço ao lado. O tamanho é medido na peça esticada, de ponta a ponta, sem contar a bainha.'
     }
   };
   /* explicacoes novas, em palavra do dia a dia (p134) */
@@ -8545,7 +8791,7 @@ function desenhaInfo(k){
     comoComprar: { tit: 'Como comprar', pad:
       'Esta página conta o caminho inteiro de uma compra, devagar e em ordem. Não precisa pressa: se você fechar a loja e voltar depois, a sacola continua esperando.\n\n' +
       'Primeiro passo: escolher a peça\nPasse os olhos pela vitrine e toque na foto da peça que gostou. Abre uma janela com as fotos grandes, o preço e os tamanhos. Toque na foto de novo para ver melhor.\n\n' +
-      'Segundo passo: escolher o tamanho\nCada peça mostra os tamanhos que existem. Se a sua mesa ou a sua cama tem uma medida diferente, escolha o tamanho mais parecido e escreva a medida no campo de recado, no fim do pedido. Ninguém corta o pano antes de você confirmar.\n\n' +
+      'Segundo passo: escolher o tamanho\nCada peça mostra os tamanhos que existem. Se a sua mesa ou a sua cama tem uma medida diferente, escolha o tamanho mais parecido e escreva a medida no campo de recado, no fim do pedido. Ninguém corta o tecido antes de você confirmar.\n\n' +
       'Terceiro passo: pôr na sacola\nPara pôr peça na sacola é preciso ter conta na loja. Faça a sua uma vez só: nome, WhatsApp, e-mail, CPF e um PIN de 6 números. Depois toque no botão de pôr na sacola. Você pode juntar quantas peças quiser. O número em cima da sacola conta quantas peças estão lá dentro. Se mudar de ideia, abra a sacola e toque em tirar.\n\n' +
       'Quarto passo: dizer onde receber\nNa sacola, escolha se quer receber em casa, buscar no ateliê ou combinar depois pelo WhatsApp. Se for receber em casa, escreva o endereço uma vez só: a loja guarda para a próxima compra.\n\n' +
       'Quinto passo: seus dados\nCom a conta feita, os seus dados já vêm preenchidos: não precisa digitar de novo. O nome tem de ser o mesmo do CPF, porque é ele que prende o pedido ao seu nome. O e-mail é obrigatório: é por ele que chega o comprovante do pagamento. Se quiser corrigir alguma coisa, toque em editar dados.\n\n' +
@@ -8555,11 +8801,11 @@ function desenhaInfo(k){
       'Se ficar em dúvida\nChame no WhatsApp. Do outro lado tem uma pessoa do ateliê, não uma máquina. Pode perguntar qualquer coisa, mesmo que pareça boba.' },
     fita: { tit: 'Como medir a sua mesa', pad:
       'O que você precisa\nUma fita de costura ou uma trena. Se não tiver nenhuma das duas, use um barbante e depois meça o barbante com uma régua.\n\n' +
-      'Na mesa\nEstique a fita de ponta a ponta, no comprimento, sem deixar dobrar nas quinas, e anote o número. Depois meça a largura do mesmo jeito. O pano precisa ficar maior que a mesa, porque cai nas beiradas: some vinte centímetros de cada lado para uma queda curta, ou trinta para uma queda maior.\n\n' +
-      'Na cama\nMeça a largura e o comprimento do colchão. Se quiser que o pano cubra a lateral, meça também a altura do colchão e dobre esse número.\n\n' +
-      'A fita sempre reta\nA fita não pode torcer nem entortar. Se ela entortar, o número sai errado e o pano vem no tamanho errado. Se precisar, peça para alguém segurar a outra ponta.\n\n' +
-      'Se ficar entre dois tamanhos\nEscolha o maior. Pano sobrando pode ser ajustado; pano faltando não tem conserto.\n\n' +
-      'Não quer medir?\nTudo bem. Escolha o tamanho mais parecido e escreva a medida no campo de recado do pedido. O ateliê confere com você pelo WhatsApp antes de cortar o pano.' },
+      'Na mesa\nEstique a fita de ponta a ponta, no comprimento, sem deixar dobrar nas quinas, e anote o número. Depois meça a largura do mesmo jeito. O tecido precisa ficar maior que a mesa, porque cai nas beiradas: some vinte centímetros de cada lado para uma queda curta, ou trinta para uma queda maior.\n\n' +
+      'Na cama\nMeça a largura e o comprimento do colchão. Se quiser que a peça cubra a lateral, meça também a altura do colchão e dobre esse número.\n\n' +
+      'A fita sempre reta\nA fita não pode torcer nem entortar. Se ela entortar, o número sai errado e a peça vem no tamanho errado. Se precisar, peça para alguém segurar a outra ponta.\n\n' +
+      'Se ficar entre dois tamanhos\nEscolha o maior. Tecido sobrando pode ser ajustado; tecido faltando não tem conserto.\n\n' +
+      'Não quer medir?\nTudo bem. Escolha o tamanho mais parecido e escreva a medida no campo de recado do pedido. O ateliê confere com você pelo WhatsApp antes de cortar o tecido.' },
     ondeFica: { tit: 'Onde fica o ateliê', pad:
       (String(CFG.enderecoAtelie || '').trim()
         ? 'O endereço\nO ateliê fica em ' + String(CFG.enderecoAtelie || '').trim() + '.'
@@ -9170,6 +9416,8 @@ document.addEventListener('click', function(ev){
   if (el.id === 'btnMPIr') {
     /* p412: o link só abre se o pedido ainda não estiver pago */
     if (PEDIDO && String(PEDIDO.mpStatus || '') === 'approved') { fim(); return; }
+    /* p433: é um link (<a href>): o navegador abre sozinho, sem bloqueio */
+    if (el.tagName === 'A') return;
     var ip = String((PEDIDO && PEDIDO.initPoint) || '');
     if (!/^https:\/\//i.test(ip)) { toast('O link do pagamento não abriu. Toque em tentar de novo.'); return; }
     /* p252s: abre em outra aba, para a loja nao sumir da tela */
@@ -9184,6 +9432,8 @@ document.addEventListener('click', function(ev){
     if (!PEDIDO) return;
     PEDIDO.initPoint = '';
     PEDIDO.mpExpira = '';
+    /* p433: link novo também abre a aba no toque, senão o navegador barra */
+    abreAbaMP();
     desenhaPagoMP('carregando');
     abreMP();
     return;
@@ -10150,7 +10400,7 @@ function trocaTema(){
 /* p195: a nota em estrelas tem duas fontes. Primeiro a central, que soma
    os votos de todo mundo. Se a central nao respondeu, vale o que o atelie
    escreveu no Studio em CFG.avaliacoes, uma peca por linha, assim:
-       pano-de-copa = 4,8 / 12        (media / quantos votaram) */
+       peca-de-copa = 4,8 / 12        (media / quantos votaram) */
 var NOTAS = null;
 var NOTA_PED = '';
 
@@ -10545,8 +10795,8 @@ function mandaFavoritos(){
 /* ---------- p202 a p206: foto do GitHub, voz e conforto de leitura ----------
 
    As fotos sao tiradas no celular e sobem pelo Studio. Ficam na pasta fotos
-   do repositorio do GitHub, uma por numero: pano-de-copa-0.jpg e a principal,
-   pano-de-copa-1.jpg e a segunda, e assim por diante. O Studio manda o
+   do repositorio do GitHub, uma por numero: peca-de-copa-0.jpg e a principal,
+   peca-de-copa-1.jpg e a segunda, e assim por diante. O Studio manda o
    endereco da pasta em CFG.fotoBase quando publica a loja. Sem esse endereco
    a loja continua como era antes, com a letra grande no lugar da foto. */
 function fotoBase(){
@@ -11047,6 +11297,10 @@ try {
   }
 } catch (e) {}
 try { centralTenta(); } catch (e) {}
+/* p439: so pede numero de vespera quem ja tem sacola montada. Passear
+   pela loja nao gasta numero do contador, e o teto do dia nao corre o
+   risco de fechar por causa de visita, e sim de pedido. */
+try { if (CARR && CARR.length) pedeCodigoServ(); } catch (e) {}
 try { if (/[?&]diag=1/.test(String(location.search || ''))) setTimeout(bbDiag, 900); } catch (e) {}
 try { cfgAoVivo(); } catch (e) {}
 try { prateleiraAoVivo(); } catch (e) {}

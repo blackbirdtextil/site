@@ -1,13 +1,13 @@
 {
-  "name": "BLACK BIRD \u00b7 artigos t\u00eaxteis \u00b7 ateli\u00ea",
+  "name": "BLACK BIRD · artigos têxteis · ateliê",
   "short_name": "BLACK BIRD",
   "lang": "pt-BR",
   "start_url": "./loja/",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#1B2233",
-  "theme_color": "#1B2233",
+  "background_color": "#FAF5EC",
+  "theme_color": "#FAF5EC",
   "icons": [
     {
       "src": "ico-192.png",
