@@ -3261,6 +3261,8 @@ function sairConta(){
   TROCA_PIN = '';
   var z = contaAtual();
   CONTA = {}; salvaJSON('bb_loja_conta', CONTA);
+  /* p428: saiu, os pedidos da outra conta saem da memória também */
+  PEDIDOS_SERV = null; MEUS_EM = 0; MEUS_ERRO = '';
   /* p424: saiu, o saldo de pontos também sai da tela */
   PTS.saldo = 0; PTS.usar = false; PTS.cfg = null;
   rotuloConta();
@@ -4710,13 +4712,15 @@ function compraRapida(id, direto){
   else CARR.push({ p: p.id, v: v.id, a: [], q: 1 });
   salvaCarr(); desenhaSaco();
   if (!direto) { toast('Na sacola: ' + p.nome); return; }
-  /* p424: comprar direto. A peça entra na sacola e a loja já abre o
-     pagamento. Se faltar algum dado, a sacola fica na frente, com o campo
-     em vermelho, em vez de a cliente ficar olhando uma tela parada. */
+  /* p428: comprar direto abre a MESMA janela da sacola e para ali. Antes
+     ela emendava no pagamento: a cliente caía na página do Mercado Pago sem
+     ver a forma de pagamento (Pix ou cartão) nem conferir os dados, e
+     parecia que o cartão era obrigatório. Agora ela confere, escolhe e
+     depois toca em Pagar. */
   fechaTudo();
   desenhaCarrinho();
   abreJanela('#jCarr');
-  vaiPagar();
+  toast('Confira os seus dados e escolha como pagar.');
 }
 function semAcento(txt){
   return String(txt === undefined || txt === null ? '' : txt)
@@ -7176,6 +7180,112 @@ function cancelaDeVerdade(){
   });
 }
 
+/* ---------- p428: voltar ao pagamento que ficou aberto ----------
+   Três passos, nesta ordem: a cliente confirma que quer abrir; a central
+   confere a conta, o dono do pedido e se ele já não está pago; só então a
+   página do pagamento abre. Nada aqui cria cobrança nova. */
+var REABRE_COD = '';
+var REABRE_ABRINDO = false;
+
+function abreReabre(cod){
+  cod = String(cod || '').trim();
+  if (!cod) return;
+  var o = achaMeuPedido(cod) || {};
+  if (pagoDe(o) === 'ok') { toast('Este pedido já está pago. Obrigado!'); return; }
+  REABRE_COD = cod;
+  $('#jInfoTit').textContent = 'Voltar ao pagamento';
+  $('#jInfoCorpo').innerHTML =
+    '<p class="obs-p" style="margin-top:0">Pedido <b>' + esc(cod) + '</b>' +
+      (Number(o.total || 0) > 0 ? ' · ' + BRL(o.total) : '') + '</p>' +
+    '<div class="aviso-cart"><b>Antes de abrir:</b> se você já pagou este pedido, não pague de novo. ' +
+      'A loja confere no Mercado Pago na hora: se já estiver pago, avisa e não abre nada.</div>' +
+    '<p class="obs-p">O pagamento abre na página segura do Mercado Pago. Esta loja nunca vê o número do cartão, nem a validade, nem o código de segurança.</p>';
+  $('#jInfoPe').innerHTML =
+    '<span style="flex:1"></span>' +
+    '<button class="btn btn-2" type="button" data-fecha>Deixar para depois</button>' +
+    '<button class="btn" type="button" id="btnReabreOk">Abrir o pagamento</button>';
+  abreJanela('#jInfo');
+  var bt = $('#btnReabreOk');
+  if (bt) bt.onclick = reabreDeVerdade;
+}
+
+function reabreDeVerdade(){
+  var cod = REABRE_COD;
+  if (!cod || REABRE_ABRINDO) return;
+  if (!logada()) { fechaTudo(); pedeContaParaComprar('comprar'); return; }
+  REABRE_ABRINDO = true;
+  var bt = $('#btnReabreOk');
+  if (bt) { bt.disabled = true; bt.textContent = 'Conferindo…'; }
+  mandaCentral('reabrePagamento', { codigo: cod, zap: contaAtual(), sessao: String(CONTA.sessao || '') })
+    .then(function(r){
+      REABRE_ABRINDO = false;
+      if (bt) { bt.disabled = false; bt.textContent = 'Abrir o pagamento'; }
+      if (!r) { toast('Não deu para conferir agora. Tente de novo em instantes.'); return; }
+      if (r.pago) {
+        mudaPago(cod, true);
+        try { desenhaMeus(); } catch (e) {}
+        fechaTudo();
+        toast('Este pedido já está pago. Não pague de novo.');
+        return;
+      }
+      if (!r.ok) { toast(String(r.error || 'Não deu para abrir o pagamento agora.')); return; }
+      if (r.link) { fechaTudo(); abrePagamento(r.link); return; }
+      if (r.qr) { fechaTudo(); abrePixReabre(cod, r); return; }
+      toast('Não deu para abrir o pagamento agora.');
+    })
+    .catch(function(){
+      REABRE_ABRINDO = false;
+      if (bt) { bt.disabled = false; bt.textContent = 'Abrir o pagamento'; }
+      toast('Não deu para falar com a central. Tente de novo em instantes.');
+    });
+}
+
+/* só endereço https, e em aba nova. Pop-up bloqueado volta em aviso. */
+function abrePagamento(u){
+  if (!/^https:\/\//i.test(String(u || ''))) {
+    toast('O endereço do pagamento veio errado. Chame o ateliê no WhatsApp.');
+    return;
+  }
+  var w = null;
+  try { w = window.open(String(u), '_blank'); } catch (e) { w = null; }
+  if (!w) {
+    toast('O navegador segurou a janela. Libere as janelas desta loja e toque de novo.');
+    return;
+  }
+  try { w.focus(); } catch (e2) {}
+}
+
+/* o Pix devolve o mesmo código do dia do pedido: não nasce cobrança nova */
+function abrePixReabre(cod, r){
+  var qr = String(r.qr || '');
+  $('#jInfoTit').textContent = 'Pagar com Pix';
+  $('#jInfoCorpo').innerHTML =
+    '<p class="obs-p" style="margin-top:0">Pedido <b>' + esc(cod) + '</b>' +
+      (Number(r.total || 0) > 0 ? ' · ' + BRL(r.total) : '') + '</p>' +
+    '<p class="obs-p">Este é o mesmo Pix do dia do pedido. Copie o código e pague no aplicativo do seu banco.</p>' +
+    '<textarea class="campo" id="qReabre" rows="4" readonly onclick="this.select()">' + esc(qr) + '</textarea>' +
+    '<p class="obs-p">Depois de pagar, a loja confere sozinha. Não é preciso mandar comprovante.</p>' +
+    (r.ticket ? '<p><a href="' + esc(String(r.ticket)) + '" target="_blank" rel="noopener">Abrir a página do Mercado Pago com o QR</a></p>' : '') +
+    zapAviso('Oi! Quero falar com o ateliê sobre o pagamento do pedido ' + cod + '.');
+  $('#jInfoPe').innerHTML =
+    '<button class="btn btn-2" type="button" id="btnCopiaPix">Copiar o código</button>' +
+    '<button class="btn btn-full" type="button" data-fecha>Fechar</button>';
+  abreJanela('#jInfo');
+  var bt = $('#btnCopiaPix');
+  if (bt) bt.onclick = function(){
+    var el = $('#qReabre');
+    var txt = el ? String(el.value || '') : qr;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function(){ toast('Código copiado.'); });
+        return;
+      }
+    } catch (e) {}
+    try { el.select(); document.execCommand('copy'); toast('Código copiado.'); }
+    catch (e2) { toast('Selecione o código e copie.'); }
+  };
+}
+
 /* falar com o ateliê sobre um pedido, de qualquer tela */
 function zapDoPedido(cod){
   var z = String(CFG.whats || '').replace(/\D/g, '');
@@ -7714,6 +7824,9 @@ function guardaPedido(){
   });
   if (MEUS.lista.length > 20) MEUS.lista.length = 20;
   salvaJSON('bb_loja_pedidos', MEUS);
+  /* p428: pedido novo = lista velha não serve. A próxima abertura de
+     "Meus pedidos" pergunta de novo à central. */
+  try { MEUS_EM = 0; PEDIDOS_SERV = null; MEUS_ERRO = ''; } catch (eM) {}
 }
 
 /* tela final: o código grande, o resumo e o pedido guardado */
@@ -7951,6 +8064,10 @@ function blocoPedido(p){
     h += '<button class="btn btn-2 btn-sm" type="button" data-acomp="' + esc(p.codigo) + '">Ver o pagamento</button>';
   if (est !== 'ok' && temMP() && (p.mpId || p.pgto === 'Mercado Pago' || p.pixmp))
     h += '<button class="btn btn-2 btn-sm" type="button" data-conferir="' + esc(p.codigo) + '">Conferir pagamento</button>';
+  /* p428: o pedido que ficou esperando dinheiro ganha o caminho de volta.
+     A central só devolve pagamento que existe e que não está pago. */
+  if (est !== 'ok' && !p.cancelado && temMP())
+    h += '<button class="btn btn-sm" type="button" data-pagar="' + esc(p.codigo) + '">Voltar ao pagamento</button>';
   h += '<button class="btn btn-2 btn-sm" type="button" data-recompra="' + esc(p.codigo) + '">Comprar de novo</button>';
   h += '<button class="btn btn-2 btn-sm" type="button" data-recibo="' + esc(p.codigo) + '">Baixar o recibo</button>';
   h += '<button class="btn btn-2 btn-sm" type="button" data-imprime="' + esc(p.codigo) + '">Imprimir o recibo</button>';
@@ -7984,6 +8101,13 @@ var CONFERIU_EM = 0;
    cai na lista local: a cliente nunca fica sem ver nada. */
 var PEDIDOS_SERV = null;
 var CARREGANDO_MEUS = false;
+/* p428: quando a central respondeu pela última vez e o que ela disse.
+   Antes a tela se redesenhava e pedia a lista outra vez, sem parar
+   (desenha → pede → desenha → pede): em minutos gastava o limite diário
+   da central e "Meus pedidos" acabava vazio. */
+var MEUS_EM = 0;
+var MEUS_ERRO = '';
+var MEUS_FRESCO = 20000;
 
 var NOMES_ETAPA = {
   recebido: 'Recebido', producao: 'Em produção', pronto: 'Pronto',
@@ -7997,19 +8121,48 @@ function situacaoDe(p){
   return p.situacao || 'Recebido';
 }
 
-function carregaMeus(){
+function carregaMeus(forca){
   if (!logada() || CARREGANDO_MEUS) return;
+  var agora = (new Date()).getTime();
+  /* p428: pedir de novo só depois de vinte segundos, ou quando a cliente
+     toca em "Atualizar". É isso que quebra o rodízio. */
+  if (!forca && MEUS_EM && (agora - MEUS_EM) < MEUS_FRESCO) return;
+  MEUS_EM = agora;
   CARREGANDO_MEUS = true;
   mandaCentral('meusPedidos', { zap: contaAtual(), sessao: CONTA.sessao })
     .then(function(r){
-      if (r && r.ok && Array.isArray(r.pedidos)) PEDIDOS_SERV = r.pedidos;
+      if (r && r.ok && Array.isArray(r.pedidos)) {
+        PEDIDOS_SERV = r.pedidos;
+        MEUS_ERRO = '';
+      } else {
+        MEUS_ERRO = String((r && r.error) || 'A central do ateliê não respondeu.');
+      }
     })
-    .catch(function(e){ /* offline: fica a lista local */ })
+    .catch(function(e){ MEUS_ERRO = 'A central do ateliê não respondeu.'; })
     .then(function(){
       CARREGANDO_MEUS = false;
       if ($('#jMeus') && !$('#jMeus').hidden) desenhaMeus();
       try { satisfacaoAutomatica(); } catch (e) {}
     });
+}
+
+/* p428: os pedidos que a cliente vê = os da central + os guardados neste
+   aparelho que a central ainda não devolveu. O mesmo pedido não aparece
+   duas vezes: quem manda é a versão da central. */
+function listaMeus(){
+  var vistos = {}, out = [];
+  (PEDIDOS_SERV || []).forEach(function(p){
+    var c = String((p && p.codigo) || '');
+    if (!c || vistos[c]) return;
+    vistos[c] = 1; out.push(p);
+  });
+  (MEUS.lista || []).forEach(function(p){
+    var c = String((p && p.codigo) || '');
+    if (!c || vistos[c]) return;
+    if (String(p.conta || '') !== contaAtual()) return;
+    vistos[c] = 1; out.push(p);
+  });
+  return out;
 }
 
 function desenhaMeus(){
@@ -8027,19 +8180,24 @@ function desenhaMeus(){
     return;
   }
 
-  var lista = PEDIDOS_SERV;
-  if (!lista) lista = (MEUS.lista || []).filter(function(p){ return p.conta === contaAtual(); });
+  var lista = listaMeus();
 
   h += '<p class="obs-p" style="margin-top:0">Os pedidos da conta <b>' + esc(CONTA.nome) + '</b>.</p>';
+  if (MEUS_ERRO && lista.length)
+    h += '<p class="obs-p">Mostrando também os pedidos guardados neste aparelho. ' + esc(MEUS_ERRO) + '</p>';
   if (!lista.length) {
-    h += '<p class="obs-p">' + (CARREGANDO_MEUS ? 'Procurando os seus pedidos…' : 'Nenhum pedido com esta conta ainda.') + '</p>';
+    h += '<p class="obs-p">' + (CARREGANDO_MEUS ? 'Procurando os seus pedidos…'
+      : (MEUS_ERRO ? esc(MEUS_ERRO) : 'Nenhum pedido com esta conta ainda.')) + '</p>';
   } else {
     lista.forEach(function(p){ h += blocoPedido(p); });
   }
   $('#jMeusCorpo').innerHTML = h;
-  $('#jMeusPe').innerHTML = '<button class="btn btn-2" type="button" id="btnConta2">Minha conta</button>' +
+  $('#jMeusPe').innerHTML = '<button class="btn btn-2" type="button" id="btnMeusAtualiza">Atualizar</button>' +
+    '<button class="btn btn-2" type="button" id="btnConta2">Minha conta</button>' +
     '<button class="btn btn-2" type="button" data-descad="1">Não quero mais receber</button>' +
     '<button class="btn btn-full" type="button" data-fecha>Fechar</button>';
+  /* p428: aqui não se pede nada. Quem pede é a abertura da tela e o
+     "Atualizar". Era esta linha que virava rodízio. */
   carregaMeus();
 }
 
@@ -8525,7 +8683,7 @@ document.addEventListener('click', function(ev){
     if (ev.target.closest('[data-zoom-fecha]')) { fechaZoom(); return; }
     if (ev.target.closest('.pfoto[data-zoom]')) { abreZoom(); return; }
   }
-  var t = ev.target.closest ? ev.target.closest('[data-p],[data-fecha],[data-v],[data-a],[data-q],[data-cq],[data-crm],[data-g],[data-ent],[data-cupom-on],[data-cupom-off],[data-info],[data-zap],[data-zap-ped],[data-rastreio],[data-cancela],[data-conferir],[data-acomp],[data-end-pick],[data-pf],[data-sem],[data-gratis],[data-tam],[data-cor],[data-limpa],[data-priv],[data-descad],[data-qrloja],[data-chama],[data-fav],[data-rapida],[data-recompra],[data-recibo],[data-imprime],[data-volta],[data-retirar-ok],[data-comparar],[data-fav-link],[data-jogo-add],[data-nota],[data-nota-dar],[data-sat],[data-nov-fecha],[data-novidades],[data-ler-letra],[data-ler-contraste],[data-ler-fecha],[data-fala],[data-ouvir],[data-foto-n],[data-bot],[data-bot-q],[data-bot-envia]') : null;
+  var t = ev.target.closest ? ev.target.closest('[data-p],[data-fecha],[data-v],[data-a],[data-q],[data-cq],[data-crm],[data-g],[data-ent],[data-cupom-on],[data-cupom-off],[data-info],[data-zap],[data-zap-ped],[data-rastreio],[data-cancela],[data-conferir],[data-acomp],[data-pagar],[data-end-pick],[data-pf],[data-sem],[data-gratis],[data-tam],[data-cor],[data-limpa],[data-priv],[data-descad],[data-qrloja],[data-chama],[data-fav],[data-rapida],[data-recompra],[data-recibo],[data-imprime],[data-volta],[data-retirar-ok],[data-comparar],[data-fav-link],[data-jogo-add],[data-nota],[data-nota-dar],[data-sat],[data-nov-fecha],[data-novidades],[data-ler-letra],[data-ler-contraste],[data-ler-fecha],[data-fala],[data-ouvir],[data-foto-n],[data-bot],[data-bot-q],[data-bot-envia]') : null;
 
   if (ev.target.id === 'scrim' || (t && t.hasAttribute('data-fecha'))) { fechaTudo(); return; }
   if (!t) return;
@@ -8623,6 +8781,10 @@ document.addEventListener('click', function(ev){
       t.textContent = rotC;
       toast('Não deu para conferir agora. Tente de novo em instantes.');
     });
+    return;
+  }
+  if (t.hasAttribute('data-pagar')) {
+    abreReabre(String(t.getAttribute('data-pagar') || '').trim());
     return;
   }
   if (t.hasAttribute('data-rastreio')) {
@@ -8910,6 +9072,11 @@ document.addEventListener('click', function(ev){
   if (el.id === 'btnCancelaEdita') { CONTA_MODO = 'criar'; desenhaConta(); return; }
   if (el.id === 'btnSalvaEdita') { salvaEditaConta(); return; }
   if (el.id === 'btnMeus') { desenhaMeus(); abreJanela('#jMeus'); return; }
+  if (el.id === 'btnMeusAtualiza') {
+    desenhaMeus(); carregaMeus(true);
+    toast('Procurando os pedidos…');
+    return;
+  }
   if (el.id === 'btnMeus2') { desenhaMeus(); abreJanela('#jMeus'); return; }
 
   /* 9: compartilhar a peca */
