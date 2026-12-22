@@ -1840,9 +1840,9 @@ label.chk input{width:16px;height:16px;accent-color:var(--anil);flex:none;cursor
     <!-- p474: o cartão perdeu o paredão de texto e ganhou o único botão que
          resolve um aparelho sem base: trazer do GitHub. -->
     <div class="gate-liga" id="gLiga" hidden>
-      <p class="gate-liga-t">Este aparelho ainda não tem a base do ateliê</p>
-      <p class="gate-liga-s">Entre com o seu usuário e a sua senha. Se a base ainda não chegou aqui, traga-a do GitHub — é uma vez só.</p>
-      <button class="btn btn-2 btn-block" type="button" id="gLigaCofre">Trazer o banco do GitHub</button>
+      <p class="gate-liga-t">Este computador é novo</p>
+      <p class="gate-liga-s">Escreva o seu usuário e a senha: a base do ateliê vem sozinha. O mesmo login vale em qualquer computador ou navegador.</p>
+      <button class="btn btn-2 btn-block" type="button" id="gLigaCofre" hidden>Trazer o banco do GitHub</button>
       <p class="gate-diz" id="gLigaDiz"></p>
     </div>
 
@@ -21358,6 +21358,15 @@ function pintaFabrica() {
   if (fab) {
     fab.hidden = !(vazioAqui && ATELIE_EST.fabrica !== false && (ATELIE_EST.sabido || !centralLigada()));
   }
+  /* p479: o botão "Trazer o banco do GitHub" só aparece quando a central é
+     que está fora. Computador novo com central no ar é só login e senha. */
+  try {
+    const bt = $('#gLigaCofre');
+    if (bt) {
+      const c0 = String(((DB && DB.cfg) || {}).centralCausa || '');
+      bt.hidden = !(!centralLigada() || c0 === 'restrita' || c0 === 'pagina' || c0 === 'muda' || c0 === 'sem-url');
+    }
+  } catch (eBt) {}
   const diz = $('#gLigaDiz');
   if (!diz) return;
   diz.textContent = '';
@@ -21377,7 +21386,9 @@ function pintaFabrica() {
       diz.textContent = 'A central está no ar. Entre com o seu usuário e a sua senha: a base do ateliê vem sozinha.';
       return;
     }
-    diz.textContent = 'A conta é a mesma em qualquer navegador ou computador. Se a base ainda não está aqui, use "Trazer o banco do GitHub".'
+    /* p479: o caminho é o login. O cofre só aparece quando a central é que
+       está fora — e mesmo assim não como primeira frase. */
+    diz.textContent = 'A conta é a mesma em qualquer navegador ou computador: escreva o seu usuário e a senha e a base vem sozinha.'
       + (causa ? ' ' + centralCausaFrase(causa) : (ult ? ' A última conversa com a central falhou: ' + ult : ''));
     return;
   }
@@ -21897,15 +21908,18 @@ document.addEventListener('submit', async ev => {
            chegou a este endereco. A conta continua valendo; o caminho e
            o cofre, uma vez so. Esta frase vem antes de todas: o erro de
            rede nao pode esconder o fato de que nao ha base nenhuma aqui. */
-        if (!u && !(DB.usuarios || []).length) {
-          dizErro('Este aparelho ainda não tem a base do ateliê, então não há conta nenhuma aqui para conferir. A sua conta e a sua senha continuam valendo: toque em "Trazer o banco do GitHub", aqui embaixo, uma vez só — a base vem inteira e você entra com as mesmas.'
+        /* p479: computador novo é login e senha, não cofre. Quem respondeu
+           foi a central? Então a frase é a dela, mesmo com a base vazia aqui.
+           Só quando a central não respondeu é que este aparelho fala sozinho —
+           e aí não manda ninguém abrir cofre nenhum. */
+        const centralRespondeu = v.tentou && !v.rede && !v.velha;
+        if (!u && !(DB.usuarios || []).length && !centralRespondeu) {
+          dizErro('Este computador ainda não tem a base do ateliê, e a central não respondeu agora. Escreva o seu usuário e a senha e toque em Entrar: assim que a central responder, a base vem sozinha — você não precisa trazer nada à mão.'
             + (v.erro ? ' (' + v.erro + ')' : ''));
-          try { cofreAbre(); } catch (eCofre) {}
         } else if (v.rede) {
-          dizErro('Não consegui falar com o banco do ateliê agora. '
+          dizErro('Não consegui falar com a base do ateliê agora. '
             + (u ? 'A senha digitada não confere com a cópia deste computador.'
-                 : 'Se este computador é novo, toque em "Entrar pelo cofre do GitHub", aqui embaixo: a base vem inteira pelo GitHub e você entra com o seu usuário e a sua senha.'));
-          cofreAbre();
+                 : 'Tente de novo em instantes: a base vem sozinha assim que a central responder.'));
         } else if (u) dizErro('A senha do usuário "' + u.user + '" está errada.');
         else if (v.erro) dizErro('Usuário "' + user + '" não existe no ateliê. ' + v.erro);
         else dizErro('Usuário "' + user + '" não existe no ateliê.');
