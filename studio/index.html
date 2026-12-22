@@ -16004,22 +16004,42 @@ function centralPede(action, payload) {
   /* p458: sem a senha do ateliê, a sessão do login abre os dados */
   const sessao = centralSessao();
   if (sessao) corpo.sessao = sessao;
-  return fetch(url, {
-    method: 'POST',
-    redirect: 'follow',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(corpo)
-  }).then(r => {
-    if (!r.ok) throw new Error('A central respondeu ' + r.status + '.');
-    return r.text();
-  }).then(txt => {
-    try {
-      const o = JSON.parse(txt);
-      /* p458: a sessão do cofre venceu. Sai daqui; o próximo login renova. */
-      if (o && o.ok === false && /sessao/i.test(String(o.error || ''))) centralSessaoGrava('');
-      return o;
-    }
-    catch (e) { throw new Error('A central devolveu uma página em vez de dados. Confira o endereço dela na aba Conexões.'); }
+  /* p472: o endereço guardado neste aparelho pode ter morrido — a implantação
+     no Google foi recriada e nasceu com endereço novo. Antes de desistir, a
+     mesma chamada é repetida uma vez no endereço que vem dentro do app; se
+     ele responder, fica sendo o deste aparelho. Sem ninguém colar nada. */
+  const padrao = String(BB_CENTRAL_URL || '').trim();
+  const reserva = (padrao && padrao !== url && !urlDaCentralRuim(padrao)) ? padrao : '';
+  const tenta = function (u) {
+    return fetch(u, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(corpo)
+    }).then(r => {
+      if (!r.ok) throw new Error('A central respondeu ' + r.status + '.');
+      return r.text();
+    }).then(txt => {
+      try {
+        const o = JSON.parse(txt);
+        /* p458: a sessão do cofre venceu. Sai daqui; o próximo login renova. */
+        if (o && o.ok === false && /sessao/i.test(String(o.error || ''))) centralSessaoGrava('');
+        return o;
+      }
+      catch (e) { throw new Error('A central devolveu uma página em vez de dados. Confira o endereço dela na aba Conexões.'); }
+    });
+  };
+  /* a ordem: primeiro o endereço deste aparelho; se ele falhar de qualquer
+     jeito — rede, HTTP, ou página de login no lugar de dados — a mesma
+     chamada vai uma vez no endereço que vem com o app. Quem responde fica.
+     Se ninguém responde, o erro que aparece é o do endereço guardado, que é
+     o mais informativo para quem vai consertar. */
+  return tenta(url).catch(function (e0) {
+    if (!reserva) throw e0;
+    return tenta(reserva).then(function (r) {
+      try { DB.cfg = DB.cfg || {}; DB.cfg.url = reserva; save(); } catch (e2) {}
+      return r;
+    }, function (e1) { throw e0; });
   });
 }
 
@@ -16214,8 +16234,18 @@ function erroDeRede_(e) {
           + (socorreEDono() ? ' no navegador, numa aba nova: ' + url + '.' : ' numa aba nova.')
           + ' Se ele não abrir, a implantação saiu do ar ou o acesso dela não está em "Qualquer pessoa".'
         : 'Nenhum endereço de central está gravado neste aparelho.');
+  /* p472: quando o endereço guardado não é o que vem com o app, a reserva
+     automática já foi tentada antes de chegar aqui — e é bom dizer isso, em
+     vez de deixar parecer que só uma tentativa existiu. */
+  let extra = '';
+  try {
+    const f = String(BB_CENTRAL_URL || '').trim();
+    if (f && f !== url && !urlDaCentralRuim(f)) {
+      extra = ' Tentei também o endereço que vem dentro do app: ele também não respondeu.';
+    }
+  } catch (e2) {}
   return 'Não deu para falar com a central' + (bruto ? ' (' + bruto + ')' : '') + '. '
-    + dica
+    + dica + extra
     + ' No Apps Script: Implantar → Gerenciar implantações, e copie o endereço que termina em /exec.';
 }
 
@@ -16226,28 +16256,41 @@ function erroDeRede_(e) {
    senha de fábrica também dependia da central para saber se ainda valia. Era
    um beco sem saída. Aqui ela testa o endereço, vê exatamente o que
    aconteceu e guarda um endereço novo, sem entrar. */
+var SOC_AUTO = 0;
 function socorreAbre() {
   const caixa = $('#gSoc');
   if (!caixa) return;
   const campo = $('#socUrl');
-  /* p467: o endereço da central não é segredo — ele viaja dentro da loja
-     publicada, que qualquer cliente abre e lê —, mas também não precisa
-     ficar escrito na tela de quem só abriu o Studio por acaso. Ele aparece
-     só quando este aparelho já é do ateliê: tem a senha da central ou a
-     sessão guardada. Quem mais vê o campo vazio e cola o endereço. */
-  const dono = socorreEDono();
-  if (campo && !String(campo.value || '').trim() && dono) {
-    campo.value = centralUrl() || String(BB_CENTRAL_URL || '');
-  }
-  if (campo) {
-    campo.placeholder = dono
-      ? 'https://script.google.com/macros/s/…/exec'
-      : 'cole aqui o endereço que termina em /exec';
-  }
+  /* p472: o endereço da central não é segredo — ele viaja dentro da loja
+     publicada, que qualquer cliente abre e lê — e já vem gravado no próprio
+     Studio. Então o campo nasce escrito, para dono e para quem não é dono:
+     ninguém tem de colar nada para o Studio achar a central. O "cole aqui"
+     que ficava no campo vazio fazia parecer que a ligação não estava salva. */
+  const embutido = String((typeof BB_CENTRAL_URL !== 'undefined' && BB_CENTRAL_URL) || '').trim();
+  if (campo && !String(campo.value || '').trim()) campo.value = centralUrl() || embutido;
+  if (campo) campo.placeholder = 'https://script.google.com/macros/s/…/exec';
   caixa.hidden = false;
   socorreDiz('');
   socorreDica('');
-  setTimeout(function () { try { campo.focus(); campo.select(); } catch (e) {} }, 80);
+  setTimeout(function () {
+    try {
+      if (!campo) return;
+      campo.focus();
+      if (!String(campo.value || '').trim()) campo.select();
+    } catch (e) {}
+  }, 80);
+  /* p472: a conexão é automática. O painel abre já testando o endereço; o
+     botão Testar a central só serve para repetir. Assim a tela diz sozinha
+     se a central está no ar, sem ninguém apertar nada. */
+  try { clearTimeout(SOC_AUTO); } catch (e) {}
+  SOC_AUTO = setTimeout(function () {
+    try {
+      const c = $('#gSoc');
+      if (!c || c.hidden) return;
+      const u = String(($('#socUrl') && $('#socUrl').value) || '').trim();
+      if (u) socorreTesta();
+    } catch (e) {}
+  }, 250);
 }
 function socorreEDono() {
   try {
@@ -16327,10 +16370,23 @@ function socorreConversa(url, fim) {
       try { j = JSON.parse(txt); } catch (e) { j = null; }
       if (fim) fim();
       if (r.ok && j && j.ok !== false) {
+        /* p472: deu certo — e o endereço que deu certo fica guardado aqui,
+           sozinho. O botão "Salvar este endereço" passa a ser só um reforço. */
+        let guardou = false;
+        try {
+          const atual = String((DB && DB.cfg && DB.cfg.url) || '').replace(/\/+$/, '');
+          if (atual !== url) {
+            DB.cfg = DB.cfg || {};
+            DB.cfg.url = url;
+            save();
+            guardou = true;
+          }
+        } catch (e3) {}
         socorreDiz('Sim. A central está no ar' + (ms > 999 ? ' (' + Math.round(ms / 1000) + ' segundos)' : '') + '.', '#9fd8a8');
-        socorreDica('O endereço está bom e o acesso está aberto. Se o Studio ainda não entra, o que falta é a '
+        socorreDica((guardou ? 'Guardei este endereço neste aparelho. ' : '')
+          + 'O acesso está aberto. Se o Studio ainda não entra, o que falta é a '
           + '<b>senha da central</b> neste aparelho — preencha em <b>Conexões</b>, no campo Senha da central, '
-          + 'depois de entrar; ou toque em <b>Salvar este endereço</b> e tente o login de novo.');
+          + 'depois de entrar.');
         return;
       }
       socorreDiz('A central respondeu, mas recusou a leitura.');
@@ -19669,6 +19725,7 @@ async function trataAct(alvo) { if (!alvo) return; const act = alvo.dataset.act;
     case 'cxChaves': await cxChavesVe(); break;
     case 'cxPropsVarre': await cxPropsLimpa(); break;
     case 'cxPainelNova': cxPainelNova(); break;
+    case 'cxPainelNovaOk': cxPainelNovaOk(); break;
     case 'cxTestaTudo': await cxTestaTudo(); break;
     /* p411: o exame do pagamento, com Pix e link de um centavo */
     case 'cxMpExame': await cxMpRoda({}); break;
