@@ -1795,7 +1795,6 @@ label.chk input{width:16px;height:16px;accent-color:var(--anil);flex:none;cursor
            aqui. O recado e o botão só aparecem quando o Studio não pôde
            confirmar que o ateliê é novo. -->
       <p class="gate-diz" id="novaAviso" hidden></p>
-      <button type="button" class="linklike" id="novaCofre" hidden>Já tenho conta: trazer o banco do GitHub</button>
       <label class="lbl" for="nPass">Senha nova</label>
       <div class="senha-wrap">
         <input class="field" id="nPass" type="password" autocomplete="new-password" autocapitalize="none" spellcheck="false">
@@ -1842,7 +1841,6 @@ label.chk input{width:16px;height:16px;accent-color:var(--anil);flex:none;cursor
     <div class="gate-liga" id="gLiga" hidden>
       <p class="gate-liga-t">Entre com a sua conta</p>
       <p class="gate-liga-s">Usuário e senha. A base do ateliê vem do servidor, do mesmo jeito em qualquer computador, celular ou navegador.</p>
-      <button class="btn btn-2 btn-block" type="button" id="gLigaCofre" hidden>Cópia de segurança do GitHub</button>
       <p class="gate-diz" id="gLigaDiz"></p>
     </div>
 
@@ -1864,23 +1862,7 @@ label.chk input{width:16px;height:16px;accent-color:var(--anil);flex:none;cursor
       <p class="gate-diz" id="socDica" hidden></p>
       <button type="button" class="linklike" id="socFecha">Fechar</button>
     </div>
-    <!-- p473: entrar pelo cofre do GitHub. O banco do ateliê é um só e mora
-         num repositório; este painel traz a base por api.github.com, sem
-         depender do Google nem de nenhuma central responder. -->
-    <div class="gate-liga" id="gCofre" hidden>
-      <p class="gate-liga-t">Entrar pelo cofre do GitHub</p>
-      <p class="gate-liga-s">O banco do ateliê é um só e mora num repositório do GitHub. Escreva aqui onde ele está e a chave do GitHub deste computador: o Studio traz a base inteira e, depois, é só entrar com o seu usuário e a sua senha, como em qualquer site.</p>
-      <label class="lbl" for="hcRepo">Repositório do banco</label>
-      <input class="field" id="hcRepo" autocapitalize="none" spellcheck="false" placeholder="dono/nome">
-      <label class="lbl mt8" for="hcToken">Chave do GitHub</label>
-      <input class="field" id="hcToken" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="só se o repositório for privado">
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
-        <button class="btn btn-1" type="button" id="hcBtn">Conectar e trazer o banco</button>
-      </div>
-      <p class="gate-diz" id="hcDiz"></p>
-      <button type="button" class="linklike" id="hcFecha">Fechar</button>
-    </div>
-    <p class="gate-foot" id="gFoot"><span id="gFootFab">Primeira vez de todas: usuário <b>admin</b>, senha <b>blackbird</b>.<br>O app pede uma senha nova na hora.<br></span><button type="button" class="linklike" id="gReset">Esqueci a senha</button> <button type="button" class="linklike" id="gCofreLink">Entrar pelo cofre do GitHub</button> <button type="button" class="linklike" id="gSocLink">A central não responde?</button></p>
+    <p class="gate-foot" id="gFoot"><span id="gFootFab">Primeira vez de todas: usuário <b>admin</b>, senha <b>blackbird</b>.<br>O app pede uma senha nova na hora.<br></span><button type="button" class="linklike" id="gReset">Esqueci a senha</button> <button type="button" class="linklike" id="gSocLink">A central não responde?</button></p>
   </div>
 </div>
 
@@ -5486,7 +5468,8 @@ function viewConexoes() {
         const ruins = (pub.ruins || []).filter(u => limpa(u) !== noAr);
         if (!querida) return '<p class="hint" style="margin:0 0 10px;color:var(--carmim)"><b>Falta o endereço da central aqui em Conexões.</b> Cole o que termina em /exec e depois publique o site.</p>';
         if (noAr && noAr === querida) return '<p class="hint" style="margin:0 0 10px;color:#1e7a45">A loja no ar fala com <b>esta mesma central</b> (veio de ' + de + ').</p>';
-        if (noAr) return '<p class="hint" style="margin:0 0 10px;color:var(--carmim)"><b>A loja no ar fala com outro endereço:</b> <code style="word-break:break-all">' + esc(noAr) + '</code> (veio de ' + de + ').<br>O de Conexões é diferente. Publique o site de novo.</p>';
+        if (noAr) return '<p class="hint" style="margin:0 0 6px;color:var(--carmim)"><b>A loja no ar fala com outro endereço:</b> <code style="word-break:break-all">' + esc(noAr) + '</code> (veio de ' + de + ').<br>O de Conexões é diferente. Publique o site de novo — ou use aqui o que a loja no ar já usa.</p>'
+          + '<div style="margin:0 0 10px"><button class="btn btn-1 btn-sm" data-act="cxAdotaAr">Usar o endereço da loja no ar</button></div>';
         if (ruins.length) return '<p class="hint" style="margin:0 0 10px;color:var(--carmim)"><b>A página no ar tem um endereço que não responde:</b> <code style="word-break:break-all">' + esc(ruins[0]) + '</code><br>Esse é endereço de biblioteca ou de teste do Apps Script. Nenhum dos dois abre de fora. Publique o site de novo com o endereço do aplicativo, o que termina em /exec.</p>';
         return '<p class="hint" style="margin:0 0 10px;color:var(--carmim)"><b>A loja no ar não tem endereço da central.</b> Publique o site: a cópia que está lá é antiga.</p>';
       })()}
@@ -5700,6 +5683,34 @@ function viewConexoes() {
        Aproveita e traz o banco para cá. */
     if (cofreNaCentral()) centralLigaCofre();
   });
+}
+
+/* p482: a loja no ar e este aparelho discordam do endereço da central, e o
+   aviso não sai do lugar. Ele comparava os dois e mandava publicar de novo,
+   mas quem publica é o GitHub, e sem token o aviso ficava para sempre. A
+   loja no ar é a que as clientes estão usando, então é ela que manda: um
+   toque copia para cá o endereço que está lá e a ligação se refaz na hora. */
+function cxAdotaAr() {
+  const pub = S.cxPub || {};
+  const cru = String(pub.cj || (pub.achados || [])[0] || '').trim();
+  const noAr = cru.replace(/\/+$/, '');
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(noAr)) {
+    toast('O endereço que está no ar não é de aplicativo do Google (o que termina em /exec). Publique o site de novo com o endereço certo.', 'err');
+    return;
+  }
+  DB.cfg = DB.cfg || {};
+  if (String(DB.cfg.url || '').trim() !== noAr) {
+    DB.cfg.url = noAr;
+    /* trocar o endereço joga fora o que a central antiga contou */
+    S.cxInfo = null;
+    S.cxPrat = undefined;
+    try { save(); } catch (e) {}
+  }
+  toast('Endereço guardado aqui: agora este aparelho e a loja no ar falam com a mesma central.', 'ok');
+  viewConexoes();
+  cxCarrega();
+  cxPratCarrega();
+  if (cofreNaCentral()) centralLigaCofre();
 }
 
 /* ============================================================
@@ -16562,72 +16573,13 @@ function socorreSalva() {
     socorreDiz('Não consegui guardar: ' + ((e && e.message) || 'erro') + '.');
   }
 }
-/* p473 — o caminho que não passa pelo Google.
-   O banco do ateliê é um só, e ele mora num repositório do GitHub: é por
-   `api.github.com` que o Studio publica, que a Loja lê e que os outros
-   aparelhos se acham. Quando a central do Google não responde, o portão não
-   precisa ficar trancado: aqui ele fala direto com o cofre, traz a base e
-   deixa a dona entrar com usuário e senha, como em qualquer site. */
-function cofreAbre() {
-  const c = $('#gCofre');
-  if (!c) return;
-  const r = $('#hcRepo');
-  if (r && !String(r.value || '').trim()) r.value = (DB && DB.cfg && DB.cfg.ghRepo) || '';
-  c.hidden = false;
-  const d = $('#hcDiz'); if (d) { d.textContent = ''; d.style.color = ''; }
-  setTimeout(function () {
-    try { const c2 = $('#hcToken'); if (c2) c2.focus(); else if (r) r.focus(); } catch (e) {}
-  }, 80);
-}
-function cofreFecha() { const c = $('#gCofre'); if (c) c.hidden = true; }
-async function cofreConecta() {
-  const d = $('#hcDiz');
-  const diz = function (t, cor) { if (d) { d.textContent = t || ''; d.style.color = cor || ''; } };
-  const repo = String((($('#hcRepo') || {}).value) || '').trim()
-    .replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, '');
-  const tok = String((($('#hcToken') || {}).value) || '').trim();
-  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) {
-    diz('Escreva o repositório assim: dono/nome.');
-    return;
-  }
-  const bt = $('#hcBtn');
-  if (bt) { bt.disabled = true; bt.textContent = 'Conversando com o GitHub…'; }
-  try {
-    DB.cfg = DB.cfg || {};
-    DB.cfg.ghRepo = repo;
-    if (tok) { ghTokenGrava(tok); const f = $('#hcToken'); if (f) f.value = ''; }
-    save();
-    const veio = await ghPuxa(true);
-    const contas = (DB.usuarios || []).length;
-    const pecas = (DB.pecas || []).length;
-    const pedidos = (DB.pedidos || []).length;
-    if (!veio && !contas && !pecas && !pedidos) {
-      diz(tok ? 'O GitHub não devolveu a base. Confira o nome do repositório e a chave.'
-        : 'O GitHub não devolveu a base. Se o repositório é privado, escreva a chave do GitHub acima.');
-      return;
-    }
-    save();
-    if (!contas) {
-      diz('A base veio, mas ainda não tem conta nenhuma nela. Use a senha de fábrica aqui em cima para criar a primeira.');
-      return;
-    }
-    diz('Banco do ateliê aqui: ' + contas + (contas === 1 ? ' conta' : ' contas') + ', '
-      + pecas + (pecas === 1 ? ' peça' : ' peças') + ', '
-      + pedidos + (pedidos === 1 ? ' pedido' : ' pedidos')
-      + '. Agora entre com o seu usuário e a sua senha, aqui em cima.', '#9fd8a8');
-    setTimeout(function () { try { const g = $('#gUser'); if (g && !g.value) g.focus(); } catch (e) {} }, 200);
-  } catch (e) {
-    diz('Não deu para falar com o GitHub agora: ' + ((e && e.message) || 'erro') + '.');
-  } finally {
-    if (bt) { bt.disabled = false; bt.textContent = 'Conectar e trazer o banco'; }
-  }
-}
-(function ligaCofre() {
-  const a = $('#gCofreLink'); if (a) a.addEventListener('click', function (ev) { ev.preventDefault(); cofreAbre(); });
-  const l = $('#gLigaCofre'); if (l) l.addEventListener('click', function (ev) { ev.preventDefault(); cofreAbre(); });
-  const f = $('#hcFecha'); if (f) f.addEventListener('click', function (ev) { ev.preventDefault(); cofreFecha(); });
-  const b = $('#hcBtn'); if (b) b.addEventListener('click', function (ev) { ev.preventDefault(); cofreConecta(); });
-})();
+/* p481 — o cofre do GitHub saiu da porta.
+   Ele era a saida de emergencia de quando o Google nao respondia: escrevia-se
+   o repositorio e a chave, o Studio trazia a base direto do GitHub e o login
+   continuava. Ela decidiu que nao: o login e o de qualquer site — usuario e
+   senha vao ao servidor, o servidor procura no banco e responde. Sem resposta,
+   a frase e "sem conexao, tente de novo". O GitHub continua em Conexoes, so
+   como copia de seguranca e para as fotos. */
 (function ligaSocorre() {
   const a = $('#gSocLink'); if (a) a.addEventListener('click', function (ev) { ev.preventDefault(); socorreAbre(); });
   const f = $('#socFecha'); if (f) f.addEventListener('click', function (ev) { ev.preventDefault(); socorreFecha(); });
@@ -19928,6 +19880,8 @@ async function trataAct(alvo) { if (!alvo) return; const act = alvo.dataset.act;
     case 'centralDefine': await centralDefine(); break;
     /* p466: o olho da senha da central, por 30 segundos */
     case 'centralVer': centralVer(); break;
+    /* p482: um toque adota o endereço que a loja no ar já usa */
+    case 'cxAdotaAr': cxAdotaAr(); break;
     /* p469: o estado das chaves e a limpeza dos restos do Google */
     case 'cxChaves': await cxChavesVe(); break;
     case 'cxPropsVarre': await cxPropsLimpa(); break;
@@ -21358,22 +21312,13 @@ function pintaFabrica() {
   if (fab) {
     fab.hidden = !(vazioAqui && ATELIE_EST.fabrica !== false && (ATELIE_EST.sabido || !centralLigada()));
   }
-  /* p479: o botão "Trazer o banco do GitHub" só aparece quando a central é
-     que está fora. Computador novo com central no ar é só login e senha. */
-  try {
-    const bt = $('#gLigaCofre');
-    if (bt) {
-      const c0 = String(((DB && DB.cfg) || {}).centralCausa || '');
-      bt.hidden = !(!centralLigada() || c0 === 'restrita' || c0 === 'pagina' || c0 === 'muda' || c0 === 'sem-url');
-    }
-  } catch (eBt) {}
   const diz = $('#gLigaDiz');
   if (!diz) return;
   diz.textContent = '';
   diz.className = 'gate-diz';
   if (!vazioAqui) return;
   if (!centralLigada()) {
-    diz.textContent = 'Ainda não há central ligada neste aparelho. Ligue em Conexões e a base passa a vir do GitHub.';
+    diz.textContent = 'Este aparelho ainda não está ligado ao ateliê. Toque em "A central não responde?", aqui embaixo, e escreva o endereço: depois é só entrar.';
     return;
   }
   if (!ATELIE_EST.sabido) {
@@ -21397,10 +21342,10 @@ function pintaFabrica() {
     return;
   }
   if (ATELIE_EST.existe) {
-    diz.textContent = 'A base do ateliê já existe no GitHub, mas a senha do admin ainda é a de fábrica. Entre com admin e blackbird: o Studio pede uma senha nova na hora.';
+    diz.textContent = 'A base do ateliê já existe no servidor, mas a senha do admin ainda é a de fábrica. Entre com admin e blackbird: o Studio pede uma senha nova na hora.';
     return;
   }
-  diz.textContent = 'Primeira vez de todas: usuário admin, senha blackbird. O Studio pede uma senha nova na hora; o ateliê nasce no GitHub quando você publicar.';
+  diz.textContent = 'Primeira vez de todas: usuário admin, senha blackbird. O Studio pede uma senha nova na hora; o ateliê nasce no servidor quando você guardar a senha.';
 }
 
 /* --- cartão de senha nova (primeiro acesso) --- */
@@ -21416,19 +21361,12 @@ function mostraNova(u) {
   const p2 = $('#nPass'), p3 = $('#nPass2');
   if (p2) p2.value = ''; if (p3) p3.value = '';
   const e = $('#gErr'); if (e) { e.textContent = ''; e.style.color = ''; }
-  /* p475: o ateliê só é "novo" quando alguém confirmou que ele não existe.
-     Sem essa confirmação, a tela avisa que a conta pode já estar no GitHub e
-     oferece o caminho de trazer o banco em vez de criar senha nova. */
+  /* p481: esta tela só abre quando o servidor confirmou que a senha de fábrica
+     ainda vale — ou seja, que o ateliê é novo. Não há "já tenho conta" aqui:
+     quem tem conta entra pela porta normal. */
   try {
-    const av = $('#novaAviso'), bc = $('#novaCofre');
-    const duvida = !(ATELIE_EST && ATELIE_EST.sabido);
-    if (av) {
-      av.hidden = !duvida;
-      av.textContent = duvida
-        ? 'Só crie uma senha aqui se o ateliê é novo, sem conta nenhuma. Se você já tem conta em outro computador, use o botão abaixo: a sua senha de lá continua valendo.'
-        : '';
-    }
-    if (bc) bc.hidden = !duvida;
+    const av = $('#novaAviso');
+    if (av) { av.hidden = true; av.textContent = ''; }
   } catch (er) {}
   setTimeout(() => { const x = $('#nPass'); if (x && !$('#gate').hidden) { try { x.focus(); } catch (er) {} } }, 140);
 }
@@ -21446,16 +21384,6 @@ document.addEventListener('click', ev => {
   ev.preventDefault();
   mostraEntrada();
   setTimeout(() => { const p = $('#gPass'); if (p) { p.value = ''; try { p.focus(); } catch (e) {} } }, 80);
-});
-
-/* p475: "já tenho conta" — sai da tela da senha nova, volta para a entrada e
-   abre o cofre do GitHub. A senha que já existe continua valendo. */
-document.addEventListener('click', ev => {
-  const b = ev.target.closest && ev.target.closest('#novaCofre');
-  if (!b) return;
-  ev.preventDefault();
-  mostraEntrada();
-  try { cofreAbre(); } catch (e) {}
 });
 
 /* --- p462: esqueci a senha, por código no e-mail ---
@@ -21688,42 +21616,15 @@ document.addEventListener('submit', async ev => {
 
     const chave = user.toLowerCase();
     let u = DB.usuarios.find(x => x && x.user === chave) || null;
-    let ok = false;
-    /* p458: entrou pela central? Então a senha de fábrica não vale mais
-       como assunto: quem entrou já escolheu a senha dele no outro
-       computador, e pedir outra aqui só criaria uma senha a mais. */
-    let viaCentral = false;
-    /* p461: este aparelho e o cofre discordaram da senha. Não trava a entrada,
-       mas avisa alto. */
-    let avisoDivergiu = false;
     const rotulo = btn ? btn.textContent : '';
 
-    /* p461 — a regra do ateliê, escrita pela dona:
-       "independente do navegador, modo, computador ou lugar, sempre vai entrar
-       com usuário e senha (cadastrados no studio) e sempre vai puxar do mesmo
-       lugar (github); as informações sempre vão ser únicas e estarão no mesmo
-       lugar para todos."
-
-       Por isso a primeira pergunta é sempre à central, que confere a conta
-       contra usuarios.json no cofre. O que este aparelho guarda é cópia; a
-       verdade é a do GitHub. A conferência local só decide quando a central
-       não pode responder (sem internet, central antiga, aparelho sem central)
-       ou quando o cofre ainda não tem usuário nenhum — a primeira vez de
-       todas. */
+    /* p481 — o login é o de qualquer site.
+       Usuário e senha vão à central; ela procura no banco (a aba Cofre da
+       planilha) e responde sim ou não. A cópia deste aparelho serve para
+       desenhar a tela, nunca para decidir senha. Sem resposta do servidor a
+       frase é "sem conexão, tente de novo" — sem cofre, sem GitHub, sem
+       "trazer o banco de outro aparelho". */
     let v = { ok: false, erro: '', tentou: false, rede: false, velha: false, usuario: '', nome: '' };
-    /* p473: central que acabou de falhar fica de castigo por dez minutos. Sem
-       isso, cada tecla em "Entrar" esperava o tempo todo de um erro de rede
-       antes de conferir aqui — e a dona ficava olhando "Conferindo no ateliê…"
-       para sempre. */
-    /* p478: causa "aberta" medida nos ultimos dez minutos vence o castigo.
-       Sem isto, o conserto feito no Google so chegava aqui quando o castigo
-       vencia — ou quando ela apertava o socorro. */
-    const causaBoa = String(((DB.cfg || {}).centralCausa) || '') === 'aberta'
-      && (Date.now() - Number(((DB.cfg || {}).centralCausaEm) || 0)) < 600000;
-    const centralCastigo = !causaBoa && (Date.now() - Number((DB.cfg && DB.cfg.centralRuim) || 0)) < 600000;
-    /* p480: o castigo de dez minutos saiu do login. Um POST e a resposta:
-       esperar três segundos é melhor do que entrar com uma cópia velha e
-       dizer que a conta não existe. */
     if (centralLigada()) {
       if (btn) btn.textContent = 'Conferindo no ateliê…';
       v = await atelieEntraCentral(chave, pass);
@@ -21736,15 +21637,7 @@ document.addEventListener('submit', async ev => {
         save();
       } catch (e) {}
     }
-    /* p476: central de castigo (falhou na rede ha menos de dez minutos)
-       nao e perguntada de novo, para ninguem esperar. Mas o motivo
-       continua valendo: sem isto, a entrada era conferida so neste
-       aparelho e a frase saia errada — "usuario nao existe neste
-       computador" — para quem so estava sem a base. */
-    /* p480: aqui havia o castigo: a central não era perguntada de novo por
-       dez minutos e o login caía na cópia do aparelho. Era isso que fazia o
-       Studio responder "este computador ainda não tem a base" para quem só
-       estava esperando o castigo vencer. Agora o login pergunta sempre. */
+    /* p481: o castigo de dez minutos morreu. O login pergunta sempre. */
     /* p477: a frase do portão diz que não deu para falar com a central. O
        porquê vem logo abaixo, em uma frase, deste mesmo aparelho: o teste
        corre em segundo plano e o cartão se acerta quando ele responde. */
@@ -21761,143 +21654,54 @@ document.addEventListener('submit', async ev => {
       }
     }
 
-    /* p462 — a regra, na palavra da dona: "a senha de fábrica acontece
-       somente uma vez, a primeira configuração no GitHub, independente do
-       computador, podendo ter um esqueci a senha que manda para o e-mail
-       para refazer a senha".
+    /* p481 — o login de qualquer site.
+       usuario e senha vao ao servidor; o servidor procura no banco e responde
+       sim ou nao. Nao ha conferencia de senha na copia deste aparelho, nao ha
+       cofre do GitHub na porta e nao ha "traga o banco de outro aparelho".
+       Sem resposta do servidor, a frase e a de qualquer site: sem conexao. */
+    if (!centralLigada()) {
+      bbLog('login sem central');
+      dizErro('Este aparelho não está ligado ao ateliê. Toque em "A central não responde?", aqui embaixo, e escreva o endereço. Depois entre de novo.');
+      return;
+    }
+    if (v.rede) {
+      bbLog('login sem resposta da central');
+      dizErro('Sem conexão com o ateliê agora. Confira a internet e toque em Entrar de novo.');
+      return;
+    }
+    if (v.velha) {
+      dizErro('A central está numa versão antiga, que não conhece esta entrada. No Google: Implantar → Gerenciar implantações → lápis → Versão: nova versão. Depois entre de novo.');
+      return;
+    }
 
-       Então, antes de qualquer outra coisa: quem digitou a senha de fábrica
-       só passa se o ateliê ainda não terminou a primeira configuração. Com
-       conta de verdade no cofre, "admin / blackbird" não abre nada em
-       computador nenhum — e a tela diz o caminho certo: a senha de verdade,
-       ou o código que chega no e-mail. */
-    const ehFabrica = !!(u && senhaFabrica(u));
+    /* A senha de fábrica (admin / blackbird) vale uma vez so, na primeira
+       configuracao do atelie. Quem diz se ela ainda vale e o servidor. */
+    const ehFabrica = !!(u && senhaFabrica(u)) || (!u && chave === 'admin' && pass === 'blackbird');
     if (ehFabrica) {
-      /* p474: central de castigo não é perguntada outra vez */
-      const est = centralCastigo
-        ? { sabido: false, existe: false, fabrica: false, semCofre: false }
-        : await atelieEstadoCentral();
-      if (est.sabido && est.fabrica === false) {
-        bbLog('senha de fábrica recusada', (u && u.user) || chave);
-        dizErro('A senha de fábrica vale uma vez só, na primeira configuração. O ateliê já tem conta no GitHub: entre com a sua senha, ou toque em "Esqueci a senha" para receber um código no e-mail.');
+      const est = await atelieEstadoCentral();
+      if (!est.sabido) {
+        dizErro('Sem conexão com o ateliê agora. Confira a internet e toque em Entrar de novo.');
+        return;
+      }
+      if (est.fabrica === false) {
+        bbLog('senha de fábrica recusada', chave);
+        dizErro('A senha de fábrica vale uma vez só, na primeira configuração. Entre com a sua senha, ou toque em "Esqueci a senha" para receber um código no e-mail.');
         const pf = $('#gPass'); if (pf) { pf.value = ''; pf.focus(); }
         return;
       }
-      if (!est.sabido) {
-        /* p474: a central não respondeu — e a dona do ateliê não fica
-           trancada do lado de fora do próprio ateliê por causa disso.
-           Se este aparelho já fala direto com o GitHub, é o cofre quem
-           responde: a base vem antes. Com conta de verdade dentro dela, a
-           fábrica continua valendo uma vez só. Sem base nenhuma, é a
-           primeira vez de todas: a entrada segue. */
-        bbLog('fábrica sem central');
-        try { DB.cfg = DB.cfg || {}; DB.cfg.centralRuim = Date.now(); save(); } catch (e) {}
-        let veioCofre = false;
-        try { if (ghTemToken() && ghRepoBom()) veioCofre = await ghPuxa(true); } catch (e1) { veioCofre = false; }
-        if (veioCofre) {
-          const achei = (DB.usuarios || []).find(x => x && x.user === chave) || null;
-          if (achei) u = achei;
-          if (u && !senhaFabrica(u)) {
-            bbLog('senha de fábrica recusada (cofre)', (u && u.user) || chave);
-            dizErro('A senha de fábrica vale uma vez só. O ateliê já tem a sua conta no GitHub: entre com a sua senha, ou toque em "Esqueci a senha" para receber um código no e-mail.');
-            const pf0 = $('#gPass'); if (pf0) { pf0.value = ''; pf0.focus(); }
-            return;
-          }
-        }
-      }
+      mostraNova(u || { user: 'admin', nome: 'admin', perfil: 'admin' });
+      return;
     }
 
-    if (v.ok) {
-      /* a central deixou entrar: traz o banco e o usuário passa a existir aqui */
-      const diz = $('#gLigaDiz');
-      if (diz) { diz.textContent = 'Entrando. Os dados do ateliê estão vindo do GitHub…'; diz.className = 'gate-diz'; }
-      try { await centralLigaCofre(); } catch (e) {}
-      const nomeDele = String(v.usuario || chave).toLowerCase();
-      const achado = (DB.usuarios || []).find(x => x && x.user === nomeDele);
-      if (achado) {
-        u = achado;
-      } else {
-        /* o banco não trouxe este usuário (o puxão tropeçou, por exemplo).
-           Vai buscar a linha no cofre, com os hashes, em vez de inventar
-           um usuário sem senha — inventado, ele subiria e apagaria a
-           senha de verdade no outro computador. */
-        let linha = null;
-        try {
-          const rr = await ghLe(ghArq('usuarios'));
-          if (rr && rr.texto) {
-            const jj = JSON.parse(rr.texto);
-            linha = ((jj && jj.itens) || []).find(x => x && String(x.user || '').toLowerCase() === nomeDele) || null;
-          }
-        } catch (e) { linha = null; }
-        /* sem a linha, entra com a identidade que a central confirmou, mas
-           não grava nada: o próximo login vai pela central de novo. */
-        u = linha || { user: nomeDele, nome: v.nome || nomeDele, perfil: 'admin' };
-        if (linha) { DB.usuarios = DB.usuarios || []; DB.usuarios.push(linha); try { save(); } catch (e) {} }
+    if (!v.ok) {
+      const recusa = String(v.erro || '');
+      if (/cofre ainda n[ãa]o tem usu/i.test(recusa)) {
+        /* o banco esta vazio: e a primeira vez de todas */
+        dizErro('O ateliê ainda não tem conta nenhuma. Entre com usuário admin e senha blackbird para criar a primeira.');
+        return;
       }
-      ok = true;
-      viaCentral = true;
-    } else {
-      /* A central respondeu de verdade que não? Então é não. Entrar aqui pela
-         cópia deste aparelho, com uma senha que o cofre não conhece, abriria
-         uma base que não é a de todo mundo — o contrário da regra.
-         Só vale como recusa de verdade quando a resposta é sobre a conta: se
-         a central está sem cofre, sem token ou o GitHub não respondeu, quem
-         decide é o aparelho. */
-      const semUsuarios = /cofre ainda n[ãa]o tem usu/i.test(String(v.erro || ''));
-      const recusaCerta = /senha\s+n[ãa]o\s+conferem|muitas senhas erradas hoje/i.test(String(v.erro || ''));
-      const definitivo = v.tentou && !v.rede && !v.velha && (recusaCerta || semUsuarios);
-      if (definitivo && !semUsuarios) {
-        /* antes de recusar de vez: a senha digitada confere com a cópia deste
-           aparelho? Se conferir, quem discorda são o aparelho e o cofre —
-           trancar a dona do ateliê fora do próprio ateliê seria pior do que
-           deixar entrar e avisar. */
-        if (u) { try { ok = await confereSenha(u, pass); } catch (e) { ok = false; } }
-        if (ok) {
-          avisoDivergiu = true;
-        } else {
-          const conta = (u && u.user) || chave;
-          const seg = tentaErrou(conta);
-          if (seg > 0) {
-            const min = Math.ceil(seg / 60);
-            dizErro('Muitas senhas erradas. Espere ' + (seg >= 60 ? min + ' minuto(s)' : seg + ' segundo(s)') + ' e tente de novo.');
-            const p0 = $('#gPass'); if (p0) { p0.value = ''; p0.focus(); }
-            return;
-          }
-          bbLog('senha errada', conta);
-          dizErro('A senha de "' + ((u && u.user) || user) + '" não confere com a do ateliê. ' + (v.erro || ''));
-          const p = $('#gPass'); if (p) { p.value = ''; p.focus(); }
-          return;
-        }
-      }
-
-      /* p474: o banco é um só e mora no GitHub. Antes de dizer que a conta
-         não existe neste computador, o Studio puxa a base por
-         api.github.com — é o que um site faz ao perguntar a conta ao
-         servidor. A conferência continua sendo aqui, contra a base que
-         acabou de chegar. */
-      if (!ok && !viaCentral && ghTemToken() && ghRepoBom()) {
-        let veioAgora = false;
-        try { veioAgora = await ghPuxa(true); } catch (e2) { veioAgora = false; }
-        if (veioAgora) {
-          const achado2 = (DB.usuarios || []).find(x => x && x.user === chave) || null;
-          if (achado2) u = achado2;
-        }
-      }
-
-      /* sem central, central antiga, sem internet, ou cofre ainda vazio: a
-         conferência é neste aparelho */
-      if (!ok && u) {
-        /* p205h (item 48): depois de varias senhas erradas, o portao espera */
-        const espera = tentaEspera(u.user);
-        if (espera > 0) {
-          const min = Math.ceil(espera / 60);
-          dizErro('Muitas senhas erradas. Espere ' + (espera >= 60 ? min + ' minuto(s)' : espera + ' segundo(s)') + ' e tente de novo.');
-          return;
-        }
-        try { ok = await confereSenha(u, pass); }
-        catch (e) { dizErro('Não consegui conferir a senha neste navegador. Recarregue a página.'); return; }
-      }
-      if (!ok) {
+      if (v.tentou && !v.rede) {
+        /* o servidor respondeu que nao: e nao, e a espera vale */
         const conta = (u && u.user) || chave;
         const seg = tentaErrou(conta);
         if (seg > 0) {
@@ -21907,60 +21711,49 @@ document.addEventListener('submit', async ev => {
           return;
         }
         bbLog('senha errada', conta);
-        /* p473: sem a central, a frase é curta e aponta o caminho que não
-           depende do Google. O paredão de três causas saiu daqui: ele mora no
-           socorro, para quem quiser ir atrás. */
-        /* p476: base vazia nao e conta inexistente. E base que ainda nao
-           chegou a este endereco. A conta continua valendo; o caminho e
-           o cofre, uma vez so. Esta frase vem antes de todas: o erro de
-           rede nao pode esconder o fato de que nao ha base nenhuma aqui. */
-        /* p479: computador novo é login e senha, não cofre. Quem respondeu
-           foi a central? Então a frase é a dela, mesmo com a base vazia aqui.
-           Só quando a central não respondeu é que este aparelho fala sozinho —
-           e aí não manda ninguém abrir cofre nenhum. */
-        /* p480: o ateliê é um banco de dados no servidor. Sem resposta, a
-           frase é a de qualquer site: sem conexão. Nada de "este computador
-           não tem a base" — o computador não guarda base. */
-        const centralRespondeu = v.tentou && !v.rede && !v.velha;
-        if (v.rede && !centralRespondeu) {
-          dizErro('Sem conexão com o ateliê agora. Confira a internet e toque em Entrar de novo.'
-            + (v.erro ? ' (' + v.erro + ')' : ''));
-        } else if (v.rede) {
-          dizErro('Não consegui falar com o ateliê agora. Tente de novo em instantes.');
-        } else if (u) dizErro('A senha do usuário "' + u.user + '" está errada.');
-        else if (v.erro) dizErro('Usuário "' + user + '" não existe no ateliê. ' + v.erro);
+        /* O servidor nunca diz se o nome existe — a resposta é a mesma para
+           usuário errado e senha errada. Com a linha aqui, dá para ser exato
+           sobre a senha; sem ela (computador novo, base ainda vazia), a
+           frase é a do servidor, traduzida. */
+        if (u) dizErro('A senha do usuário "' + u.user + '" está errada.');
+        else if (/nao conferem|não conferem/i.test(recusa)) dizErro('Usuário ou senha não conferem. Confira o nome de usuário e a senha.');
+        else if (recusa) dizErro(recusa);
         else dizErro('Usuário "' + user + '" não existe no ateliê.');
         const p = $('#gPass'); if (p) { p.value = ''; p.focus(); }
         return;
       }
-
-      /* primeiro acesso: a senha de fábrica não entra direto, ela pede uma
-         nova. Só chega aqui sem central, com central antiga, sem internet, ou
-         quando o cofre ainda não tem usuário nenhum — a primeira vez de
-         todas. */
+      dizErro('Sem conexão com o ateliê agora. Confira a internet e toque em Entrar de novo.');
+      return;
     }
 
-    /* p462: a senha de fábrica nunca entra direto — venha o login pela
-       central ou pelo aparelho, ela pede uma senha nova na hora. É o fim da
-       primeira configuração. */
-    if (!avisoDivergiu && senhaFabrica(u)) { mostraNova(u); return; }
+    /* o servidor disse sim: traz a base e entra */
+    {
+      const diz = $('#gLigaDiz');
+      if (diz) { diz.textContent = 'Entrando. Os dados do ateliê estão vindo do servidor…'; diz.className = 'gate-diz'; }
+      try { await centralLigaCofre(); } catch (e) {}
+      const nomeDele = String(v.usuario || chave).toLowerCase();
+      const achado = (DB.usuarios || []).find(x => x && x.user === nomeDele) || null;
+      if (achado) {
+        u = achado;
+      } else {
+        /* a base nao trouxe esta linha (o puxao tropecou). Vai buscar a linha
+           no banco, com os hashes, em vez de inventar um usuario sem senha —
+           inventado, ele subiria e apagaria a senha de verdade. */
+        let linha = null;
+        try {
+          const rr = await ghLe(ghArq('usuarios'));
+          if (rr && rr.texto) {
+            const jj = JSON.parse(rr.texto);
+            linha = ((jj && jj.itens) || []).find(x => x && String(x.user || '').toLowerCase() === nomeDele) || null;
+          }
+        } catch (e) { linha = null; }
+        u = linha || { user: nomeDele, nome: v.nome || nomeDele, perfil: 'admin' };
+        if (linha) { DB.usuarios = DB.usuarios || []; DB.usuarios.push(linha); try { save(); } catch (e) {} }
+      }
+    }
 
     tentaAcertou(u.user);
     entra(u, (($('#gKeep') || {}).checked) !== false);
-    if (avisoDivergiu) {
-      toast('Entrei com a senha deste aparelho, mas o ateliê (GitHub) tem outra. Publique a base para alinhar as duas.', 'err');
-    }
-    /* p458: o login local também renova a chave do cofre, em silêncio.
-       p459: e traz a base. Antes, a resposta da central era jogada fora: quem
-       entrava com a senha de verdade num computador novo ficava logado num
-       Studio vazio, sem Conexões e sem nada. Agora, deu certo a sessão, o
-       cofre é puxado na hora. */
-    if (!viaCentral && !centralSessao()) {
-      atelieEntraCentral(u.user, pass).then(v2 => {
-        if (!v2 || !v2.ok) return null;
-        return centralLigaCofre();
-      }).catch(() => {});
-    }
   } catch (e) {
     dizErro('Deu um erro ao entrar: ' + (e && e.message ? e.message : 'desconhecido') + '. Recarregue a página.');
   } finally {
