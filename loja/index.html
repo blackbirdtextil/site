@@ -1622,7 +1622,6 @@ button.meu-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%
       <button type="button" data-info="termos">Termos de uso</button>
       <button type="button" data-novidades="1" id="btnNovidades" hidden>Novidades do ateliê</button>
       <button type="button" data-info="instalar">Instalar o app</button>
-      <a id="peStudio" href="../studio/index.html" rel="nofollow">Studio</a>
     </div>
   </div>
 </footer>
@@ -11828,17 +11827,10 @@ function cfgAoVivo(){
   }).catch(function(){});
 }
 
-/* p323l: o pe da pagina leva ao Studio. O caminho relativo studio/index.html
-   só funciona quando a loja está aberta de dentro da pasta do site, que é o
-   caso normal. Se o Publicar gravou o endereço completo (CFG.studioUrl), ele
-   manda: aí o link abre o Studio mesmo com a loja aberta do disco. */
-(function(){
-  try {
-    var a = document.getElementById('peStudio');
-    var u = String((CFG && CFG.studioUrl) || '');
-    if (a && /^https:\/\//i.test(u)) a.href = u;
-  } catch (e) {}
-})();
+/* p468: o pé da página não leva mais ao Studio. O link "Studio" aparecia para
+   qualquer visitante e não serve a quem compra. O painel continua no mesmo
+   endereço do site (studio/index.html) e no arquivo do computador; quem é do
+   ateliê abre por lá. */
 
 /* ---------- p352: a loja sem endereço da central ----------
    A loja publicada já nasce com o endereço da central assado dentro do

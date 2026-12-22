@@ -10,7 +10,9 @@ visitante precisa para ver as peças e comprar:
   se trabalha. Abre de qualquer aparelho. Ele não guarda dado dentro do
   arquivo: mostra o que estiver no aparelho e o que vier da central. O botão
   **Publicar**, dentro do Studio, grava este arquivo junto com a loja — não é
-  preciso subir nada à mão.
+  preciso subir nada à mão. Desde o p468 a loja **não** tem link para ele: a
+  vitrine não mostra o painel a quem só quer comprar. Quem é do ateliê abre
+  pelo endereço, ou pelo arquivo no computador.
 - `app.html` — a porta de entrada do celular; mostra o logo e abre a loja.
 - `manifest.json` — o nome, o ícone e o ponto de partida que o celular usa ao
   instalar.
@@ -58,4 +60,7 @@ aqui. Os dados das clientes ficam no repositório **privado** do cofre.
 - Loja: `https://blackbirdtextil.github.io/site/loja/`
 - Endereço curto (cai na loja): `https://blackbirdtextil.github.io/site/`
 - Atalho do celular: `https://blackbirdtextil.github.io/site/app.html`
-- Studio: `https://blackbirdtextil.github.io/site/studio/index.html`
+
+O Studio fica na pasta `studio/` do mesmo site. Ele não está escrito aqui de
+propósito, e a loja não leva até ele: só chega quem cola o endereço ou abre o
+arquivo do computador.
