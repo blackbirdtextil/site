@@ -3,43 +3,122 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2C2622">
+<meta name="theme-color" content="#FAF5EC">
 <title>BLACK BIRD</title>
 <link rel="manifest" href="manifest.json">
-<noscript><meta http-equiv="refresh" content="0;url=./"></noscript>
+<noscript><meta http-equiv="refresh" content="1;url=./loja/"></noscript>
 <link rel="icon" href="ico-192.png">
 <link rel="apple-touch-icon" href="ico-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="BLACK BIRD">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex,nofollow">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
-body{background:#FAF5EC;color:#241F1B;display:flex;align-items:center;justify-content:center;
- padding:26px;text-align:center;font-family:"Work Sans",-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-.cx{width:100%;max-width:420px}
-img{width:104px;height:104px;border-radius:24px;background:#FAF5EC;
- box-shadow:0 2px 4px rgba(60,45,30,.10),0 12px 28px rgba(60,45,30,.14)}
-h1{font-family:Georgia,"Times New Roman",serif;font-size:31px;line-height:1.15;
- margin:18px 0 4px;letter-spacing:.02em}
-p{margin:0 0 24px;font-size:17px;color:#544B43}
-.bt{display:block;background:#3E5C49;color:#fff;text-decoration:none;font-size:20px;
- font-weight:600;padding:19px 22px;border-radius:12px;min-height:60px;line-height:22px;
- box-shadow:0 3px 0 #29402F,0 8px 18px rgba(44,30,18,.18)}
-.bt:active{transform:translateY(1px);box-shadow:0 2px 0 #29402F}
+body{
+  background:#FAF5EC;color:#241F1B;min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  padding:28px 24px;text-align:center;
+  font-family:"Work Sans",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.cx{width:100%;max-width:380px;display:flex;flex-direction:column;align-items:center}
+.selo{
+  width:104px;height:104px;border-radius:26px;background:#1B2233;display:block;
+  padding:16px;object-fit:contain;
+  box-shadow:0 1px 2px rgba(60,45,30,.10),0 10px 26px rgba(60,45,30,.16);
+  animation:sobe .5s cubic-bezier(.2,.7,.2,1) both;
+}
+h1{
+  font-family:Georgia,"Times New Roman",serif;font-weight:400;
+  font-size:27px;line-height:1.1;letter-spacing:.14em;text-indent:.14em;
+  margin:22px 0 8px;animation:sobe .5s .06s cubic-bezier(.2,.7,.2,1) both;
+}
+.risco{width:34px;height:1px;background:#D9CDBA;margin:0 0 10px;animation:abre .6s .12s ease both}
+.sub{
+  font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#8A7F72;
+  margin:0 0 30px;animation:sobe .5s .12s cubic-bezier(.2,.7,.2,1) both;
+}
+.barra{
+  width:100%;max-width:260px;height:8px;border-radius:99px;background:#E3D7C4;
+  overflow:hidden;position:relative;animation:sobe .5s .18s cubic-bezier(.2,.7,.2,1) both;
+}
+.barra i{
+  position:absolute;inset:0 auto 0 0;width:0;border-radius:99px;
+  background:linear-gradient(90deg,#3E5C49,#5C8168);
+  animation:enche .62s .1s cubic-bezier(.3,.7,.25,1) forwards;
+}
+.barra i::after{
+  content:"";position:absolute;inset:0;border-radius:99px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);
+  animation:brilho 1.1s .35s linear infinite;
+}
+.recado{
+  margin:16px 0 0;font-size:16px;color:#544B43;min-height:22px;
+  animation:sobe .5s .24s cubic-bezier(.2,.7,.2,1) both;
+}
+.recado b{font-weight:600;color:#3E5C49}
+.bt{
+  display:inline-block;margin-top:26px;background:#3E5C49;color:#fff;text-decoration:none;
+  font-size:18px;font-weight:600;padding:16px 30px;border-radius:12px;line-height:22px;
+  box-shadow:0 2px 0 #29402F,0 8px 18px rgba(44,30,18,.16);
+  animation:sobe .5s .3s cubic-bezier(.2,.7,.2,1) both;
+}
+.bt:active{transform:translateY(1px);box-shadow:0 1px 0 #29402F}
+@keyframes sobe{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes abre{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
+@keyframes enche{to{width:100%}}
+@keyframes brilho{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){
+#manut h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:26px;line-height:1.2;margin:0 0 10px}
+#manut .recado{margin:0 0 6px}
+#manut[hidden],#abrindo[hidden]{display:none}
+  .selo,h1,.risco,.sub,.barra,.recado,.bt{animation:none}
+  .barra i{width:100%;animation:none}
+  .barra i::after{animation:none;opacity:0}
+}
 </style>
 </head>
 <body>
 <div class="cx">
-<img src="ico-192.png" alt="">
+<img class="selo" src="ico-192.png" alt="Black Bird">
 <h1>BLACK BIRD</h1>
-<p>Abrindo a loja...</p>
-<a class="bt" href="./">Abrir a loja</a>
+<span class="risco" aria-hidden="true"></span>
+<p class="sub">têxteis feitos à mão</p>
+
+<div id="abrindo">
+<div class="barra" role="progressbar" aria-label="Abrindo a loja" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i></i></div>
+<p class="recado" aria-live="polite">Abrindo a loja…</p>
+<a class="bt" href="./loja/">Abrir a loja</a>
+</div>
+<div id="manut" hidden>
+<h2>Estamos em manutenção</h2>
+<p class="recado">Voltamos em breve. Estamos arrumando as peças para você.</p>
+<div class="barra" aria-hidden="true"><i style="width:100%;animation:none"></i></div>
+<a class="bt" href="./loja/">Tentar de novo</a>
+</div>
 </div>
 <script>
-try{setTimeout(function(){location.replace("./");},600);}catch(e){}
+/* p447: se a pasta da loja ainda não subiu, avisa em vez de cair no 404. */
+(function(){
+  var foi = 0;
+  function vai(){ if (foi) return; foi = 1; try { location.replace('./loja/'); } catch (e) { location.href = './loja/'; } }
+  function manut(){
+    if (foi) return; foi = 1;
+    var a = document.getElementById('abrindo'), m = document.getElementById('manut');
+    if (a) a.hidden = true;
+    if (m) m.hidden = false;
+    try { document.title = 'Black Bird · em manutenção'; } catch (e) {}
+  }
+  setTimeout(vai, 650);
+  try {
+    fetch('./loja/', { method: 'GET', cache: 'no-store' }).then(function(r){
+      if (r && (r.status === 404 || r.status === 403)) manut(); else vai();
+    }, vai);
+  } catch (e) { vai(); }
+})();
 </script>
 </body>
 </html>
