@@ -1840,9 +1840,9 @@ label.chk input{width:16px;height:16px;accent-color:var(--anil);flex:none;cursor
     <!-- p474: o cartão perdeu o paredão de texto e ganhou o único botão que
          resolve um aparelho sem base: trazer do GitHub. -->
     <div class="gate-liga" id="gLiga" hidden>
-      <p class="gate-liga-t">Este computador é novo</p>
-      <p class="gate-liga-s">Escreva o seu usuário e a senha: a base do ateliê vem sozinha. O mesmo login vale em qualquer computador ou navegador.</p>
-      <button class="btn btn-2 btn-block" type="button" id="gLigaCofre" hidden>Trazer o banco do GitHub</button>
+      <p class="gate-liga-t">Entre com a sua conta</p>
+      <p class="gate-liga-s">Usuário e senha. A base do ateliê vem do servidor, do mesmo jeito em qualquer computador, celular ou navegador.</p>
+      <button class="btn btn-2 btn-block" type="button" id="gLigaCofre" hidden>Cópia de segurança do GitHub</button>
       <p class="gate-diz" id="gLigaDiz"></p>
     </div>
 
@@ -21383,17 +21383,17 @@ function pintaFabrica() {
     const causa = String(((DB && DB.cfg) || {}).centralCausa || '').trim();
     /* p478: a central respondeu — entao nao ha cofre a abrir. Basta entrar. */
     if (causa === 'aberta') {
-      diz.textContent = 'A central está no ar. Entre com o seu usuário e a sua senha: a base do ateliê vem sozinha.';
+      diz.textContent = 'O ateliê está no ar. Entre com o seu usuário e a sua senha.';
       return;
     }
     /* p479: o caminho é o login. O cofre só aparece quando a central é que
        está fora — e mesmo assim não como primeira frase. */
-    diz.textContent = 'A conta é a mesma em qualquer navegador ou computador: escreva o seu usuário e a senha e a base vem sozinha.'
+    diz.textContent = 'Escreva o seu usuário e a sua senha. A conta é a mesma em qualquer computador, celular ou navegador: quem guarda os dados do ateliê é o servidor, não este aparelho.'
       + (causa ? ' ' + centralCausaFrase(causa) : (ult ? ' A última conversa com a central falhou: ' + ult : ''));
     return;
   }
   if (ATELIE_EST.existe && ATELIE_EST.fabrica !== true) {
-    diz.textContent = 'A base do ateliê já existe no GitHub. Entre com o seu usuário e a senha — as mesmas do Studio. Esqueceu? Toque em "Esqueci a senha": o código vai para o e-mail cadastrado.';
+    diz.textContent = 'O ateliê já tem conta. Entre com o seu usuário e a senha. Esqueceu? Toque em "Esqueci a senha": o código vai para o e-mail cadastrado.';
     return;
   }
   if (ATELIE_EST.existe) {
@@ -21721,7 +21721,10 @@ document.addEventListener('submit', async ev => {
     const causaBoa = String(((DB.cfg || {}).centralCausa) || '') === 'aberta'
       && (Date.now() - Number(((DB.cfg || {}).centralCausaEm) || 0)) < 600000;
     const centralCastigo = !causaBoa && (Date.now() - Number((DB.cfg && DB.cfg.centralRuim) || 0)) < 600000;
-    if (centralLigada() && !centralCastigo) {
+    /* p480: o castigo de dez minutos saiu do login. Um POST e a resposta:
+       esperar três segundos é melhor do que entrar com uma cópia velha e
+       dizer que a conta não existe. */
+    if (centralLigada()) {
       if (btn) btn.textContent = 'Conferindo no ateliê…';
       v = await atelieEntraCentral(chave, pass);
       if (btn) btn.textContent = rotulo;
@@ -21738,7 +21741,10 @@ document.addEventListener('submit', async ev => {
        continua valendo: sem isto, a entrada era conferida so neste
        aparelho e a frase saia errada — "usuario nao existe neste
        computador" — para quem so estava sem a base. */
-    if (centralLigada() && centralCastigo) { v.rede = true; v.erro = ''; }
+    /* p480: aqui havia o castigo: a central não era perguntada de novo por
+       dez minutos e o login caía na cópia do aparelho. Era isso que fazia o
+       Studio responder "este computador ainda não tem a base" para quem só
+       estava esperando o castigo vencer. Agora o login pergunta sempre. */
     /* p477: a frase do portão diz que não deu para falar com a central. O
        porquê vem logo abaixo, em uma frase, deste mesmo aparelho: o teste
        corre em segundo plano e o cartão se acerta quando ele responde. */
@@ -21912,14 +21918,15 @@ document.addEventListener('submit', async ev => {
            foi a central? Então a frase é a dela, mesmo com a base vazia aqui.
            Só quando a central não respondeu é que este aparelho fala sozinho —
            e aí não manda ninguém abrir cofre nenhum. */
+        /* p480: o ateliê é um banco de dados no servidor. Sem resposta, a
+           frase é a de qualquer site: sem conexão. Nada de "este computador
+           não tem a base" — o computador não guarda base. */
         const centralRespondeu = v.tentou && !v.rede && !v.velha;
-        if (!u && !(DB.usuarios || []).length && !centralRespondeu) {
-          dizErro('Este computador ainda não tem a base do ateliê, e a central não respondeu agora. Escreva o seu usuário e a senha e toque em Entrar: assim que a central responder, a base vem sozinha — você não precisa trazer nada à mão.'
+        if (v.rede && !centralRespondeu) {
+          dizErro('Sem conexão com o ateliê agora. Confira a internet e toque em Entrar de novo.'
             + (v.erro ? ' (' + v.erro + ')' : ''));
         } else if (v.rede) {
-          dizErro('Não consegui falar com a base do ateliê agora. '
-            + (u ? 'A senha digitada não confere com a cópia deste computador.'
-                 : 'Tente de novo em instantes: a base vem sozinha assim que a central responder.'));
+          dizErro('Não consegui falar com o ateliê agora. Tente de novo em instantes.');
         } else if (u) dizErro('A senha do usuário "' + u.user + '" está errada.');
         else if (v.erro) dizErro('Usuário "' + user + '" não existe no ateliê. ' + v.erro);
         else dizErro('Usuário "' + user + '" não existe no ateliê.');
