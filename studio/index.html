@@ -15371,7 +15371,10 @@ function centralUrl() {
     /* p452: endereco de biblioteca ou de /dev nao responde de fora. Antes
        ele voltava daqui e derrubava a ligacao, mesmo com o endereco bom
        dentro do app. */
-    if (u && !urlDaCentralRuim(u)) return u;
+    /* p476: um pedaco de endereco guardado sem http:// nao e endereco.
+       Antes ele vencia o bom que vem dentro do app, e todo login morria
+       em "nao existe neste computador" sem nunca falar com o Google. */
+    if (u && !urlDaCentralRuim(u) && /^https?:\/\//i.test(u)) return u;
   } catch (e) {}
   return String(BB_CENTRAL_URL || '').trim();
 }
@@ -16280,6 +16283,111 @@ function erroDeRede_(e) {
    senha de fábrica também dependia da central para saber se ainda valia. Era
    um beco sem saída. Aqui ela testa o endereço, vê exatamente o que
    aconteceu e guarda um endereço novo, sem entrar. */
+/* p477: por que a central nao respondeu? Duas perguntas, quatro respostas.
+   A primeira e' de alcance (no-cors: nunca barra por CORS); a segunda e' de
+   leitura (cors de verdade, na rota publica que nao pede senha). */
+async function centralCausa() {
+  const url = centralUrl();
+  const r = { tipo: 'sem-url', ms: 0, alcanca: false };
+  if (!centralLigada()) return r;
+  const t0 = Date.now();
+  try {
+    await comPrazo(fetch(url, { method: 'GET', mode: 'no-cors', cache: 'no-store', redirect: 'follow' }), 10000);
+    r.alcanca = true;
+  } catch (e) { r.alcanca = false; }
+  let lida = 'falhou', redir = false;
+  try {
+    const resp = await comPrazo(fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 'action=lojaCfg&_=' + Date.now(),
+      { method: 'GET', mode: 'cors', cache: 'no-store', redirect: 'follow' }), 15000);
+    redir = !!(resp.redirected && /accounts\.google\.com/i.test(String(resp.url || '')));
+    const txt = await resp.text();
+    let j = null; try { j = JSON.parse(txt); } catch (e) { j = null; }
+    lida = j ? 'json' : (redir ? 'login' : 'pagina');
+  } catch (e) { lida = 'falhou'; }
+  r.ms = Date.now() - t0;
+  if (lida === 'json') r.tipo = 'aberta';
+  else if (redir || (r.alcanca && lida === 'falhou')) r.tipo = 'restrita';
+  else if (lida === 'pagina') r.tipo = 'pagina';
+  else r.tipo = 'muda';
+  return r;
+}
+function centralCausaFrase(t) {
+  switch (String(t || '')) {
+    case 'aberta': return 'A central respondeu agora. Se o login ainda falhou, o problema não é o endereço.';
+    case 'restrita': return 'O Google responde, mas a implantação está fechada para quem não tem conta Google — o navegador chama isso de NetworkError. No Apps Script: Implantar → Gerenciar implantações → lápis → Quem tem acesso: Qualquer pessoa → Implantar.';
+    case 'pagina': return 'O endereço respondeu uma página em vez de dados. Confira se é o do aplicativo, o que termina em /exec, e não o do editor nem o da biblioteca.';
+    case 'muda': return 'Este aparelho não alcança script.google.com. Costuma ser extensão do navegador, antivírus ou a rede (empresa, escola, wi-fi público) barrando. Teste em outro navegador ou no celular, no 4G.';
+    case 'sem-url': return 'Não há endereço de central neste aparelho.';
+    default: return 'Não consegui testar a central agora.';
+  }
+}
+/* p478: a causa medida vira conserto sozinho.
+   O castigo de dez minutos existia para nao esperar um erro de rede a cada
+   tecla. Nao existia para manter o aparelho fora da central depois que o
+   conserto foi feito no Google. Quando a medida diz "aberta", o castigo cai
+   na hora — e o proximo login ja pergunta a central de novo. */
+function centralCausaGuarda(c) {
+  try {
+    const t = String((c && c.tipo) || '');
+    if (!t) return;
+    DB.cfg = DB.cfg || {};
+    DB.cfg.centralCausa = t;
+    DB.cfg.centralCausaEm = Date.now();
+    if (t === 'aberta') {
+      DB.cfg.centralRuim = 0;
+      DB.cfg.centralErro = '';
+    }
+    save();
+  } catch (e) {}
+}
+
+/* p478: ligar sozinho, sem apertar nada.
+   Abre o Studio em qualquer navegador: o proprio aparelho mede a central e,
+   quando ela responde, traz a base. Se este navegador ja entrou alguma vez
+   (a sessao fica guardada), a base vem sem pedir nada; se nao, o portao fica
+   dizendo a verdade — "entre com o seu usuario e a senha" — e a base chega
+   no login, como num site comum.
+   Roda ao abrir o portao e de minuto em minuto enquanto ele estiver na tela,
+   para o conserto feito no Google chegar aqui sozinho. */
+var AUTOLIGA_T = 0, AUTOLIGA_RODANDO = false, AUTOLIGA_ULT = 0;
+async function centralAutoliga() {
+  try { clearTimeout(AUTOLIGA_T); AUTOLIGA_T = 0; } catch (e0) {}
+  try {
+    const g = $('#gate');
+    if (!g || g.hidden || document.hidden || !centralLigada() || AUTOLIGA_RODANDO) return;
+    /* nao martela: dois testes por minuto bastam */
+    if (Date.now() - AUTOLIGA_ULT < 8000) return;
+    AUTOLIGA_ULT = Date.now();
+    AUTOLIGA_RODANDO = true;
+    let c = null;
+    try { c = await centralCausa(); } catch (e) { c = null; }
+    AUTOLIGA_RODANDO = false;
+    if (!c) return;
+    centralCausaGuarda(c);
+    try { pintaFabrica(); } catch (e1) {}
+    if (c.tipo !== 'aberta') return;
+    /* A central respondeu. O que este aparelho sabe do atelie pode estar
+       velho: pergunta de novo, calado, e o cartao se acerta. */
+    try { ATELIE_EST = await atelieEstadoCentral(); } catch (e2) {}
+    try { pintaFabrica(); } catch (e3) {}
+    /* Ja entrou aqui alguma vez? Entao a base vem sem pedir nada. */
+    if (centralSessao()) {
+      const vazio = !((DB && DB.pecas) || []).length && !((DB && DB.pedidos) || []).length;
+      if (vazio) {
+        const diz = $('#gLigaDiz');
+        if (diz) { diz.textContent = 'A central respondeu. Os dados do ateliê estão vindo…'; diz.className = 'gate-diz'; }
+        try { await centralLigaCofre(); } catch (e4) {}
+        try { pintaFabrica(); } catch (e5) {}
+      }
+    }
+  } finally {
+    AUTOLIGA_RODANDO = false;
+    try {
+      const g = $('#gate');
+      if (g && !g.hidden) AUTOLIGA_T = setTimeout(function () { try { centralAutoliga(); } catch (e) {} }, 60000);
+    } catch (e6) {}
+  }
+}
 var SOC_AUTO = 0;
 function socorreAbre() {
   const caixa = $('#gSoc');
@@ -16406,6 +16514,9 @@ function socorreConversa(url, fim) {
             guardou = true;
           }
         } catch (e3) {}
+        /* p477: deu certo — o castigo de dez minutos perde a razão de ser.
+           O próximo Entrar vai direto na central outra vez. */
+        try { if (DB.cfg) { DB.cfg.centralRuim = 0; DB.cfg.centralCausa = 'aberta'; DB.cfg.centralCausaEm = Date.now(); delete DB.cfg.centralErro; } } catch (e4) {}
         socorreDiz('Sim. A central está no ar' + (ms > 999 ? ' (' + Math.round(ms / 1000) + ' segundos)' : '') + '.', '#9fd8a8');
         socorreDica((guardou ? 'Guardei este endereço neste aparelho. ' : '')
           + 'O acesso está aberto. Se o Studio ainda não entra, o que falta é a '
@@ -16419,6 +16530,7 @@ function socorreConversa(url, fim) {
   }).catch(function () {
     if (fim) fim();
     socorreDiz('O endereço existe, mas o Studio não conseguiu entrar.');
+    /* p477: a lista de tres causas virou a causa certa, medida aqui. */
     socorreDica('São três causas, nesta ordem: <b>1)</b> a implantação foi apagada ou recriada — '
       + 'a nova nasce com endereço novo; <b>2)</b> o acesso da implantação não está em '
       + '<b>Qualquer pessoa</b> — o Google manda para o login e o navegador chama isso de NetworkError; '
@@ -16426,6 +16538,11 @@ function socorreConversa(url, fim) {
       + 'Para saber qual: abra este mesmo endereço numa aba nova. Se pedir login ou der erro do Google, é a implantação. '
       + 'Conserto: <b>Implantar → Gerenciar implantações → lápis → Versão: nova versão → Implantar</b>, '
       + 'com <b>Executar como: eu</b> e <b>Quem tem acesso: qualquer pessoa</b>.');
+    centralCausa().then(function (c) {
+      const d = $('#socDica');
+      if (!d) return;
+      d.innerHTML = '<b>' + esc(centralCausaFrase(c.tipo)) + '</b><br>' + d.innerHTML;
+    }).catch(function () {});
   });
 }
 function socorreSalva() {
@@ -21224,6 +21341,11 @@ function mostraEntrada() {
     if (vazioAqui && centralLigada() && !ATELIE_EST.sabido) {
       atelieEstadoCentral().then(() => { try { pintaFabrica(); } catch (e) {} }).catch(() => {});
     }
+    /* p478: e a ligacao comeca aqui, sozinha: mede a central e traz a base
+       quando ela responde. Sem botao, sem endereco, sem chave. */
+    if (centralLigada()) {
+      try { setTimeout(function () { try { centralAutoliga(); } catch (e) {} }, 400); } catch (e) {}
+    }
   } catch (e) {}
 }
 
@@ -21246,7 +21368,17 @@ function pintaFabrica() {
     return;
   }
   if (!ATELIE_EST.sabido) {
-    diz.textContent = 'A conta é a mesma em qualquer navegador ou computador. Se a base ainda não está aqui, use "Trazer o banco do GitHub".';
+    /* p476: diz tambem por que a central nao respondeu, em vez de deixar
+       a dona do atelie adivinhar. */
+    const ult = String(((DB && DB.cfg) || {}).centralErro || '').trim();
+    const causa = String(((DB && DB.cfg) || {}).centralCausa || '').trim();
+    /* p478: a central respondeu — entao nao ha cofre a abrir. Basta entrar. */
+    if (causa === 'aberta') {
+      diz.textContent = 'A central está no ar. Entre com o seu usuário e a sua senha: a base do ateliê vem sozinha.';
+      return;
+    }
+    diz.textContent = 'A conta é a mesma em qualquer navegador ou computador. Se a base ainda não está aqui, use "Trazer o banco do GitHub".'
+      + (causa ? ' ' + centralCausaFrase(causa) : (ult ? ' A última conversa com a central falhou: ' + ult : ''));
     return;
   }
   if (ATELIE_EST.existe && ATELIE_EST.fabrica !== true) {
@@ -21572,15 +21704,44 @@ document.addEventListener('submit', async ev => {
        isso, cada tecla em "Entrar" esperava o tempo todo de um erro de rede
        antes de conferir aqui — e a dona ficava olhando "Conferindo no ateliê…"
        para sempre. */
-    const centralCastigo = (Date.now() - Number((DB.cfg && DB.cfg.centralRuim) || 0)) < 600000;
+    /* p478: causa "aberta" medida nos ultimos dez minutos vence o castigo.
+       Sem isto, o conserto feito no Google so chegava aqui quando o castigo
+       vencia — ou quando ela apertava o socorro. */
+    const causaBoa = String(((DB.cfg || {}).centralCausa) || '') === 'aberta'
+      && (Date.now() - Number(((DB.cfg || {}).centralCausaEm) || 0)) < 600000;
+    const centralCastigo = !causaBoa && (Date.now() - Number((DB.cfg && DB.cfg.centralRuim) || 0)) < 600000;
     if (centralLigada() && !centralCastigo) {
       if (btn) btn.textContent = 'Conferindo no ateliê…';
       v = await atelieEntraCentral(chave, pass);
       if (btn) btn.textContent = rotulo;
       try {
         DB.cfg.centralRuim = v.rede ? Date.now() : 0;
+        /* p476: a ultima frase de erro fica guardada. Sem ela, o portao
+           so sabia dizer "nao existe neste computador". */
+        DB.cfg.centralErro = v.rede ? String(v.erro || '') : '';
         save();
       } catch (e) {}
+    }
+    /* p476: central de castigo (falhou na rede ha menos de dez minutos)
+       nao e perguntada de novo, para ninguem esperar. Mas o motivo
+       continua valendo: sem isto, a entrada era conferida so neste
+       aparelho e a frase saia errada — "usuario nao existe neste
+       computador" — para quem so estava sem a base. */
+    if (centralLigada() && centralCastigo) { v.rede = true; v.erro = ''; }
+    /* p477: a frase do portão diz que não deu para falar com a central. O
+       porquê vem logo abaixo, em uma frase, deste mesmo aparelho: o teste
+       corre em segundo plano e o cartão se acerta quando ele responde. */
+    if (v.rede) {
+      const velho = (Date.now() - Number(((DB.cfg || {}).centralCausaEm) || 0)) < 300000;
+      if (!velho || !(DB.cfg || {}).centralCausa) {
+        try {
+          DB.cfg = DB.cfg || {};
+          DB.cfg.centralCausaEm = Date.now();
+          centralCausa().then(function (c) {
+            try { centralCausaGuarda(c); pintaFabrica(); } catch (e) {}
+          });
+        } catch (e) {}
+      }
     }
 
     /* p462 — a regra, na palavra da dona: "a senha de fábrica acontece
@@ -21732,14 +21893,22 @@ document.addEventListener('submit', async ev => {
         /* p473: sem a central, a frase é curta e aponta o caminho que não
            depende do Google. O paredão de três causas saiu daqui: ele mora no
            socorro, para quem quiser ir atrás. */
-        if (v.rede) {
+        /* p476: base vazia nao e conta inexistente. E base que ainda nao
+           chegou a este endereco. A conta continua valendo; o caminho e
+           o cofre, uma vez so. Esta frase vem antes de todas: o erro de
+           rede nao pode esconder o fato de que nao ha base nenhuma aqui. */
+        if (!u && !(DB.usuarios || []).length) {
+          dizErro('Este aparelho ainda não tem a base do ateliê, então não há conta nenhuma aqui para conferir. A sua conta e a sua senha continuam valendo: toque em "Trazer o banco do GitHub", aqui embaixo, uma vez só — a base vem inteira e você entra com as mesmas.'
+            + (v.erro ? ' (' + v.erro + ')' : ''));
+          try { cofreAbre(); } catch (eCofre) {}
+        } else if (v.rede) {
           dizErro('Não consegui falar com o banco do ateliê agora. '
             + (u ? 'A senha digitada não confere com a cópia deste computador.'
                  : 'Se este computador é novo, toque em "Entrar pelo cofre do GitHub", aqui embaixo: a base vem inteira pelo GitHub e você entra com o seu usuário e a sua senha.'));
           cofreAbre();
         } else if (u) dizErro('A senha do usuário "' + u.user + '" está errada.');
-        else if (v.erro) dizErro('Usuário "' + user + '" não existe neste computador. ' + v.erro);
-        else dizErro('Usuário "' + user + '" não existe neste computador.');
+        else if (v.erro) dizErro('Usuário "' + user + '" não existe no ateliê. ' + v.erro);
+        else dizErro('Usuário "' + user + '" não existe no ateliê.');
         const p = $('#gPass'); if (p) { p.value = ''; p.focus(); }
         return;
       }
