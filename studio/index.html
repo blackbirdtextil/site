@@ -4138,7 +4138,19 @@ async function atelieEntraCentral(user, pass) {
   dito.tentou = true;
   let r = null;
   try { r = await centralPede('atelieEntra', corpo); }
-  catch (e) { dito.rede = true; dito.erro = erroDeRede_(e); return dito; }
+  catch (e) {
+    /* p483: o POST falhou — rede, CORS ou implantação atrás de login. Antes
+       de dizer "sem conexão", a mesma entrada tenta pelo <script>, que não
+       passa por CORS. Quem responde, vale. */
+    try {
+      r = await entraPorProva(chave, corpo);
+      try { bbLog('entrada pelo script'); } catch (e3) {}
+    } catch (e2) {
+      dito.rede = true;
+      dito.erro = erroDeRede_(e);
+      return dito;
+    }
+  }
   if (!r || r.ok !== true) {
     let err = String((r && r.error) || 'A central não deixou entrar.');
     /* p459: "Acao desconhecida: atelieEntra" quer dizer que a central
@@ -16029,6 +16041,64 @@ async function bbDemoLoja() {
 
 function centralLigada() { return /^https?:\/\//.test(centralUrl()); }
 
+/* p483 — a entrada também pelo <script>, sem CORS.
+   Por que existe: o Studio chama a central por POST. Há navegador, rede ou
+   implantação que transforma esse POST em NetworkError — o portão dizia
+   "sem conexão" e ninguém entrava, nem no computador de sempre. O <script>
+   da página não passa por CORS: carrega o endereço e recebe a resposta do
+   mesmo jeito que a loja recebe a prateleira.
+   A senha não vai crua nem reaproveitável: o aparelho pede antes um desafio
+   de uso único, mistura o hash da senha a ele e manda a prova. Sem o
+   desafio, que já foi gasto, a prova na URL não vale nada. */
+var _jsonpSeq = 0;
+function jsonpPede(query, ms) {
+  return new Promise(function (ok, mal) {
+    const url = centralUrl();
+    if (!url) { mal(new Error('Sem endereço de central.')); return; }
+    const nome = 'bbJsonp' + (++_jsonpSeq) + '_' + Date.now().toString(36);
+    const s = document.createElement('script');
+    let pronto = false;
+    let t = 0;
+    const fim = function (erro, dado) {
+      if (pronto) return;
+      pronto = true;
+      clearTimeout(t);
+      try { delete window[nome]; } catch (e) { window[nome] = undefined; }
+      try { s.remove(); } catch (e2) {}
+      if (erro) mal(erro); else ok(dado);
+    };
+    t = setTimeout(function () { fim(new Error('Demorou demais para responder.')); }, ms || 20000);
+    window[nome] = function (o) { fim(null, o); };
+    s.onerror = function () { fim(new Error('A central não respondeu ao pedido.')); };
+    s.src = url + (url.indexOf('?') >= 0 ? '&' : '?') + query + '&cb=' + nome + '&_=' + Date.now();
+    document.head.appendChild(s);
+  });
+}
+async function provaDe(hash, nonce) {
+  const txt = String(hash || '') + '|' + String(nonce || '');
+  if (temCripto()) {
+    try {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    } catch (e) {}
+  }
+  return hashSimples(txt);
+}
+async function entraPorProva(chave, corpo) {
+  /* 1) o desafio de uso unico */
+  const d = await jsonpPede('action=atelieDesafio');
+  if (!d || d.ok !== true || !d.desafio) throw new Error(String((d && d.error) || 'A central não deu o desafio.'));
+  const nonce = String(d.desafio);
+  /* 2) a prova: o hash da senha misturado ao desafio */
+  const prova = await provaDe(corpo.forte, nonce);
+  const prova2 = await provaDe(corpo.simples, nonce);
+  /* 3) a entrada */
+  return await jsonpPede('action=atelieEntraProva'
+    + '&desafio=' + encodeURIComponent(nonce)
+    + '&usuario=' + encodeURIComponent(chave)
+    + '&prova=' + encodeURIComponent(prova)
+    + '&prova2=' + encodeURIComponent(prova2));
+}
 function centralPede(action, payload) {
   const url = centralUrl();
   if (!url) return Promise.resolve(bbDemoResponde(action));
@@ -21649,6 +21719,16 @@ document.addEventListener('submit', async ev => {
           DB.cfg.centralCausaEm = Date.now();
           centralCausa().then(function (c) {
             try { centralCausaGuarda(c); pintaFabrica(); } catch (e) {}
+            /* p483: o portão também escreve o porquê. Antes a frase do teste
+               ficava só no cartão de baixo, e a dona lia "sem conexão" e
+               nada mais. */
+            try {
+              const err = $('#gErr');
+              const g = $('#gate');
+              if (err && g && !g.hidden) {
+                err.textContent = 'Sem conexão com o ateliê agora. ' + centralCausaFrase(c && c.tipo);
+              }
+            } catch (e5) {}
           });
         } catch (e) {}
       }
@@ -21666,7 +21746,9 @@ document.addEventListener('submit', async ev => {
     }
     if (v.rede) {
       bbLog('login sem resposta da central');
-      dizErro('Sem conexão com o ateliê agora. Confira a internet e toque em Entrar de novo.');
+      const causaAgora = String(((DB.cfg || {}).centralCausa) || '');
+      dizErro('Sem conexão com o ateliê agora.'
+        + (causaAgora ? ' ' + centralCausaFrase(causaAgora) : ' Confira a internet e toque em Entrar de novo.'));
       return;
     }
     if (v.velha) {
