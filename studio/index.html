@@ -1856,7 +1856,23 @@ label.chk input{width:16px;height:16px;accent-color:var(--anil);flex:none;cursor
       <p class="gate-diz" id="socDica" hidden></p>
       <button type="button" class="linklike" id="socFecha">Fechar</button>
     </div>
-    <p class="gate-foot" id="gFoot"><span id="gFootFab">Primeira vez de todas: usuário <b>admin</b>, senha <b>blackbird</b>.<br>O app pede uma senha nova na hora.<br></span><button type="button" class="linklike" id="gReset">Esqueci a senha</button> <button type="button" class="linklike" id="gSocLink">A central não responde?</button></p>
+    <!-- p473: entrar pelo cofre do GitHub. O banco do ateliê é um só e mora
+         num repositório; este painel traz a base por api.github.com, sem
+         depender do Google nem de nenhuma central responder. -->
+    <div class="gate-liga" id="gCofre" hidden>
+      <p class="gate-liga-t">Entrar pelo cofre do GitHub</p>
+      <p class="gate-liga-s">O banco do ateliê é um só e mora num repositório do GitHub. Escreva aqui onde ele está e a chave do GitHub deste computador: o Studio traz a base inteira e, depois, é só entrar com o seu usuário e a sua senha, como em qualquer site.</p>
+      <label class="lbl" for="hcRepo">Repositório do banco</label>
+      <input class="field" id="hcRepo" autocapitalize="none" spellcheck="false" placeholder="dono/nome">
+      <label class="lbl mt8" for="hcToken">Chave do GitHub</label>
+      <input class="field" id="hcToken" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="só se o repositório for privado">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+        <button class="btn btn-1" type="button" id="hcBtn">Conectar e trazer o banco</button>
+      </div>
+      <p class="gate-diz" id="hcDiz"></p>
+      <button type="button" class="linklike" id="hcFecha">Fechar</button>
+    </div>
+    <p class="gate-foot" id="gFoot"><span id="gFootFab">Primeira vez de todas: usuário <b>admin</b>, senha <b>blackbird</b>.<br>O app pede uma senha nova na hora.<br></span><button type="button" class="linklike" id="gReset">Esqueci a senha</button> <button type="button" class="linklike" id="gCofreLink">Entrar pelo cofre do GitHub</button> <button type="button" class="linklike" id="gSocLink">A central não responde?</button></p>
   </div>
 </div>
 
@@ -16421,6 +16437,71 @@ function socorreSalva() {
     socorreDiz('Não consegui guardar: ' + ((e && e.message) || 'erro') + '.');
   }
 }
+/* p473 — o caminho que não passa pelo Google.
+   O banco do ateliê é um só, e ele mora num repositório do GitHub: é por
+   `api.github.com` que o Studio publica, que a Loja lê e que os outros
+   aparelhos se acham. Quando a central do Google não responde, o portão não
+   precisa ficar trancado: aqui ele fala direto com o cofre, traz a base e
+   deixa a dona entrar com usuário e senha, como em qualquer site. */
+function cofreAbre() {
+  const c = $('#gCofre');
+  if (!c) return;
+  const r = $('#hcRepo');
+  if (r && !String(r.value || '').trim()) r.value = (DB && DB.cfg && DB.cfg.ghRepo) || '';
+  c.hidden = false;
+  const d = $('#hcDiz'); if (d) { d.textContent = ''; d.style.color = ''; }
+  setTimeout(function () {
+    try { const c2 = $('#hcToken'); if (c2) c2.focus(); else if (r) r.focus(); } catch (e) {}
+  }, 80);
+}
+function cofreFecha() { const c = $('#gCofre'); if (c) c.hidden = true; }
+async function cofreConecta() {
+  const d = $('#hcDiz');
+  const diz = function (t, cor) { if (d) { d.textContent = t || ''; d.style.color = cor || ''; } };
+  const repo = String((($('#hcRepo') || {}).value) || '').trim()
+    .replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, '');
+  const tok = String((($('#hcToken') || {}).value) || '').trim();
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) {
+    diz('Escreva o repositório assim: dono/nome.');
+    return;
+  }
+  const bt = $('#hcBtn');
+  if (bt) { bt.disabled = true; bt.textContent = 'Conversando com o GitHub…'; }
+  try {
+    DB.cfg = DB.cfg || {};
+    DB.cfg.ghRepo = repo;
+    if (tok) { ghTokenGrava(tok); const f = $('#hcToken'); if (f) f.value = ''; }
+    save();
+    const veio = await ghPuxa(true);
+    const contas = (DB.usuarios || []).length;
+    const pecas = (DB.pecas || []).length;
+    const pedidos = (DB.pedidos || []).length;
+    if (!veio && !contas && !pecas && !pedidos) {
+      diz(tok ? 'O GitHub não devolveu a base. Confira o nome do repositório e a chave.'
+        : 'O GitHub não devolveu a base. Se o repositório é privado, escreva a chave do GitHub acima.');
+      return;
+    }
+    save();
+    if (!contas) {
+      diz('A base veio, mas ainda não tem conta nenhuma nela. Use a senha de fábrica aqui em cima para criar a primeira.');
+      return;
+    }
+    diz('Banco do ateliê aqui: ' + contas + (contas === 1 ? ' conta' : ' contas') + ', '
+      + pecas + (pecas === 1 ? ' peça' : ' peças') + ', '
+      + pedidos + (pedidos === 1 ? ' pedido' : ' pedidos')
+      + '. Agora entre com o seu usuário e a sua senha, aqui em cima.', '#9fd8a8');
+    setTimeout(function () { try { const g = $('#gUser'); if (g && !g.value) g.focus(); } catch (e) {} }, 200);
+  } catch (e) {
+    diz('Não deu para falar com o GitHub agora: ' + ((e && e.message) || 'erro') + '.');
+  } finally {
+    if (bt) { bt.disabled = false; bt.textContent = 'Conectar e trazer o banco'; }
+  }
+}
+(function ligaCofre() {
+  const a = $('#gCofreLink'); if (a) a.addEventListener('click', function (ev) { ev.preventDefault(); cofreAbre(); });
+  const f = $('#hcFecha'); if (f) f.addEventListener('click', function (ev) { ev.preventDefault(); cofreFecha(); });
+  const b = $('#hcBtn'); if (b) b.addEventListener('click', function (ev) { ev.preventDefault(); cofreConecta(); });
+})();
 (function ligaSocorre() {
   const a = $('#gSocLink'); if (a) a.addEventListener('click', function (ev) { ev.preventDefault(); socorreAbre(); });
   const f = $('#socFecha'); if (f) f.addEventListener('click', function (ev) { ev.preventDefault(); socorreFecha(); });
@@ -21454,10 +21535,19 @@ document.addEventListener('submit', async ev => {
        ou quando o cofre ainda não tem usuário nenhum — a primeira vez de
        todas. */
     let v = { ok: false, erro: '', tentou: false, rede: false, velha: false, usuario: '', nome: '' };
-    if (centralLigada()) {
+    /* p473: central que acabou de falhar fica de castigo por dez minutos. Sem
+       isso, cada tecla em "Entrar" esperava o tempo todo de um erro de rede
+       antes de conferir aqui — e a dona ficava olhando "Conferindo no ateliê…"
+       para sempre. */
+    const centralCastigo = (Date.now() - Number((DB.cfg && DB.cfg.centralRuim) || 0)) < 600000;
+    if (centralLigada() && !centralCastigo) {
       if (btn) btn.textContent = 'Conferindo no ateliê…';
       v = await atelieEntraCentral(chave, pass);
       if (btn) btn.textContent = rotulo;
+      try {
+        DB.cfg.centralRuim = v.rede ? Date.now() : 0;
+        save();
+      } catch (e) {}
     }
 
     /* p462 — a regra, na palavra da dona: "a senha de fábrica acontece
@@ -21576,13 +21666,17 @@ document.addEventListener('submit', async ev => {
           return;
         }
         bbLog('senha errada', conta);
-        if (u) dizErro('A senha do usuário "' + u.user + '" está errada.');
+        /* p473: sem a central, a frase é curta e aponta o caminho que não
+           depende do Google. O paredão de três causas saiu daqui: ele mora no
+           socorro, para quem quiser ir atrás. */
+        if (v.rede) {
+          dizErro('Não consegui falar com o banco do ateliê agora. '
+            + (u ? 'A senha digitada não confere com a cópia deste computador.'
+                 : 'Se este computador é novo, toque em "Entrar pelo cofre do GitHub", aqui embaixo: a base vem inteira pelo GitHub e você entra com o seu usuário e a sua senha.'));
+          cofreAbre();
+        } else if (u) dizErro('A senha do usuário "' + u.user + '" está errada.');
         else if (v.erro) dizErro('Usuário "' + user + '" não existe neste computador. ' + v.erro);
         else dizErro('Usuário "' + user + '" não existe neste computador.');
-        /* p467: se o que faltou foi a central, o socorro abre sozinho — é ele
-           que diz se o endereço morreu, se a implantação fechou ou se é a
-           internet do aparelho. */
-        if (v.rede) socorreAbre();
         const p = $('#gPass'); if (p) { p.value = ''; p.focus(); }
         return;
       }
