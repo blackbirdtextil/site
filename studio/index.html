@@ -1791,6 +1791,11 @@ label.chk input{width:16px;height:16px;accent-color:var(--anil);flex:none;cursor
     <form id="novaForm" hidden novalidate>
       <p class="nova-tit">Crie a sua senha</p>
       <p class="nova-sub">A senha de fábrica não vale mais. Escolha uma que só você saiba.</p>
+      <!-- p475: quem já tem conta em outro computador não cria senha nenhuma
+           aqui. O recado e o botão só aparecem quando o Studio não pôde
+           confirmar que o ateliê é novo. -->
+      <p class="gate-diz" id="novaAviso" hidden></p>
+      <button type="button" class="linklike" id="novaCofre" hidden>Já tenho conta: trazer o banco do GitHub</button>
       <label class="lbl" for="nPass">Senha nova</label>
       <div class="senha-wrap">
         <input class="field" id="nPass" type="password" autocomplete="new-password" autocapitalize="none" spellcheck="false">
@@ -1832,9 +1837,12 @@ label.chk input{width:16px;height:16px;accent-color:var(--anil);flex:none;cursor
       <button type="button" class="linklike" id="recVolta">Voltar para a entrada</button>
     </form>
 
+    <!-- p474: o cartão perdeu o paredão de texto e ganhou o único botão que
+         resolve um aparelho sem base: trazer do GitHub. -->
     <div class="gate-liga" id="gLiga" hidden>
       <p class="gate-liga-t">Este aparelho ainda não tem a base do ateliê</p>
-      <p class="gate-liga-s">Entre com o seu usuário e a sua senha, aqui em cima — as mesmas que você cadastrou no Studio. A base é uma só e mora no GitHub: vem inteira para cá, do jeito que está em qualquer outro lugar.</p>
+      <p class="gate-liga-s">Entre com o seu usuário e a sua senha. Se a base ainda não chegou aqui, traga-a do GitHub — é uma vez só.</p>
+      <button class="btn btn-2 btn-block" type="button" id="gLigaCofre">Trazer o banco do GitHub</button>
       <p class="gate-diz" id="gLigaDiz"></p>
     </div>
 
@@ -16499,6 +16507,7 @@ async function cofreConecta() {
 }
 (function ligaCofre() {
   const a = $('#gCofreLink'); if (a) a.addEventListener('click', function (ev) { ev.preventDefault(); cofreAbre(); });
+  const l = $('#gLigaCofre'); if (l) l.addEventListener('click', function (ev) { ev.preventDefault(); cofreAbre(); });
   const f = $('#hcFecha'); if (f) f.addEventListener('click', function (ev) { ev.preventDefault(); cofreFecha(); });
   const b = $('#hcBtn'); if (b) b.addEventListener('click', function (ev) { ev.preventDefault(); cofreConecta(); });
 })();
@@ -21237,7 +21246,7 @@ function pintaFabrica() {
     return;
   }
   if (!ATELIE_EST.sabido) {
-    diz.textContent = 'A conta é a mesma em qualquer navegador, janela ou computador: usuário e senha do ateliê, e a base vem do GitHub.';
+    diz.textContent = 'A conta é a mesma em qualquer navegador ou computador. Se a base ainda não está aqui, use "Trazer o banco do GitHub".';
     return;
   }
   if (ATELIE_EST.existe && ATELIE_EST.fabrica !== true) {
@@ -21264,6 +21273,20 @@ function mostraNova(u) {
   const p2 = $('#nPass'), p3 = $('#nPass2');
   if (p2) p2.value = ''; if (p3) p3.value = '';
   const e = $('#gErr'); if (e) { e.textContent = ''; e.style.color = ''; }
+  /* p475: o ateliê só é "novo" quando alguém confirmou que ele não existe.
+     Sem essa confirmação, a tela avisa que a conta pode já estar no GitHub e
+     oferece o caminho de trazer o banco em vez de criar senha nova. */
+  try {
+    const av = $('#novaAviso'), bc = $('#novaCofre');
+    const duvida = !(ATELIE_EST && ATELIE_EST.sabido);
+    if (av) {
+      av.hidden = !duvida;
+      av.textContent = duvida
+        ? 'Só crie uma senha aqui se o ateliê é novo, sem conta nenhuma. Se você já tem conta em outro computador, use o botão abaixo: a sua senha de lá continua valendo.'
+        : '';
+    }
+    if (bc) bc.hidden = !duvida;
+  } catch (er) {}
   setTimeout(() => { const x = $('#nPass'); if (x && !$('#gate').hidden) { try { x.focus(); } catch (er) {} } }, 140);
 }
 
@@ -21280,6 +21303,16 @@ document.addEventListener('click', ev => {
   ev.preventDefault();
   mostraEntrada();
   setTimeout(() => { const p = $('#gPass'); if (p) { p.value = ''; try { p.focus(); } catch (e) {} } }, 80);
+});
+
+/* p475: "já tenho conta" — sai da tela da senha nova, volta para a entrada e
+   abre o cofre do GitHub. A senha que já existe continua valendo. */
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('#novaCofre');
+  if (!b) return;
+  ev.preventDefault();
+  mostraEntrada();
+  try { cofreAbre(); } catch (e) {}
 });
 
 /* --- p462: esqueci a senha, por código no e-mail ---
@@ -21447,7 +21480,7 @@ document.addEventListener('submit', async ev => {
        fábrica em todos os computadores de uma vez — e o que faz o "Esqueci a
        senha" ter e-mail para onde mandar o código. O servidor só aceita
        enquanto o cofre estiver com a fábrica; depois disso, porta fechada. */
-    if (centralLigada()) {
+    if (centralLigada() && !((Date.now() - Number((DB.cfg && DB.cfg.centralRuim) || 0)) < 600000)) {
       const est = await atelieEstadoCentral();
       if (est.sabido && est.fabrica) {
         try {
@@ -21562,7 +21595,10 @@ document.addEventListener('submit', async ev => {
        ou o código que chega no e-mail. */
     const ehFabrica = !!(u && senhaFabrica(u));
     if (ehFabrica) {
-      const est = await atelieEstadoCentral();
+      /* p474: central de castigo não é perguntada outra vez */
+      const est = centralCastigo
+        ? { sabido: false, existe: false, fabrica: false, semCofre: false }
+        : await atelieEstadoCentral();
       if (est.sabido && est.fabrica === false) {
         bbLog('senha de fábrica recusada', (u && u.user) || chave);
         dizErro('A senha de fábrica vale uma vez só, na primeira configuração. O ateliê já tem conta no GitHub: entre com a sua senha, ou toque em "Esqueci a senha" para receber um código no e-mail.');
@@ -21570,13 +21606,26 @@ document.addEventListener('submit', async ev => {
         return;
       }
       if (!est.sabido) {
-        dizErro('Não consegui perguntar ao ateliê se a senha de fábrica ainda vale. Confira a internet e o endereço da central em Conexões, ou use "Esqueci a senha".');
-        /* p467: sem a central, a senha de fábrica não pode ser conferida e a
-           porta fica trancada. O socorro abre aqui mesmo, para ela testar e
-           consertar o endereço sem precisar entrar. */
-        socorreAbre();
-        const pg = $('#gPass'); if (pg) { pg.value = ''; pg.focus(); }
-        return;
+        /* p474: a central não respondeu — e a dona do ateliê não fica
+           trancada do lado de fora do próprio ateliê por causa disso.
+           Se este aparelho já fala direto com o GitHub, é o cofre quem
+           responde: a base vem antes. Com conta de verdade dentro dela, a
+           fábrica continua valendo uma vez só. Sem base nenhuma, é a
+           primeira vez de todas: a entrada segue. */
+        bbLog('fábrica sem central');
+        try { DB.cfg = DB.cfg || {}; DB.cfg.centralRuim = Date.now(); save(); } catch (e) {}
+        let veioCofre = false;
+        try { if (ghTemToken() && ghRepoBom()) veioCofre = await ghPuxa(true); } catch (e1) { veioCofre = false; }
+        if (veioCofre) {
+          const achei = (DB.usuarios || []).find(x => x && x.user === chave) || null;
+          if (achei) u = achei;
+          if (u && !senhaFabrica(u)) {
+            bbLog('senha de fábrica recusada (cofre)', (u && u.user) || chave);
+            dizErro('A senha de fábrica vale uma vez só. O ateliê já tem a sua conta no GitHub: entre com a sua senha, ou toque em "Esqueci a senha" para receber um código no e-mail.');
+            const pf0 = $('#gPass'); if (pf0) { pf0.value = ''; pf0.focus(); }
+            return;
+          }
+        }
       }
     }
 
@@ -21640,6 +21689,20 @@ document.addEventListener('submit', async ev => {
           dizErro('A senha de "' + ((u && u.user) || user) + '" não confere com a do ateliê. ' + (v.erro || ''));
           const p = $('#gPass'); if (p) { p.value = ''; p.focus(); }
           return;
+        }
+      }
+
+      /* p474: o banco é um só e mora no GitHub. Antes de dizer que a conta
+         não existe neste computador, o Studio puxa a base por
+         api.github.com — é o que um site faz ao perguntar a conta ao
+         servidor. A conferência continua sendo aqui, contra a base que
+         acabou de chegar. */
+      if (!ok && !viaCentral && ghTemToken() && ghRepoBom()) {
+        let veioAgora = false;
+        try { veioAgora = await ghPuxa(true); } catch (e2) { veioAgora = false; }
+        if (veioAgora) {
+          const achado2 = (DB.usuarios || []).find(x => x && x.user === chave) || null;
+          if (achado2) u = achado2;
         }
       }
 
