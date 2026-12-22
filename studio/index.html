@@ -15366,7 +15366,7 @@ var CENTRAL_SENHA = 'blackbird.central.senha.v1';
    p455: o endereco tambem vai neste arquivo, o que fica na pasta. Assim o
    cartao "Primeira vez neste computador?" aparece em qualquer aparelho, e
    a senha do atelie basta para trazer a base inteira (Conexões inclusive). */
-var BB_CENTRAL_URL = 'https://script.google.com/macros/s/AKfycbzdECu7EyJ7t4EN0vmZS9fVaemrTHawyNlx1AT0qTJO6aTpLE7q9HN6hatGkfPDKp5nA/exec';
+var BB_CENTRAL_URL = 'https://script.google.com/macros/s/AKfycbzdECu7EyJ7t4EN0vmZS9fVaemrTHawyNlx1ATK0qTJO6aTpLE7q9HN6hatGkfPDKp5nA/exec';
 
 function centralSenha() { try { return String(localStorage.getItem(CENTRAL_SENHA) || ''); } catch (e) { return ''; } }
 function centralSenhaGrava(t) {
@@ -16099,6 +16099,48 @@ async function entraPorProva(chave, corpo) {
     + '&prova=' + encodeURIComponent(prova)
     + '&prova2=' + encodeURIComponent(prova2));
 }
+/* p484 — o carimbo na frase do portão.
+   Depois de "sem conexão", a linha do portão ganha uma frase com o código que
+   o endereço está rodando. É a resposta, em um toque, para "o Code.gs mudou?".
+   O carimbo vem pelo <script>, sem senha e sem CORS, então responde mesmo
+   quando o login é que está quebrado. Quem chegou por último manda: a frase
+   da causa pode chegar antes ou depois desta. */
+var _carimboSeq = 0;
+function pedeCarimbo() {
+  const seq = ++_carimboSeq;
+  let base = '';
+  try {
+    const err = $('#gErr'), g = $('#gate');
+    if (!err || !g || g.hidden) return;
+    base = String(err.textContent || '');
+    if (!base) return;
+  } catch (e) { return; }
+  const escreve = function (txt) {
+    if (seq !== _carimboSeq) return;
+    try {
+      const err = $('#gErr'), g = $('#gate');
+      if (err && g && !g.hidden) err.textContent = txt;
+    } catch (e) {}
+  };
+  carimboDaCentral().then(function (cb) { escreve(base + ' ' + carimboFrase(cb)); })
+    .catch(function () {
+      escreve(base + ' O carimbo não respondeu: ou o endereço não existe mais, ou este aparelho não o alcança.');
+    });
+}
+
+/* p484 — qual código está no ar.
+   A rota do carimbo não pede senha e vem pelo <script>, sem CORS: responde
+   mesmo quando o login é que está quebrado. É a resposta para a pergunta
+   "o Code.gs mudou?", sem abrir o editor do Google. */
+async function carimboDaCentral(ms) {
+  const d = await jsonpPede('action=carimbo', ms || 12000);
+  return String((d && d.carimbo) || '');
+}
+function carimboFrase(c) {
+  if (c) return 'O código no ar é ' + c + '.';
+  return 'O endereço respondeu, mas não disse o carimbo: o código no ar é de antes deste recurso.';
+}
+
 function centralPede(action, payload) {
   const url = centralUrl();
   if (!url) return Promise.resolve(bbDemoResponde(action));
@@ -16395,7 +16437,7 @@ async function centralCausa() {
 function centralCausaFrase(t) {
   switch (String(t || '')) {
     case 'aberta': return 'A central respondeu agora. Se o login ainda falhou, o problema não é o endereço.';
-    case 'restrita': return 'O Google responde, mas a implantação está fechada para quem não tem conta Google — o navegador chama isso de NetworkError. No Apps Script: Implantar → Gerenciar implantações → lápis → Quem tem acesso: Qualquer pessoa → Implantar.';
+    case 'restrita': return 'O Google respondeu, mas não deixou ler a resposta. Duas causas, e o console do navegador diz qual: a implantação está fechada para quem não tem conta Google (Implantar → Gerenciar implantações → lápis → Quem tem acesso: Qualquer pessoa), ou este endereço não existe mais — o Google responde 404 quando a implantação foi apagada ou recriada, e a nova nasce com endereço diferente. Copie o endereço novo em Implantar → Gerenciar implantações e cole em Conexões.';
     case 'pagina': return 'O endereço respondeu uma página em vez de dados. Confira se é o do aplicativo, o que termina em /exec, e não o do editor nem o da biblioteca.';
     case 'muda': return 'Este aparelho não alcança script.google.com. Costuma ser extensão do navegador, antivírus ou a rede (empresa, escola, wi-fi público) barrando. Teste em outro navegador ou no celular, no 4G.';
     case 'sem-url': return 'Não há endereço de central neste aparelho.';
@@ -16659,10 +16701,18 @@ function socorreSalva() {
 
 function centralTeste() {
   abreModal(cabecalhoModal('Testar a central', 'Uma conversa de verdade com a ponte do ateliê') + `
-    <div class="modal-body"><div id="ctRes"><p class="hint">Falando com a central…</p></div></div>
+    <div class="modal-body"><div id="ctRes"><p class="hint">Falando com a central…</p></div><div id="ctCar" class="hint" style="margin-top:10px">Conferindo qual código está no ar…</div></div>
     <div class="modal-foot"><span class="sp"></span><button class="btn btn-2" data-act="fechar">Fechar</button></div>`, false);
   const alvo = $('#ctRes');
   if (!alvo) return;
+  /* p484: o carimbo, pedido pelo <script> — sem senha e sem CORS. */
+  carimboDaCentral().then(function (cb) {
+    const el = $('#ctCar');
+    if (el) el.innerHTML = esc(carimboFrase(cb));
+  }).catch(function () {
+    const el = $('#ctCar');
+    if (el) el.innerHTML = 'Não consegui perguntar o carimbo a este endereço.';
+  });
   const senha = centralSenha();
   const t0 = Date.now();
   centralPede('ping', null).then(r => {
@@ -21711,10 +21761,12 @@ document.addEventListener('submit', async ev => {
     /* p477: a frase do portão diz que não deu para falar com a central. O
        porquê vem logo abaixo, em uma frase, deste mesmo aparelho: o teste
        corre em segundo plano e o cartão se acerta quando ele responde. */
+    let _testaCausaAgora = false;
     if (v.rede) {
       const velho = (Date.now() - Number(((DB.cfg || {}).centralCausaEm) || 0)) < 300000;
       if (!velho || !(DB.cfg || {}).centralCausa) {
         try {
+          _testaCausaAgora = true;
           DB.cfg = DB.cfg || {};
           DB.cfg.centralCausaEm = Date.now();
           centralCausa().then(function (c) {
@@ -21727,6 +21779,8 @@ document.addEventListener('submit', async ev => {
               const g = $('#gate');
               if (err && g && !g.hidden) {
                 err.textContent = 'Sem conexão com o ateliê agora. ' + centralCausaFrase(c && c.tipo);
+                /* p484: e diz qual código está no ar. */
+                pedeCarimbo();
               }
             } catch (e5) {}
           });
@@ -21749,6 +21803,10 @@ document.addEventListener('submit', async ev => {
       const causaAgora = String(((DB.cfg || {}).centralCausa) || '');
       dizErro('Sem conexão com o ateliê agora.'
         + (causaAgora ? ' ' + centralCausaFrase(causaAgora) : ' Confira a internet e toque em Entrar de novo.'));
+      /* p484: e diz qual código está no ar — a resposta para "o Code.gs
+         mudou?". Quando o teste da causa vai rodar logo acima, é ele que
+         pede o carimbo, para a frase não ser escrita duas vezes. */
+      if (!_testaCausaAgora) pedeCarimbo();
       return;
     }
     if (v.velha) {
