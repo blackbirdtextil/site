@@ -803,6 +803,17 @@ textarea.campo{min-height:70px;resize:vertical}
 .lista-item .nm small{display:block;font-size:15.5px;color:var(--mut);margin-top:3px}
 .lista-item .pz{font-size:16.5px;font-weight:600;color:var(--anil);white-space:nowrap}
 .lista-item .ok{font-size:16px;color:var(--anil);font-weight:600;white-space:nowrap}
+/* p460: cada peça do enxoval, com os botões de somar, diminuir e tirar */
+.enx-l{padding:13px 0;border-bottom:1px solid var(--line)}
+.enx-l:last-child{border-bottom:0}
+.enx-top{display:flex;align-items:baseline;gap:12px}
+.enx-top .nm{flex:1;min-width:0;font-size:17px;line-height:1.4;color:var(--ink)}
+.enx-top .nm small{display:block;font-size:15.5px;color:var(--mut);margin-top:3px}
+.enx-top .pz{font-size:17px;font-weight:600;color:var(--anil);white-space:nowrap}
+.enx-aces{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.enx-b{width:46px;height:46px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font-family:inherit;font-size:22px;line-height:1}
+.enx-q{min-width:28px;text-align:center;font-size:18px}
+.enx-rm{min-height:46px;padding:0 15px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);font-family:inherit;font-size:16px}
 .lista-link{display:block;width:100%;word-break:break-all;font-family:var(--mono);font-size:15px;line-height:1.5;padding:14px;border:1px solid var(--line2);border-radius:8px;background:var(--card2);color:var(--ink);margin:10px 0 14px;user-select:all}
 .lista-dica{font-size:16.5px;line-height:1.6;color:var(--ink2);margin:12px 0 0}
 .lista-dica b{color:var(--ink)}
@@ -2117,7 +2128,7 @@ button.meu-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%
 <script>
 (function(){
 'use strict';
-var D = {"loja":{"nome":"BLACK BIRD","sub":"artigos têxteis · ateliê","logo":"data:image/png;base64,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","fotoBase":"https://raw.githubusercontent.com/blackbirdtextil/site/main/fotos/","aviso":"","chamada":"","texto":"","prazo":"","frete":0,"freteGratis":0,"freteModo":"fixo","fretePesoKg":0,"fretePesoMin":0,"studioUrl":"https://blackbirdtextil.github.io/site/studio/index.html","freteFaixas":"","fretePrazo":"3 a 7 dias úteis","embrulho":0,"pagarFora":false,"retirada":true,"whats":"47999030762","pix":{"chave":"nataliwanesky@gmail.com","nome":"Nátali Wanesky","cidade":"Rio Negrinho - SC"},"aberta":true,"horario":"","referencia":"","feriasDe":"","feriasAte":"","feriasVolta":"","textoComoComprar":"","textoFita":"","jogoDesconto":0,"dataNome":"","dataDia":"","novidades":"","contagemData":"","contagemTexto":"","contagemPrazo":"","jogo":"","avaliacoes":"","novidadesVersao":"","api":{"url":"https://script.google.com/macros/s/AKfycbzdECu7EyJ7t4EN0vmZS9fVaemrTHawyNlx1ATK0qTJO6aTpLE7q9HN6hatGkfPDKp5nA/exec"},"mpAtivo":true,"mpSandbox":false,"mpLink":"","rastreioUrl":"","transportadora":"","cupons":"","textoTrocas":"","textoPrivacidade":"","textoEntrega":"","textoDuvidas":"","depoimentos":"","textoTermos":"","razaoSocial":"","feitoPor":"","cnpj":"","enderecoAtelie":"","enderecoRodape":"","emailContato":"","termosVersao":"2026-12-08","termosData":"","termosMudou":"","rascunho":false},"pecas":[{"id":"pdgrmos4uk","codigo":"BBP-0001","nome":"PEÇA 1","grupo":"","obs":"","composicao":"","lavar":"","cor":"","metrosTecido":0,"comprimento":0,"largura":0,"vars":[{"id":"vdtlu674uk","nome":"Padrão","preco":5}],"unica":false,"sobMedida":true,"esgotada":false,"restam":-1,"peso":0,"dim":"","embrulho":null,"fotos":0,"adds":[]},{"id":"paah4krk1m","codigo":"BBP-0004","nome":"Peça 3","grupo":"","obs":"","composicao":"","lavar":"","cor":"","metrosTecido":0,"comprimento":0,"largura":0,"vars":[{"id":"vfcl3t7k1m","nome":"Padrão","preco":0.5}],"unica":false,"sobMedida":true,"esgotada":false,"restam":-1,"peso":0,"dim":"","embrulho":null,"fotos":0,"adds":[]}]};
+var D = {"loja": {"nome": "BLACK BIRD", "sub": "artigos têxteis · ateliê", "logo": "data:image/png;base64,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", "aviso": "", "chamada": "", "texto": "", "prazo": "", "frete": 0, "freteGratis": 0, "whats": "", "freteModo": "fixo", "freteFaixas": "", "fretePrazo": "", "retirada": true, "fretePesoKg": 0, "fretePesoMin": 0, "cnpj": "", "enderecoAtelie": "", "pix": {"chave": "", "nome": "BLACK BIRD", "cidade": ""}, "aberta": true, "api": {"url": "https://script.google.com/macros/s/AKfycbzdECu7EyJ7t4EN0vmZS9fVaemrTHawyNlx1AT0qTJO6aTpLE7q9HN6hatGkfPDKp5nA/exec"}, "mpAtivo": false, "pagarFora": false, "mpSandbox": false, "rastreioUrl": "", "transportadora": "", "cartaoModo": "maquina", "cartaoUrl": "", "cupons": "", "textoTrocas": "", "textoPrivacidade": "", "textoEntrega": "", "textoDuvidas": "", "textoTermos": "", "razaoSocial": ""}, "pecas": []};
 var CFG = D.loja || {};
 var PECAS = D.pecas || [];
 
@@ -4657,6 +4668,11 @@ function desenhaProd(){
     }
   }
 
+  /* p460: guardar sem comprar. O enxoval é a lista do que ela quer ganhar,
+     e não a sacola: some e volta sem mexer no que já vai pagar. */
+  html += '<button class="btn btn-2 btn-full enx-add" type="button" id="btnEnx" style="margin-top:14px">' +
+    (enxTem(p.id, PAINEL.varId) ? 'Está no enxoval · toque para tirar' : 'Guardar no enxoval') + '</button>';
+
   /* como cuidar da peca: a etiqueta que ninguem perde */
   if (p.lavar) {
     html += '<div class="cuidar">' +
@@ -5106,21 +5122,41 @@ function desenhaLista(){
   }
 
   /* montar */
-  tit.textContent = 'Carrinho de presente';
-  var sac = linhasDoCarrinho();
+  tit.textContent = 'Meu enxoval';
+  var en = enxoval();
+  var linhaEnx = function(x){
+    var p = pecaPorId(x.p);
+    if (!p) return '';
+    var vn = varDe(p, x.v).nome || '';
+    var q = Math.max(1, num(x.q) || 1);
+    var un = precoDe(p, x.v, []);
+    return '<div class="enx-l">' +
+      '<div class="enx-top"><span class="nm">' + esc(p.nome) +
+        '<small>' + esc(vn) + (vn ? ' · ' : '') + BRL(un) + ' a peça</small></span>' +
+        '<span class="pz">' + BRL(un * q) + '</span></div>' +
+      '<div class="enx-aces">' +
+        '<button class="enx-b" type="button" data-enx-menos="' + esc(x.p) + '" data-enx-var="' + esc(x.v || '') + '" aria-label="Uma a menos de ' + esc(p.nome) + '">&minus;</button>' +
+        '<b class="enx-q" aria-label="' + q + (q === 1 ? ' peça' : ' peças') + '">' + q + '</b>' +
+        '<button class="enx-b" type="button" data-enx-mais="' + esc(x.p) + '" data-enx-var="' + esc(x.v || '') + '" aria-label="Uma a mais de ' + esc(p.nome) + '">+</button>' +
+        '<button class="enx-rm" type="button" data-enx-tira="' + esc(x.p) + '" data-enx-var="' + esc(x.v || '') + '">Tirar do enxoval</button>' +
+      '</div></div>';
+  };
+  var enxHtml = en.length
+    ? '<div class="lista-itens">' + en.map(linhaEnx).join('') + '</div>'
+    : '<p class="lista-dica">O enxoval está vazio. Escolha as peças na loja e toque em ' +
+      '<b>Guardar no enxoval</b> na peça, ou traga o que já está na sacola.</p>';
   corpo.innerHTML =
     '<div class="como">' +
       '<h4>Como funciona, em três passos</h4>' +
       '<ol>' +
-        '<li>Escolha as peças na loja. Elas já entram aqui.</li>' +
+        '<li>Abra a peça na loja e toque em <b>Guardar no enxoval</b>.</li>' +
         '<li>Escreva seu nome e o endereço onde quer receber.</li>' +
-        '<li>Toque em <b>Criar o link</b> e mande para quem você convida.</li>' +
+        '<li>Toque em <b>Criar o link da lista</b> e mande para quem você convida.</li>' +
       '</ol>' +
-      '<p class="lista-dica" style="margin-top:10px">Cada pessoa paga a parte dela. Chega tudo junto no <b>seu</b> endereço.</p>' +
+      '<p class="lista-dica" style="margin-top:10px">O enxoval é só seu: aqui você soma, diminui e tira peça sem mexer na sacola. Cada pessoa paga a parte dela, e chega tudo junto no <b>seu</b> endereço.</p>' +
     '</div>' +
-    '<p class="lista-p">Faça uma lista do que você quer ganhar e mande o link. ' +
-    'Quem abrir escolhe o que dar e paga a parte da pessoa. ' +
-    'Chega tudo junto no <b>seu</b> endereço.</p>' +
+    '<p class="lista-p">Aqui fica a lista do que você quer ganhar. Quem abrir o link escolhe o que dar e paga a parte da pessoa.</p>' +
+    enxHtml +
     '<div class="lista-campo"><label for="lNome">Seu nome</label>' +
       '<input id="lNome" value="' + esc(CLIENTE.nome || '') + '" autocomplete="name"></div>' +
     '<div class="lista-campo"><label for="lZap">Seu WhatsApp com DDD</label>' +
@@ -5137,25 +5173,90 @@ function desenhaLista(){
       '<input id="lCid" value="' + esc(CLIENTE.cid || '') + '" autocomplete="address-level2"></div>' +
       '<div><label for="lUf">Estado</label>' +
       '<input id="lUf" maxlength="2" value="' + esc(CLIENTE.uf || '') + '" autocomplete="address-level1"></div></div>' +
-    (sac.length ? '<div class="lista-itens">' + sac.map(function(l){
-      return '<div class="lista-item"><span class="nm">' + esc(l.peca.nome) +
-        '<small>' + esc(l.varNome || '') + (l.qtd > 1 ? ' · ' + l.qtd + ' unidades' : '') + '</small></span>' +
-        '<span class="pz">' + BRL(l.unit * l.qtd) + '</span></div>';
-    }).join('') + '</div>'
-    : '<p class="lista-dica">Sua sacola está vazia. Feche esta janela, escolha as peças e volte aqui.</p>') +
     (listaSalva() ? '<p class="lista-dica"><button type="button" class="link-meus" id="btnListaAntiga">Ver o link que você já criou</button></p>' : '');
-  var qtdLista = sac.reduce(function(s, l){ return s + l.qtd; }, 0);
-  var totLista = sac.reduce(function(s, l){ return s + l.unit * l.qtd; }, 0);
+  var qtdLista = enxConta();
+  var totLista = enxTotal();
   pe.innerHTML =
     '<div class="pr-bar"><small>' +
-      (qtdLista ? qtdLista + (qtdLista > 1 ? ' peças na lista' : ' peça na lista')
-                : 'A lista está vazia') + '</small>' +
+      (qtdLista ? qtdLista + (qtdLista > 1 ? ' peças no enxoval' : ' peça no enxoval')
+                : 'O enxoval está vazio') + '</small>' +
       '<b>' + BRL(totLista) + '</b></div>' +
+    (linhasDoCarrinho().length ? '<button class="btn btn-2 btn-full" type="button" id="btnEnxDaSaco" style="margin-bottom:8px">Trazer as peças da sacola</button>' : '') +
     '<button class="btn" type="button" id="btnListaCria">Criar o link da lista</button>';
 }
 function listaSalva(){
   try { var o = leJSON('bb_loja_lista', null); return (o && o.i) ? o : null; } catch (e) { return null; }
 }
+
+/* ---------- p460: o enxoval é lista própria ----------
+   Antes o enxoval era a sacola outra vez: só dava para pôr peça comprando, e
+   tirar uma peça do enxoval era tirar da sacola. Agora ele tem a sua lista,
+   guardada neste aparelho, com peça, tamanho e quantidade — dá para somar,
+   diminuir e tirar sem mexer na sacola. O link da lista sai daqui. */
+var ENX = null;
+function enxoval(){
+  if (!ENX) {
+    var l = null;
+    try { l = leJSON('bb_loja_enxoval', null); } catch (e) { l = null; }
+    /* primeira vez com a lista nova: herda o que a lista antiga já tinha,
+       para nenhuma peça escolhida antes desaparecer */
+    if (!Array.isArray(l)) {
+      var lv = listaSalva();
+      l = (lv && Array.isArray(lv.it)) ? lv.it.map(function(x){
+        return { p: String((x && x[0]) || ''), v: String((x && x[1]) || ''), q: Math.max(1, num(x && x[2]) || 1) };
+      }) : [];
+    }
+    ENX = l.filter(function(x){ return x && x.p && pecaPorId(x.p); })
+          .map(function(x){ return { p: String(x.p), v: String(x.v || ''), q: Math.max(1, num(x.q) || 1) }; });
+  }
+  return ENX;
+}
+function enxSalva(){ try { salvaJSON('bb_loja_enxoval', enxoval()); } catch (e) {} }
+function enxConta(){
+  return enxoval().reduce(function(s, x){ return s + Math.max(1, num(x.q) || 1); }, 0);
+}
+function enxTem(pid, vid){
+  return enxoval().some(function(x){ return x.p === pid && String(x.v || '') === String(vid || ''); });
+}
+function enxAcha(pid, vid){
+  var l = enxoval();
+  for (var i = 0; i < l.length; i++)
+    if (l[i].p === pid && String(l[i].v || '') === String(vid || '')) return l[i];
+  return null;
+}
+function enxPoe(pid, vid, q){
+  if (!pecaPorId(pid)) return;
+  var a = enxAcha(pid, vid);
+  if (a) a.q = Math.min(99, Math.max(1, num(a.q) || 1) + Math.max(1, num(q) || 1));
+  else enxoval().unshift({ p: pid, v: vid || '', q: Math.min(99, Math.max(1, num(q) || 1)) });
+  enxSalva();
+}
+function enxMenos(pid, vid){
+  var a = enxAcha(pid, vid);
+  if (!a) return;
+  if ((num(a.q) || 1) <= 1) { enxTira(pid, vid); return; }
+  a.q = (num(a.q) || 1) - 1;
+  enxSalva();
+}
+function enxTira(pid, vid){
+  ENX = enxoval().filter(function(x){ return !(x.p === pid && String(x.v || '') === String(vid || '')); });
+  enxSalva();
+}
+function enxLimpa(){ ENX = []; enxSalva(); }
+function enxDaSacola(){
+  var ls = linhasDoCarrinho();
+  if (!ls.length) { toast('A sacola está vazia.'); return 0; }
+  var n = 0;
+  ls.forEach(function(x){ enxPoe(x.peca.id, x.linha.v || '', x.qtd); n += x.qtd; });
+  return n;
+}
+function enxTotal(){
+  return enxoval().reduce(function(s, x){
+    var p = pecaPorId(x.p);
+    return s + (p ? precoDe(p, x.v, []) * Math.max(1, num(x.q) || 1) : 0);
+  }, 0);
+}
+
 function listaCria(){
   var g = function(id){ var el = $('#' + id); return el ? String(el.value || '').trim() : ''; };
   var o = {
@@ -5163,12 +5264,14 @@ function listaCria(){
     n: g('lNome'), z: soDigitos(g('lZap')),
     r: g('lRua'), u: g('lNum'), b: g('lBairro'),
     c: g('lCid'), f: g('lUf').toUpperCase().slice(0, 2), p: soDigitos(g('lCep')),
-    it: CARR.map(function(l){ return [l.p, l.v || '', Math.max(1, num(l.q) || 1), l.a || []]; })
+    /* p460: o link sai do enxoval, não da sacola. Quem dá o presente escolhe
+       a peça no link; a sacola de quem montou não tem nada a ver. */
+    it: enxoval().map(function(x){ return [x.p, x.v || '', Math.max(1, num(x.q) || 1), []]; })
   };
   o.fr = freteDe(o.it, o.p);   /* frete do grupo, travado no dia do link */
   o.criado = hojeISO();        /* p92: e daqui que saem os 30 dias */
   if (o.n.length < 2) { toast('Escreva seu nome.'); return; }
-  if (!o.it.length) { toast('Ponha peças na sacola primeiro.'); return; }
+  if (!o.it.length) { toast('Ponha peças no enxoval primeiro.'); return; }
   if (!o.r || !o.c) { toast('Informe a rua e a cidade da entrega.'); return; }
   LISTA = o; LISTA_MODO = 'link';
   try { salvaJSON('bb_loja_lista', o); } catch (e) {}
@@ -5255,8 +5358,10 @@ function desenhaSaco(){
 function contaPresentes(){
   var pn = $('#presenteN');
   if (!pn) return;
-  var lv = listaSalva();
-  var n = lv && lv.i ? lv.i.length : 0;
+  /* p460: o selo contava as LETRAS do código da lista — um código de oito
+     letras aparecia como "8 peças" mesmo com duas. Agora conta as peças do
+     enxoval, uma a uma. */
+  var n = enxConta();
   pn.textContent = n;
   pn.hidden = !n;
   var bp = $('#btnPresente');
@@ -9267,7 +9372,7 @@ document.addEventListener('click', function(ev){
     if (ev.target.closest('[data-zoom-fecha]')) { fechaZoom(); return; }
     if (ev.target.closest('.pfoto[data-zoom]')) { abreZoom(); return; }
   }
-  var t = ev.target.closest ? ev.target.closest('[data-p],[data-fecha],[data-v],[data-a],[data-q],[data-cq],[data-crm],[data-g],[data-ent],[data-cupom-on],[data-cupom-off],[data-info],[data-zap],[data-zap-ped],[data-rastreio],[data-cancela],[data-conferir],[data-acomp],[data-pagar],[data-end-pick],[data-pf],[data-sem],[data-gratis],[data-tam],[data-cor],[data-limpa],[data-priv],[data-descad],[data-qrloja],[data-chama],[data-fav],[data-rapida],[data-recompra],[data-recibo],[data-imprime],[data-volta],[data-retirar-ok],[data-comparar],[data-fav-link],[data-jogo-add],[data-nota],[data-nota-dar],[data-sat],[data-nov-fecha],[data-novidades],[data-ler-letra],[data-ler-contraste],[data-ler-fecha],[data-fala],[data-ouvir],[data-foto-n],[data-bot],[data-bot-q],[data-bot-envia],[data-ajuda],[data-ajuda-pick],[data-ajuda-tipo],[data-ajuda-envia],[data-abre-meu],[data-esquece]') : null;
+  var t = ev.target.closest ? ev.target.closest('[data-p],[data-fecha],[data-v],[data-a],[data-q],[data-cq],[data-crm],[data-g],[data-ent],[data-cupom-on],[data-cupom-off],[data-info],[data-zap],[data-zap-ped],[data-rastreio],[data-cancela],[data-conferir],[data-acomp],[data-pagar],[data-end-pick],[data-pf],[data-sem],[data-gratis],[data-tam],[data-cor],[data-limpa],[data-priv],[data-descad],[data-qrloja],[data-chama],[data-fav],[data-rapida],[data-recompra],[data-recibo],[data-imprime],[data-volta],[data-retirar-ok],[data-comparar],[data-fav-link],[data-jogo-add],[data-nota],[data-nota-dar],[data-sat],[data-nov-fecha],[data-novidades],[data-ler-letra],[data-ler-contraste],[data-ler-fecha],[data-fala],[data-ouvir],[data-foto-n],[data-bot],[data-bot-q],[data-bot-envia],[data-ajuda],[data-ajuda-pick],[data-ajuda-tipo],[data-ajuda-envia],[data-abre-meu],[data-esquece],[data-enx-mais],[data-enx-menos],[data-enx-tira]') : null;
 
   if (ev.target.id === 'scrim' || (t && t.hasAttribute('data-fecha'))) { fechaTudo(); return; }
   /* p451: a seta do pedido abre e fecha o resto, no lugar */
@@ -9283,6 +9388,18 @@ document.addEventListener('click', function(ev){
     return;
   }
   if (!t) return;
+
+  /* p460: somar, diminuir e tirar peça do enxoval, sem mexer na sacola */
+  if (t.hasAttribute('data-enx-mais') || t.hasAttribute('data-enx-menos') || t.hasAttribute('data-enx-tira')) {
+    ev.preventDefault();
+    var exPeca = t.getAttribute('data-enx-mais') || t.getAttribute('data-enx-menos') || t.getAttribute('data-enx-tira');
+    var exVar = t.getAttribute('data-enx-var') || '';
+    if (t.hasAttribute('data-enx-mais')) enxPoe(exPeca, exVar, 1);
+    else if (t.hasAttribute('data-enx-menos')) enxMenos(exPeca, exVar);
+    else enxTira(exPeca, exVar);
+    desenhaLista(); contaPresentes();
+    return;
+  }
 
   if (t.hasAttribute('data-recompra')) {
     compraDeNovo(t.getAttribute('data-recompra'));
@@ -9665,9 +9782,31 @@ document.addEventListener('click', function(ev){
   if (el.id === 'btnSaco') { desenhaCarrinho(); abreJanela('#jCarr'); return; }
   if (el.id === 'btnFav') { abreFav(); return; }
   if (el.id === 'btnPresente') {
-    var lv = listaSalva();
-    if (lv) { LISTA = lv; LISTA_MODO = 'link'; } else { LISTA = null; LISTA_MODO = 'montar'; }
+    /* p460: primeiro a lista, e não o link. O enxoval é o que ela quer ver;
+       o link que já existe fica a um toque, dentro da lista. */
+    LISTA = listaSalva();
+    LISTA_MODO = 'montar';
     desenhaLista(); abreJanela('#jLista'); return;
+  }
+  if (el.id === 'btnEnxDaSaco') {
+    var trazidas = enxDaSacola();
+    if (trazidas) toast(trazidas + (trazidas > 1 ? ' peças foram' : ' peça foi') + ' para o enxoval.');
+    desenhaLista(); contaPresentes(); return;
+  }
+  if (el.id === 'btnEnx') {
+    var pe = PAINEL.peca;
+    if (!pe) return;
+    if (enxTem(pe.id, PAINEL.varId)) {
+      enxTira(pe.id, PAINEL.varId);
+      toast('Tirei do enxoval.');
+    } else {
+      enxPoe(pe.id, PAINEL.varId, PAINEL.qtd);
+      toast('No enxoval. Vá em Meu enxoval para ver a lista.');
+    }
+    contaPresentes();
+    try { desenhaProd(); } catch (e) {}
+    if (LISTA_MODO === 'montar') desenhaLista();
+    return;
   }
   if (el.id === 'btnListaCria') { listaCria(); return; }
   if (el.id === 'btnListaAntiga') { LISTA = listaSalva(); if (LISTA) { LISTA_MODO = 'link'; desenhaLista(); } return; }
@@ -11531,7 +11670,6 @@ function trocaContraste(){
 }
 
 /* ---------- comeco ---------- */
-/* ---------- começo ---------- */
 try { aplicaTema(); } catch (e) {}
 try { aplicaConforto(); } catch (e) {}
 try { ligaFala(); } catch (e) {}

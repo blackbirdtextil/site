@@ -6,17 +6,87 @@
 <meta name="blackbird-papel" content="redireciona-loja">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="refresh" content="0;url=./loja/">
+<noscript><meta http-equiv="refresh" content="0;url=./loja/"></noscript>
 <title>Black Bird · abrindo a loja</title>
 <style>
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
-background:#FAF5EC;color:#241F1B;font:18px/1.6 Georgia,"Times New Roman",serif;text-align:center;padding:24px}
-a{color:#3E5C49}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:#FAF5EC;color:#241F1B;min-height:100vh;display:flex;align-items:center;justify-content:center;
+ padding:28px 24px;text-align:center;font-family:"Work Sans",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+ -webkit-font-smoothing:antialiased}
+.cx{width:100%;max-width:380px;display:flex;flex-direction:column;align-items:center}
+.selo{width:104px;height:104px;border-radius:26px;background:#1B2233;display:block;
+ padding:16px;object-fit:contain;
+ box-shadow:0 1px 2px rgba(60,45,30,.10),0 10px 26px rgba(60,45,30,.16);
+ animation:sobe .5s cubic-bezier(.2,.7,.2,1) both}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:27px;line-height:1.1;
+ letter-spacing:.14em;text-indent:.14em;margin:22px 0 8px;animation:sobe .5s .06s cubic-bezier(.2,.7,.2,1) both}
+.risco{width:34px;height:1px;background:#D9CDBA;margin:0 0 10px;animation:abre .6s .12s ease both}
+.sub{font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#8A7F72;margin:0 0 30px;
+ animation:sobe .5s .12s cubic-bezier(.2,.7,.2,1) both}
+.barra{width:100%;max-width:260px;height:8px;border-radius:99px;background:#E3D7C4;overflow:hidden;
+ position:relative;animation:sobe .5s .18s cubic-bezier(.2,.7,.2,1) both}
+.barra i{position:absolute;inset:0 auto 0 0;width:0;border-radius:99px;
+ background:linear-gradient(90deg,#3E5C49,#5C8168);animation:enche .62s .1s cubic-bezier(.3,.7,.25,1) forwards}
+.barra i::after{content:"";position:absolute;inset:0;border-radius:99px;
+ background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);
+ animation:brilho 1.1s .35s linear infinite}
+.recado{margin:16px 0 0;font-size:16px;color:#544B43;min-height:22px;
+ animation:sobe .5s .24s cubic-bezier(.2,.7,.2,1) both}
+a.bt{display:inline-block;margin-top:26px;background:#3E5C49;color:#fff;text-decoration:none;
+ font-size:18px;font-weight:600;padding:16px 30px;border-radius:12px;line-height:22px;
+ box-shadow:0 2px 0 #29402F,0 8px 18px rgba(44,30,18,.16);animation:sobe .5s .3s cubic-bezier(.2,.7,.2,1) both}
+@keyframes sobe{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes abre{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
+@keyframes enche{to{width:100%}}
+@keyframes brilho{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+#manut h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:26px;line-height:1.2;margin:0 0 10px}
+#manut .recado{margin:0 0 6px}
+#manut[hidden],#abrindo[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){
+ .selo,h1,.risco,.sub,.barra,.recado,a.bt{animation:none}
+ .barra i{width:100%;animation:none}
+ .barra i::after{animation:none;opacity:0}
+}
 </style>
 </head>
 <body>
-<div><p>Estamos abrindo a loja.</p>
-<p><a href="./loja/">Abrir a loja</a></p></div>
-<script>try{location.replace("./loja/");}catch(e){}</script>
+<div class="cx">
+<img class="selo" src="ico-192.png" alt="Black Bird">
+<h1>BLACK BIRD</h1>
+<span class="risco" aria-hidden="true"></span>
+<p class="sub">têxteis feitos à mão</p>
+<div id="abrindo">
+<div class="barra" role="progressbar" aria-label="Abrindo a loja" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i></i></div>
+<p class="recado" aria-live="polite">Estamos abrindo a loja…</p>
+<a class="bt" href="./loja/">Abrir a loja</a>
+</div>
+<div id="manut" hidden>
+<h2>Estamos em manutenção</h2>
+<p class="recado">Voltamos em breve. Estamos arrumando as peças para você.</p>
+<div class="barra" aria-hidden="true"><i style="width:100%;animation:none"></i></div>
+<a class="bt" href="./loja/">Tentar de novo</a>
+</div>
+</div>
+<script>
+/* p447: se a pasta da loja ainda não subiu, avisa em vez de cair no 404. */
+(function(){
+  var foi = 0;
+  function vai(){ if (foi) return; foi = 1; try { location.replace('./loja/'); } catch (e) { location.href = './loja/'; } }
+  function manut(){
+    if (foi) return; foi = 1;
+    var a = document.getElementById('abrindo'), m = document.getElementById('manut');
+    if (a) a.hidden = true;
+    if (m) m.hidden = false;
+    try { document.title = 'Black Bird · em manutenção'; } catch (e) {}
+  }
+  setTimeout(vai, 2500);
+  try {
+    fetch('./loja/', { method: 'GET', cache: 'no-store' }).then(function(r){
+      if (r && (r.status === 404 || r.status === 403)) manut(); else vai();
+    }, vai);
+  } catch (e) { vai(); }
+})();
+</script>
 </body>
 </html>
