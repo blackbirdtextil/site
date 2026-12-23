@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- p492 · 23/12/2026 — o Sair no topo, com a conta aberta: p492 -->
 <!-- ============================================================
      Black Bird · LOJA
      A vitrine: é o arquivo que a cliente abre no celular para ver as
@@ -1430,6 +1431,11 @@ button.meu-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%
     <button class="ghost" id="btnMeus" type="button">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h13l3 3v13H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
       <span class="rot">Meus pedidos</span>
+    </button>
+    <!-- p492: sair tambem aqui em cima, enquanto a cliente esta logada -->
+    <button class="ghost" id="btnSairTopo" type="button" title="Sair da conta" hidden>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4v16h-4"/><path d="M11 8l-4 4 4 4"/><path d="M7 12h9"/></svg>
+      <span class="rot">Sair</span>
     </button>
     <button class="ghost" id="btnInstalar" type="button" title="Instalar o app" hidden>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
@@ -2936,6 +2942,9 @@ function contaJunta(novos){
 function rotuloConta(){
   var b = $('#contaRot');
   if (b) b.textContent = CONTA.nome ? String(CONTA.nome).trim().split(' ')[0] : 'Entrar';
+  /* p492: o Sair aparece so com conta aberta */
+  var sa = $('#btnSairTopo');
+  if (sa) sa.hidden = !CONTA.nome;
 }
 function val(id){
   var el = $('#' + id);
@@ -9846,6 +9855,7 @@ document.addEventListener('click', function(ev){
   if (el.id === 'olhoPin' || el.id === 'olhoPin2') { inverteOlho(el); return; }
   if (el.id === 'btnSalvaConta') { salvaConta(); return; }
   if (el.id === 'btnSair') { sairConta(); return; }
+  if (el.id === 'btnSairTopo') { sairConta(); return; }
   if (el.id === 'btnEditaConta') { CONTA_MODO = 'editar'; desenhaConta(); return; }
   if (el.id === 'btnCancelaEdita') { CONTA_MODO = 'criar'; desenhaConta(); return; }
   if (el.id === 'btnSalvaEdita') { salvaEditaConta(); return; }

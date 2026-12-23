@@ -1,4 +1,7 @@
 <!DOCTYPE html>
+<!-- p492 · 23/12/2026 — a base numa viagem só, as chaves à vista: p492
+     (o login não espera o GitHub, o puxão vai à central uma vez, o administrador
+     vê a TOKEN e a chave do GitHub, e o Sair está no topo) -->
 <!-- p491 · 22/12/2026 — as conexões se resolvem sozinhas: p491
      (a senha da central nasce do login, o teste do site olha o ramo certo) -->
 <!-- p490 · 22/12/2026 — entra na hora e lê o cofre de uma vez: p490 -->
@@ -1904,6 +1907,8 @@ label.chk input{width:16px;height:16px;accent-color:var(--anil);flex:none;cursor
         <button class="iconbtn" data-act="avisos" id="btnSino" title="Avisos do dia" aria-label="Avisos do dia" style="position:relative"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 4.5 1.6 5.6 2 6H4c.4-.4 2-1.5 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span id="sinoN" style="position:absolute;top:-2px;right:-2px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#c0392b;color:#fff;font-size:10px;line-height:16px;text-align:center;display:none"></span></button>
         <!-- p236: o cronômetro do topo saiu. O tempo de ciclo mora na ficha da peça. -->
         <button class="iconbtn" data-act="tema" id="btnTema" title="Claro / escuro" aria-label="Trocar tema"></button>
+        <!-- p492: sair, na cara. Antes so havia dentro de Ajustes. -->
+        <button class="btn btn-2" data-act="sair" id="btnSairTopo" title="Sair da conta neste aparelho">Sair</button>
         <button class="iconbtn mobonly" data-act="ajustes" aria-label="Ajustes">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
         </button>
@@ -3851,7 +3856,28 @@ async function ghLeEm(repo, caminho, ramo) {
 }
 
 /* o cofre: o repositório privado dos dados */
-async function ghLe(caminho) { return ghLeEm(ghRepoLimpo(), caminho, ghRamo()); }
+/* p492: se a chave deste aparelho estiver vencida, a leitura nao morre no
+   401: o mesmo arquivo e pedido pela central, que guarda a chave dela. */
+async function ghLe(caminho) {
+  try { return await ghLeEm(ghRepoLimpo(), caminho, ghRamo()); }
+  catch (e) {
+    const m = String((e && e.message) || '');
+    const daChave = /aceitou a chave|aceitou o token|permiss[aã]o|Contents|401|403/i.test(m);
+    if (!daChave) throw e;
+    if (!centralLigada() || !(centralSenha() || centralSessao())) throw e;
+    return ghLeCentral(caminho);
+  }
+}
+
+/* o mesmo arquivo, lido pela central: a chave do GitHub mora la */
+async function ghLeCentral(caminho) {
+  const r = await centralPede('cofre', {
+    op: 'le', caminho: String(caminho || ''), ramo: ghRamo(), alvo: 'cofre'
+  });
+  if (!r || r.ok !== true) throw new Error((r && r.error) || 'A central nao devolveu o arquivo.');
+  if (!r.existe) return null;
+  return { texto: String(r.texto || ''), sha: String(r.sha || '') };
+}
 
 /* p490 — ler vários arquivos de uma vez, em lotes.
    Por que existe: sem a chave do GitHub no aparelho, cada leitura é uma
@@ -3881,6 +3907,36 @@ async function ghLeLote(caminhos, tamanho) {
     if (!bons) throw saida[0].erro;
   }
   return saida.map(function (x) { return (x && x.ok) ? x.valor : null; });
+}
+
+/* p492 — a base inteira numa viagem so.
+   Antes, sem a chave do GitHub no aparelho, o puxao ia a central quatro
+   vezes (lotes de seis), e cada viagem levava de 2 a 4 segundos. Agora a
+   central busca os dezenove arquivos no GitHub de uma vez e devolve tudo
+   numa resposta: uma espera em vez de quatro. Central antiga, sem a rota
+   do lote, continua sendo servida pelos lotes de seis. */
+async function ghLePacote(caminhos) {
+  const lista = (caminhos || []).slice();
+  if (!lista.length) return [];
+  /* com a chave aqui, o GitHub responde direto */
+  if (ghTemToken()) return ghLeLote(lista, 6);
+  const pelaCentral = centralLigada() && (centralSenha() || centralSessao());
+  if (!pelaCentral) return ghLeLote(lista, 6);
+  let r = null;
+  try {
+    r = await centralPede('cofre', {
+      op: 'leLote', caminhos: lista, ramo: ghRamo(), alvo: 'cofre'
+    });
+  } catch (e) { r = null; }
+  const arqs = (r && r.ok === true && Array.isArray(r.arquivos)) ? r.arquivos : null;
+  if (!arqs) return ghLeLote(lista, 6);
+  const porCam = {};
+  arqs.forEach(function (a) { if (a && a.caminho) porCam[String(a.caminho)] = a; });
+  return lista.map(function (c) {
+    const a = porCam[String(c)];
+    if (!a || a.erro || !a.existe) return null;
+    return { texto: String(a.texto || ''), sha: String(a.sha || '') };
+  });
 }
 
 /* grava um arquivo. Cria, troca, ou não faz nada quando o texto é igual. */
@@ -4210,6 +4266,10 @@ async function atelieEntraCentral(user, pass) {
   dito.ok = true;
   dito.usuario = String(r.usuario || chave);
   dito.nome = String(r.nome || '');
+  /* p492: a central entrou pelo espelho da lista de contas (o GitHub
+     recusou a chave). Entra do mesmo jeito, e avisa. */
+  dito.espelho = !!r.espelho;
+  dito.aviso = String(r.aviso || '');
   return dito;
 }
 
@@ -4414,7 +4474,11 @@ async function ghPuxa(calado) {
     if (!(await ghConfereCentral(true))) return false;
   }
   GH_PUXANDO = true;
-  try { await ghPastaAcha(); } catch (e0) {}
+  /* p492: com a pasta ja sabida nao ha o que procurar. Cada procura e uma
+     viagem de tres segundos pela central, e ela era feita antes do pacote. */
+  if (ghTemToken() || !String((DB.cfg && DB.cfg.ghPastaVista) || '')) {
+    try { await ghPastaAcha(); } catch (e0) {}
+  }
   var achou = 0, novos = 0;
   try {
     let c = DB.cfg;
@@ -4429,7 +4493,7 @@ async function ghPuxa(calado) {
     const caminhosPuxa = [];
     for (var cP = 0; cP < GH_COLECOES.length; cP++) caminhosPuxa.push(ghArq(GH_COLECOES[cP]));
     caminhosPuxa.push(ghCaminhoEm(ghPasta(), 'config.json'));
-    const lidosPuxa = await ghLeLote(caminhosPuxa, 6);
+    const lidosPuxa = await ghLePacote(caminhosPuxa);
     const porCol = {};
     for (var cQ = 0; cQ < GH_COLECOES.length; cQ++) porCol[GH_COLECOES[cQ]] = lidosPuxa[cQ] || null;
     const rConfigLido = lidosPuxa[lidosPuxa.length - 1] || null;
@@ -16459,10 +16523,84 @@ function cxChavesHtml() {
         } catch (e) { return 'Neste aparelho não há token do GitHub.'; }
       })()),
     g.repo ? `<div class="hint" style="margin:0 0 6px">Cofre: <b style="color:inherit">${esc(g.repo)}</b></div>` : '',
+    /* p492: a dona do atelie pediu as duas chaves a vista do administrador,
+       e que elas nao sumam. Aqui o valor inteiro sai com um toque; quem
+       manda nelas e a central, e so a sessao de administrador abre. */
+    `<div class="hr-dash"></div>
+     <div class="hint" style="margin:0 0 6px">As duas chaves moram no Google, nas <b style="color:inherit">Propriedades do script</b>. Nada aqui se perde: o que estiver guardado aparece, e o que você colar toma o lugar.</div>
+     <div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px">
+       <button class="btn btn-2 btn-sm" data-act="cxVerChave" data-q="token">Ver a senha da central (TOKEN)</button>
+       <button class="btn btn-2 btn-sm" data-act="cxVerChave" data-q="github">Ver a chave do GitHub</button>
+     </div>
+     <label class="lbl" for="cxGhNova">Colar uma chave nova do GitHub</label>
+     <div style="display:flex;gap:6px;flex-wrap:wrap">
+       <input class="field" id="cxGhNova" autocomplete="off" spellcheck="false" placeholder="github_pat_…" style="flex:1;min-width:200px">
+       <button class="btn btn-2 btn-sm" data-act="cxGhGrava">Guardar no Google</button>
+     </div>
+     <p class="hint" style="margin:6px 0 0">Guardar aqui faz duas coisas: a central passa a usar esta chave, e este aparelho lê o cofre direto do GitHub — é o que deixa a base rápida.</p>`,
     `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
       <button class="btn btn-2 btn-sm" data-act="cxPainelNova">Definir a senha do Painel de vendas</button>
     </div>`
   ].join('');
+}
+
+/* p492: o valor inteiro de uma chave. Só administrador: a central confere
+   a sessao antes de responder, e responde "nao" a qualquer outra conta. */
+async function cxVerChave(q) {
+  if (!centralLigada()) { toast('Falta o endereço da central.', 'err'); return; }
+  let r = null;
+  try { r = await centralPede('chavesVer', null); }
+  catch (e) { toast(erroDeRede_(e), 'err'); return; }
+  if (!r || r.ok !== true) {
+    toast(String((r && (r.erro || r.error)) || 'A central não mostrou as chaves.'), 'err');
+    return;
+  }
+  const qual = String(q || 'token');
+  const valor = qual === 'github' ? String(r.githubToken || '') : String(r.token || '');
+  const nome = qual === 'github' ? 'A chave do GitHub' : 'A senha da central (TOKEN)';
+  const onde = qual === 'github' ? 'GITHUB_TOKEN' : 'TOKEN';
+  if (!valor) {
+    abreModal(cabecalhoModal(nome, 'Não há valor guardado') + `
+      <div class="modal-body">
+        <p class="hint">A linha <b style="color:inherit">${onde}</b> não está nas Propriedades do script.
+        ${qual === 'github'
+          ? 'Cole uma chave nova no campo <b style="color:inherit">Colar uma chave nova do GitHub</b>, aqui em cima, e toque em Guardar no Google.'
+          : 'Escreva uma senha nova no bloco da central, aqui em cima, e toque em Definir como senha da central.'}</p>
+      </div>
+      <div class="modal-foot"><span class="sp"></span>
+        <button class="btn btn-2" data-act="fechar">Fechar</button></div>`);
+    return;
+  }
+  abreModal(cabecalhoModal(nome, 'Só o administrador do ateliê vê isto') + `
+    <div class="modal-body">
+      <label class="lbl" for="cxValor">O que está guardado no Google</label>
+      <input class="field" id="cxValor" readonly value="${esc(valor)}" autocomplete="off" spellcheck="false">
+      <p class="hint">Ela fica nas Propriedades do script, do lado do Google. Não vai para a loja,
+      não entra no cofre e não sobe para o GitHub.</p>
+    </div>
+    <div class="modal-foot"><span class="sp"></span>
+      <button class="btn btn-2" data-act="cxCopiaChave" data-q="${qual}">Copiar</button>
+      <button class="btn btn-2" data-act="fechar">Fechar</button></div>`);
+}
+
+/* p492: colar a chave nova do GitHub. A central prova a chave antes de
+   guardar: se o GitHub recusar, a antiga volta ao lugar e a tela diz por quê. */
+async function cxGhGrava() {
+  const campo = $('#cxGhNova');
+  const nova = String((campo && campo.value) || '').trim();
+  if (!nova) { toast('Cole a chave nova do GitHub no campo.', 'warn'); return; }
+  let r = null;
+  try { r = await centralPede('chavesGrava', { githubToken: nova }); }
+  catch (e) { toast(erroDeRede_(e), 'err'); return; }
+  if (!r || r.ok !== true) {
+    toast(String((r && (r.erro || r.error)) || 'A central não guardou a chave.'), 'err', 12000);
+    return;
+  }
+  try { ghTokenGrava(nova); } catch (e) {}
+  try { S.cxChaves = r; } catch (e) {}
+  toast('Chave guardada no Google e neste aparelho. A base agora vem direto do GitHub.', 'ok');
+  try { if (S.view === 'conexoes') viewConexoes(); } catch (e) {}
+  try { await cxTestaTudo(); } catch (e) {}
 }
 
 async function cxChavesVe() {
@@ -20213,6 +20351,15 @@ async function trataAct(alvo) { if (!alvo) return; const act = alvo.dataset.act;
     case 'cxAdotaAr': cxAdotaAr(); break;
     /* p469: o estado das chaves e a limpeza dos restos do Google */
     case 'cxChaves': await cxChavesVe(); break;
+    /* p492: ver e guardar as chaves do atelie (so o administrador chega) */
+    case 'cxVerChave': await cxVerChave(alvo.dataset.q); break;
+    case 'cxGhGrava': await cxGhGrava(); break;
+    case 'cxCopiaChave': {
+      const cv = $('#cxValor');
+      if (!cv) break;
+      copiar(cv.value).then(function (ok) { toast(ok ? 'Copiado' : 'Não deu para copiar', ok ? 'ok' : 'err'); });
+      break;
+    }
     case 'cxPropsVarre': await cxPropsLimpa(); break;
     case 'cxPainelNova': cxPainelNova(); break;
     case 'cxPainelNovaOk': cxPainelNovaOk(); break;
@@ -22095,6 +22242,7 @@ document.addEventListener('submit', async ev => {
        esperava quase um minuto olhando o portão. O que ela precisa para
        entrar é a linha dela; o resto pode chegar com a tela já aberta. */
     {
+      if (v.aviso) { try { toast(v.aviso, 'warn', 12000); } catch (e) {} }
       const diz = $('#gLigaDiz');
       if (diz) { diz.textContent = 'Entrando…'; diz.className = 'gate-diz'; }
       const nomeDele = String(v.usuario || chave).toLowerCase();
