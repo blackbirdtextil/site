@@ -1,4 +1,6 @@
 <!DOCTYPE html>
+<!-- p491 · 22/12/2026 — as conexões se resolvem sozinhas: p491
+     (a senha da central nasce do login, o teste do site olha o ramo certo) -->
 <!-- p490 · 22/12/2026 — entra na hora e lê o cofre de uma vez: p490 -->
 <!-- ============================================================
      Black Bird · STUDIO
@@ -5435,12 +5437,20 @@ function cxPratCarrega() {
 /* A central guarda o token do Mercado Pago, o e-mail e a senha do painel.
    Ela é perguntada uma vez por visita à aba, não a cada desenho da tela. */
 function cxCarrega() {
-  if (CX_BUSCA || S.cxInfo || !centralLigada()) return;
+  /* p491: quando a resposta é "senha", a aba não fica perguntando de novo a
+     cada desenho da tela — isso gastaria uma tentativa por desenho. Uma vez
+     por visita; o botão de criar a senha nova limpa a marca. */
+  if (CX_BUSCA || S.cxInfo || S.cxSenhaRuim || S.cxCansado || !centralLigada()) return;
   CX_BUSCA = true;
   centralPede('ajustesEstado', null).then(r => {
     CX_BUSCA = false;
-    if (r && r.ok) { S.cxInfo = r; if (S.view === 'conexoes') viewConexoes(); }
-  }).catch(() => { CX_BUSCA = false; });
+    if (r && r.ok) { S.cxInfo = r; S.cxSenhaRuim = false; }
+    else if (cxSenhaFrase(r, (r && (r.erro || r.error)) || '')) {
+      S.cxSenhaRuim = true;
+      S.cxSenhaErro = String((r && (r.erro || r.error)) || '');
+    } else { S.cxCansado = true; }
+    if (S.view === 'conexoes') viewConexoes();
+  }).catch(() => { CX_BUSCA = false; S.cxCansado = true; });
 }
 
 function viewConexoes() {
@@ -5468,9 +5478,21 @@ function viewConexoes() {
 
   h += barraEnvio('Topo');
 
+  /* p491: a senha da central é o que trava as três últimas ligações. Em vez
+     de três vermelhos iguais, um aviso só com o botão que resolve. */
+  const avisoSenha = S.cxSenhaRuim ? `
+      <div class="notice carm" style="margin-top:10px;display:block">
+        <div><b>A senha da central guardada neste aparelho não confere.</b>
+        ${centralSessao()
+          ? 'O seu login já prova quem você é, então dá para criar uma senha nova sem saber a antiga: ela é sorteada aqui, guardada no Google e neste aparelho.'
+          : 'Entre no Studio com a sua conta e volte aqui: é o login que prova quem pode criar a senha nova.'}
+        ${S.cxSenhaErro ? '<br><span style="opacity:.75">A central respondeu: ' + esc(S.cxSenhaErro) + '</span>' : ''}</div>
+        ${centralSessao() ? '<div style="margin-top:8px"><button class="btn btn-1" data-act="cxSenhaNova">Criar uma senha da central agora</button></div>' : ''}
+      </div>` : '';
+
   h += `<div class="panel" style="margin-top:12px"><div class="panel-head">
       <h2>Como está agora</h2><span class="sub">${verdes} de ${CX_ORDEM.length} responderam</span></div>
-    <div class="panel-body">${linhas}
+    <div class="panel-body">${linhas}${avisoSenha}
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
         <button class="btn" data-act="cxTestaTudo">Testar tudo</button>
         <span class="sp"></span>
@@ -5929,6 +5951,15 @@ try {
   });
 } catch (e) {}
 
+/* p491: a resposta é sobre a senha da central, e não sobre a internet nem
+   sobre o endereço? Então o que está guardado neste aparelho não abre mais as
+   ligações — e o conserto é criar outra pelo login, não tentar de novo. */
+function cxSenhaFrase(r, frase) {
+  if (r && r.senhaCentral) return true;
+  const t = String(frase || '') + ' ' + String((r && (r.erro || r.error)) || '');
+  return /Muitas senhas|Muitas tentativas|Senha incorreta|esta sem senha|está sem senha/i.test(t);
+}
+
 /* Um teste de cada vez, com a mesma resposta que a pessoa veria na tela. */
 async function cxTesta(qual) {
   if (qual === 'central') {
@@ -5961,16 +5992,54 @@ async function cxTesta(qual) {
   }
   if (qual === 'site') {
     if (!ghSiteBom()) { cxMarca('site', false, 'Falta o repositório do site'); return; }
+    if (ghSiteIgual()) { cxMarca('site', false, 'O site está apontado para o cofre. São dois repositórios: o site é público'); return; }
+    const repo = ghSiteLimpo();
+    /* p491: o ramo é o do repositório do site, não o do cofre. O Publicar
+       grava no ramo padrão do site; este teste lia o ramo guardado aqui, e
+       num repositório com outro ramo olhava o lugar errado e dizia que a
+       loja não estava publicada — estando. */
     try {
-      const r = await ghLeEm(ghSiteLimpo(), 'loja/index.html', ghRamo());
-      cxMarca('site', !!(r && r.texto), r && r.texto ? 'A loja está publicada' : 'O repositório respondeu, mas a loja ainda não foi publicada');
+      const rg = await ghPede(GH_API + '/repos/' + repo.split('/').map(encodeURIComponent).join('/'), { headers: ghCab(), cache: 'no-store' });
+      if (rg.status === 404) { cxMarca('site', false, 'O repositório ' + repo + ' não existe, ou o token não alcança ele'); return; }
+      if (!rg.ok) { cxMarca('site', false, 'O GitHub respondeu ' + rg.status + ' ao abrir ' + repo); return; }
+      const jr = await rg.json();
+      if (jr && jr.private === true) { cxMarca('site', false, repo + ' está privado. O site precisa ser público'); return; }
+      const ramoSite = String((jr && jr.default_branch) || ghRamo() || 'main');
+      const achouLoja = await ghLeEm(repo, 'loja/index.html', ramoSite);
+      if (achouLoja && achouLoja.texto) { cxMarca('site', true, 'A loja está publicada · ' + repo + ' · ' + ramoSite); return; }
+      const achouRaiz = await ghLeEm(repo, 'index.html', ramoSite);
+      if (achouRaiz && achouRaiz.texto) { cxMarca('site', false, 'O site responde, mas a loja não está em loja/index.html. Toque em Publicar o site'); return; }
+      /* não achou: diz o que existe na raiz, em vez de só "não achei" */
+      let nomes = [];
+      try {
+        const rl = await ghPede(ghUrlEm(repo, ''), { headers: ghCab(), cache: 'no-store' });
+        if (rl.ok) { const jl = await rl.json(); if (Array.isArray(jl)) nomes = jl.map(x => String(x.name || '')).filter(Boolean); }
+      } catch (eL) { nomes = []; }
+      cxMarca('site', false, 'Procurei loja/index.html e index.html em ' + repo + ' (' + ramoSite + '). '
+        + (nomes.length ? 'Na raiz há: ' + nomes.slice(0, 6).join(', ') : 'A raiz está vazia'));
     } catch (e) { cxMarca('site', false, (e && e.message) || 'Não respondeu'); }
     return;
   }
   if (!centralLigada()) { cxMarca(qual, false, 'Sem central não há como perguntar'); return; }
+  /* p491: a central já disse que a senha guardada aqui não confere. Insistir
+     não adianta: cada chamada gastaria uma tentativa do dia e as três linhas
+     ficariam vermelhas com a mesma frase. Diz uma vez, aponta o conserto e
+     para. */
+  if (S.cxSenhaRuim) { cxMarca(qual, false, 'A senha da central guardada aqui não confere — veja o aviso acima'); return; }
   try {
     const r = await centralPede('ajustesEstado', null);
-    if (!r || !r.ok) { cxMarca(qual, false, String((r && (r.erro || r.error)) || 'A central não respondeu')); return; }
+    if (!r || !r.ok) {
+      const frase = String((r && (r.erro || r.error)) || 'A central não respondeu');
+      if (cxSenhaFrase(r, frase)) {
+        S.cxSenhaRuim = true;
+        S.cxSenhaErro = frase;
+        cxMarca(qual, false, 'A senha da central guardada aqui não confere — veja o aviso acima');
+        return;
+      }
+      cxMarca(qual, false, frase);
+      return;
+    }
+    S.cxSenhaRuim = false;
     S.cxInfo = r;
     if (qual === 'mp') {
       const t = await centralPede('ajustesMPTeste', null);
@@ -5994,7 +6063,14 @@ async function cxTesta(qual) {
 
 async function cxTestaTudo() {
   S.cx = {};
+  S.cxSenhaRuim = false;
+  S.cxSenhaErro = '';
   for (const q of CX_ORDEM) { try { await cxTesta(q); } catch (e) {} }
+  if (S.cxSenhaRuim) {
+    toast('A senha da central guardada aqui não confere. O conserto está no aviso da aba Conexões.', 'warn');
+    if (S.view === 'conexoes') viewConexoes();
+    return;
+  }
   const verdes = CX_ORDEM.filter(q => S.cx[q] && S.cx[q].ok).length;
   toast(verdes + ' de ' + CX_ORDEM.length + ' ligações responderam.', verdes === CX_ORDEM.length ? 'ok' : '');
 }
@@ -16292,6 +16368,57 @@ async function centralDefine() {
   if (S.view === 'conexoes') { viewConexoes(); cxCarrega(); }
 }
 
+/* p491: a senha da central sem ninguém digitar nada ---
+   A dona do atelie entra pelo login e a aba diz "a senha guardada aqui não
+   confere". Em vez de pedir que ela descubra uma senha que não sabe, este
+   botão sorteia uma nova (24 letras, sem as que se confundem na leitura),
+   manda a central gravar e guarda no aparelho. O login é a prova; a senha
+   nova nasce e morre aqui, e nunca aparece na tela nem em relatório. */
+function cxSenhaAleatoria() {
+  const abc = 'abcdefghjkmnpqrstuvwxyz23456789';
+  let s = '';
+  try {
+    const n = 24;
+    const a = new Uint8Array(n * 2);
+    crypto.getRandomValues(a);
+    let i = 0;
+    while (s.length < n) {
+      const v = a[i++ % a.length];
+      if (v >= 248) continue;
+      s += abc[v % abc.length];
+    }
+  } catch (e) {
+    s = '';
+    for (let i = 0; i < 24; i++) s += abc[Math.floor(Math.random() * abc.length)];
+  }
+  return s;
+}
+
+async function cxSenhaNova() {
+  if (!centralLigada()) { toast('Falta o endereço da central', 'warn'); return; }
+  if (!centralSessao()) {
+    toast('Entre no Studio com a sua conta primeiro: é o login que prova quem pode criar a senha da central.', 'warn');
+    return;
+  }
+  const nova = cxSenhaAleatoria();
+  if (nova.length < 16) { toast('Não consegui sortear a senha. Tente de novo.', 'warn'); return; }
+  let r = null;
+  try { r = await centralPede('tokenDefine', { token: nova }); }
+  catch (e) { toast((e && e.message) || 'A central não respondeu.', 'warn'); return; }
+  if (!r || !r.ok) {
+    toast(String((r && (r.error || r.erro)) || 'A central não aceitou a senha nova.'), 'warn');
+    return;
+  }
+  centralSenhaGrava(nova);
+  S.cxInfo = null;
+  S.cxCansado = false;
+  S.cxSenhaRuim = false;
+  S.cxSenhaErro = '';
+  toast('Senha da central criada no Google e guardada neste aparelho. Conferindo as ligações de novo…', 'ok');
+  await cxTestaTudo();
+  if (S.view === 'conexoes') viewConexoes();
+}
+
 /* p466: "na central pede a senha (TOKEN), como achar?" A senha já está
    guardada neste aparelho; ela só não podia ser lida. Este botão mostra,
    por trinta segundos, a que está guardada. Quando não há nenhuma guardada,
@@ -20078,6 +20205,8 @@ async function trataAct(alvo) { if (!alvo) return; const act = alvo.dataset.act;
     /* p366: a aba Conexões fala com a central e com o cofre por aqui */
     case 'cxTesta': await cxTesta(alvo.dataset.q); break;
     case 'centralDefine': await centralDefine(); break;
+    /* p491: sorteia a senha da central, grava e confere tudo de novo */
+    case 'cxSenhaNova': await cxSenhaNova(); break;
     /* p466: o olho da senha da central, por 30 segundos */
     case 'centralVer': centralVer(); break;
     /* p482: um toque adota o endereço que a loja no ar já usa */
