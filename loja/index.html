@@ -1432,11 +1432,6 @@ button.meu-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h13l3 3v13H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
       <span class="rot">Meus pedidos</span>
     </button>
-    <!-- p492: sair tambem aqui em cima, enquanto a cliente esta logada -->
-    <button class="ghost" id="btnSairTopo" type="button" title="Sair da conta" hidden>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4v16h-4"/><path d="M11 8l-4 4 4 4"/><path d="M7 12h9"/></svg>
-      <span class="rot">Sair</span>
-    </button>
     <button class="ghost" id="btnInstalar" type="button" title="Instalar o app" hidden>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
       <span class="rot">Instalar</span>
@@ -1444,6 +1439,12 @@ button.meu-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%
     <button class="ghost" id="btnPresente" type="button" title="A lista do que você quer ganhar, para mandar no WhatsApp" aria-label="Meu enxoval">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9"/><path d="M3 7h18v5H3z"/><path d="M12 21V7"/><path d="M12 7S10.5 3 8 3a2.5 2.5 0 0 0 0 5h4z"/><path d="M12 7s1.5-4 4-4a2.5 2.5 0 0 1 0 5h-4z"/></svg>
       <span class="rot">Meu enxoval</span><span class="n" id="presenteN" hidden>0</span>
+    </button>
+    <!-- p492: sair tambem aqui em cima, enquanto a cliente esta logada -->
+    <!-- p494: o Sair passou para depois de Meu enxoval, com ícone de porta -->
+    <button class="ghost" id="btnSairTopo" type="button" title="Sair da conta" hidden>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7"/><path d="M16 8l4 4-4 4"/><path d="M20 12H9"/><circle cx="9.5" cy="12" r=".6" fill="currentColor" stroke="none"/></svg>
+      <span class="rot">Sair</span>
     </button>
     <!-- p214: Como comprar saiu do topo e mora no rodape, em Ajuda -->
     <button class="saco" id="btnSaco" type="button" aria-label="Sacola">
@@ -1581,7 +1582,7 @@ button.meu-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%
       <button type="button" data-info="comoComprar">Como comprar, passo a passo</button>
       <button type="button" data-info="entrega">Entrega, frete e prazo</button>
       <button type="button" data-info="trocas">Devolução do dinheiro</button>
-      <button type="button" data-info="fita">Como medir a sua mesa</button>
+      <button type="button" data-info="fita">Como medir os produtos</button>
       <button type="button" data-info="duvidas">Dúvidas frequentes</button>
       <button type="button" data-info="garantia">Garantia do ateliê</button>
     </div>
@@ -1607,11 +1608,12 @@ button.meu-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%
     <div class="pe-col">
       <h4>Ajuda</h4>
       <button type="button" data-info="comoComprar">Como comprar</button>
-      <button type="button" data-info="fita">Como medir a sua mesa</button>
+      <button type="button" data-info="fita">Como medir os produtos</button>
       <button type="button" data-info="trocas">Trocas e devolução</button>
       <button type="button" data-info="entrega">Entrega e prazos</button>
       <button type="button" data-info="garantia">Garantia do ateliê</button>
       <button type="button" data-info="duvidas">Dúvidas frequentes</button>
+      <button type="button" data-info="cookies">Cookies</button>
     </div>
     <div class="pe-col">
       <h4>Sua conta e seus dados</h4>
@@ -9253,13 +9255,20 @@ function desenhaInfo(k){
       'Sétimo passo: a espera\nA peça é feita à mão, então leva alguns dias. O prazo aparece na ficha de cada peça. Chega um aviso no seu WhatsApp quando o pedido entra, quando a peça fica pronta e quando sai para entrega.\n\n' +
       'Oitavo passo: receber\nQuando a peça chegar, confira com calma. Se alguma coisa estiver diferente, chame o ateliê no WhatsApp em até sete dias. O dinheiro volta: o ateliê não faz troca de peça, devolve o valor pago, e o frete dessa devolução é por conta do ateliê.\n\n' +
       'Se ficar em dúvida\nChame no WhatsApp. Do outro lado tem uma pessoa do ateliê, não uma máquina. Pode perguntar qualquer coisa, mesmo que pareça boba.' },
-    fita: { tit: 'Como medir a sua mesa', pad:
+    fita: { tit: 'Como medir os produtos', pad:
       'O que você precisa\nUma fita de costura ou uma trena. Se não tiver nenhuma das duas, use um barbante e depois meça o barbante com uma régua.\n\n' +
-      'Na mesa\nEstique a fita de ponta a ponta, no comprimento, sem deixar dobrar nas quinas, e anote o número. Depois meça a largura do mesmo jeito. O tecido precisa ficar maior que a mesa, porque cai nas beiradas: some vinte centímetros de cada lado para uma queda curta, ou trinta para uma queda maior.\n\n' +
-      'Na cama\nMeça a largura e o comprimento do colchão. Se quiser que a peça cubra a lateral, meça também a altura do colchão e dobre esse número.\n\n' +
+      'Para a mesa\nEstique a fita de ponta a ponta, no comprimento, sem deixar dobrar nas quinas, e anote o número. Depois meça a largura do mesmo jeito. O tecido precisa ficar maior que a mesa, porque cai nas beiradas: some vinte centímetros de cada lado para uma queda curta, ou trinta para uma queda maior.\n\n' +
+      'Para a cama\nMeça a largura e o comprimento do colchão. Se quiser que a peça cubra a lateral, meça também a altura do colchão e dobre esse número.\n\n' +
+      'Para os outros produtos\nPegue o pano que você já usa em casa e meça de ponta a ponta: o comprimento e a largura. Assim você compara com o tamanho da peça e escolhe o mais parecido.\n\n' +
       'A fita sempre reta\nA fita não pode torcer nem entortar. Se ela entortar, o número sai errado e a peça vem no tamanho errado. Se precisar, peça para alguém segurar a outra ponta.\n\n' +
       'Se ficar entre dois tamanhos\nEscolha o maior. Tecido sobrando pode ser ajustado; tecido faltando não tem conserto.\n\n' +
       'Não quer medir?\nTudo bem. Escolha o tamanho mais parecido e escreva a medida no campo de recado do pedido. O ateliê confere com você pelo WhatsApp antes de cortar o tecido.' },
+    cookies: { tit: 'Cookies e anotações', pad:
+      'O que são\nCookies são anotações pequenas que a loja grava no seu próprio celular ou computador. Elas não vão para outras pessoas.\n\n' +
+      'Para que servem aqui\nPara guardar a sua sacola, lembrar da sua conta neste aparelho, manter as suas preferências (como letra maior) e contar quantas pessoas abrem a loja, sem saber quem são.\n\n' +
+      'O que nunca fica guardado\nNúmero de cartão, código do Pix, PIN e senha. O cartão é digitado na página do Mercado Pago, que não é esta loja.\n\n' +
+      'Se você escolher "Só o necessário"\nA loja continua funcionando: a sacola e a sua conta ficam neste aparelho. Só não conta visitas.\n\n' +
+      'Para apagar\nNas opções do seu navegador, em "Limpar dados de navegação". A sua conta continua existindo: entre de novo com o CPF e o PIN.' },
     ondeFica: { tit: 'Onde fica o ateliê', pad:
       (String(CFG.enderecoAtelie || '').trim()
         ? 'O endereço\nO ateliê fica em ' + String(CFG.enderecoAtelie || '').trim() + '.'
@@ -12089,12 +12098,69 @@ try {
   });
 } catch (e) {}
 try { prateleiraAoVivo(); } catch (e) {}
+/* p494: a prateleira também se renova sozinha. De dois em dois minutos, e
+   quando a cliente volta para a aba: peça nova, preço novo e peça esgotada
+   aparecem sem ela recarregar a página. Só com a aba à vista, para não
+   gastar a central à toa. */
+try {
+  setInterval(function () {
+    try {
+      if (document.visibilityState && document.visibilityState !== 'visible') return;
+      prateleiraAoVivo();
+    } catch (e) {}
+  }, 120000);
+} catch (e) {}
 try { bbSimPainel(); } catch (e) {}
 try { setTimeout(sacolaPuxa, 2200); } catch (e) {}
 
 })();
 </script>
 <div id="docPrint"></div>
+<!-- p494: o pedido para aceitar os cookies. Aparece uma vez, na primeira
+     visita, em baixo da tela, com as cores do tema; a escolha fica guardada
+     neste aparelho e o aviso não volta. -->
+<div id="bbCookies" hidden></div>
+<script>
+(function () {
+  var CHAVE = 'bb_cookies_ok';
+  var box = document.getElementById('bbCookies');
+  if (!box) return;
+  var ja = '';
+  try { ja = String(localStorage.getItem(CHAVE) || ''); } catch (e) { ja = ''; }
+  if (ja) return;
+  function grava(qual) {
+    try { localStorage.setItem(CHAVE, qual + '|' + new Date().toISOString().slice(0, 10)); } catch (e) {}
+    box.hidden = true;
+    box.innerHTML = '';
+  }
+  function pinta() {
+    box.hidden = false;
+    box.innerHTML =
+      '<div style="position:fixed;left:0;right:0;bottom:0;z-index:9000;padding:10px 12px">'
+      + '<div style="max-width:760px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px">'
+      + '<b style="font-size:19px;display:block;margin-bottom:6px">A gente usa cookies</b>'
+      + '<p style="margin:0 0 12px;font-size:16px;line-height:1.5;color:var(--mut)">'
+      + 'São anotações pequenas que ficam no seu aparelho. Servem para guardar a sua sacola, lembrar da sua conta e contar quantas pessoas abrem a loja. '
+      + 'Número de cartão e PIN nunca ficam aqui.</p>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
+      + '<button type="button" id="bbCkOk" class="btn" style="min-height:52px;font-size:17px;flex:1 1 180px">Aceitar</button>'
+      + '<button type="button" id="bbCkMin" class="btn btn-2" style="min-height:52px;font-size:17px;flex:1 1 180px">Só o necessário</button>'
+      + '<button type="button" id="bbCkMais" class="btn btn-2" style="min-height:52px;font-size:17px;flex:1 1 140px">Saber mais</button>'
+      + '</div></div></div>';
+    var ok = document.getElementById('bbCkOk');
+    var min = document.getElementById('bbCkMin');
+    var mais = document.getElementById('bbCkMais');
+    if (ok) ok.onclick = function () { grava('tudo'); };
+    if (min) min.onclick = function () { grava('min'); };
+    if (mais) mais.onclick = function () {
+      grava('tudo');
+      var alvo = document.querySelector('[data-info="cookies"]');
+      if (alvo) alvo.click();
+    };
+  }
+  setTimeout(pinta, 900);
+})();
+</script>
 <!-- p214 -->
 <!-- p215 -->
 <!-- p222 -->

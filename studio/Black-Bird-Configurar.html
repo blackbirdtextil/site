@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<!-- p495 · 23/12/2026 — a página da primeira configuração: p495
+     Um passo por vez: o cofre no GitHub, a central no Google, as contas do
+     ateliê, a loja no ar. Cada passo se testa sozinho: o que está verde não
+     precisa de você; o que está vermelho diz o conserto na mesma linha. -->
+<html lang="pt-BR" data-tema="escuro" data-blackbird="configurar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' https://script.google.com https://script.googleusercontent.com; connect-src https:; img-src data:">
+<title>Black Bird · Primeira configuração</title>
+<style>
+:root{
+  --fundo:#14100e; --papel:#1d1815; --tinta:#f5ece4; --fraco:#b9a89a;
+  --linha:#3a2f28; --ok:#6fbf73; --mal:#e0705f; --ouro:#c9a227; --ambar:#d9a441;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  margin:0;background:var(--fundo);color:var(--tinta);
+  font:18px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:24px 18px 60px;
+}
+.envelope{max-width:880px;margin:0 auto}
+/* p495: o portão — esta página abre pelo Studio e pede a senha da central. */
+.portao{min-height:70vh;display:flex;align-items:center;justify-content:center}
+.portao[hidden]{display:none}
+.portao .cartao{
+  width:100%;max-width:560px;background:var(--papel);border:1px solid var(--linha);
+  border-radius:18px;padding:26px 24px 28px;
+}
+.portao .cartao h1{margin:10px 0 8px}
+header.topo{border-bottom:1px solid var(--linha);padding-bottom:18px;margin-bottom:22px}
+.marca{font:700 13px/1 system-ui,sans-serif;letter-spacing:.22em;color:var(--ouro);text-transform:uppercase}
+h1{font:600 30px/1.2 Georgia,"Times New Roman",serif;margin:10px 0 6px}
+.sub{color:var(--fraco);margin:0;font-size:17px}
+nav#passos{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px}
+nav#passos button{
+  font:600 15px/1 system-ui,sans-serif;padding:12px 14px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--linha);background:transparent;color:var(--fraco);min-height:44px;
+}
+nav#passos button[aria-current="true"]{border-color:var(--ouro);color:var(--tinta);background:#241d16}
+nav#passos button.feito{border-color:#3f6b43;color:var(--ok)}
+section.passo{display:none;background:var(--papel);border:1px solid var(--linha);border-radius:18px;padding:22px 22px 26px}
+section.passo.aceso{display:block}
+h2{font:600 23px/1.3 Georgia,serif;margin:0 0 8px}
+p{margin:0 0 14px;color:var(--fraco)}
+p.forte{color:var(--tinta)}
+label{display:block;font-size:15px;color:var(--fraco);margin:16px 0 6px}
+.linha{display:flex;gap:8px;align-items:stretch}
+input{
+  width:100%;font:16px/1.4 ui-monospace,Consolas,monospace;padding:13px 14px;border-radius:12px;
+  border:1px solid var(--linha);background:#15110f;color:var(--tinta);min-height:52px;
+}
+input:focus{outline:2px solid var(--ouro);outline-offset:1px}
+button.bt{
+  font:600 18px/1 system-ui,sans-serif;padding:0 22px;border-radius:12px;border:1px solid var(--ouro);
+  background:var(--ouro);color:#20180a;cursor:pointer;min-height:52px;white-space:nowrap;
+}
+button.bt.sec{background:transparent;color:var(--tinta);border-color:var(--linha)}
+button.bt:disabled{opacity:.45;cursor:default}
+button.bt:active{transform:translateY(1px)}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center}
+ul.resultado{list-style:none;margin:18px 0 0;padding:0}
+ul.resultado li{
+  padding:10px 12px;border-left:3px solid var(--linha);margin:0 0 6px;
+  font-size:16.5px;color:var(--tinta);background:#191512;border-radius:0 10px 10px 0;
+}
+ul.resultado li.ok{border-left-color:var(--ok)}
+ul.resultado li.mal{border-left-color:var(--mal)}
+ul.resultado li.ambar{border-left-color:var(--ambar)}
+ul.resultado li.diz{color:var(--fraco);font-size:15px}
+ul.resultado:empty{display:none}
+.recado{border-left:3px solid var(--ouro);padding:8px 0 8px 14px;color:var(--fraco);font-size:16px;margin:18px 0 0}
+.recado b{color:var(--tinta);font-weight:600}
+footer.nav{display:flex;justify-content:space-between;gap:10px;margin-top:26px;flex-wrap:wrap}
+footer.nav .dir{display:flex;gap:10px;margin-left:auto}
+.resumo-linha{display:flex;gap:12px;align-items:baseline;padding:12px 0;border-bottom:1px dashed var(--linha)}
+.resumo-linha .qn{font:700 15px/1 system-ui,sans-serif;color:var(--fraco);width:56px;flex:0 0 auto}
+.resumo-linha .tx{flex:1 1 auto}
+.resumo-linha .st{font:700 16px/1 system-ui,sans-serif;white-space:nowrap}
+.st.ok{color:var(--ok)}.st.mal{color:var(--mal)}.st.ambar{color:var(--ambar)}.st.nada{color:var(--fraco)}
+pre#diz{
+  white-space:pre-wrap;word-break:break-word;font:14px/1.5 ui-monospace,Consolas,monospace;
+  background:#15110f;border:1px solid var(--linha);border-radius:12px;padding:14px;margin:18px 0 0;
+  max-height:260px;overflow:auto;color:var(--fraco);
+}
+pre#diz:empty{display:none}
+.detalhe{margin-top:26px}
+.detalhe summary{cursor:pointer;color:var(--fraco);font-size:15px}
+.detalhe summary:focus-visible{outline:2px solid var(--ouro)}
+@media (max-width:520px){
+  body{padding:16px 12px 48px}
+  h1{font-size:25px}
+  .linha{flex-wrap:wrap}
+  footer.nav .dir{margin-left:0;width:100%}
+  footer.nav .dir button{flex:1 1 auto}
+}
+</style>
+</head>
+<body>
+
+<!-- p495: o portão. A página não tem link na loja e não é página do site:
+     ela abre pelo Studio, na aba Conexões, e só entra quem prova a senha da
+     central (a mesma TOKEN do Studio). -->
+<section id="portao" class="portao">
+  <div class="cartao">
+    <div class="marca">Black Bird · ateliê</div>
+    <h1>Primeira configuração</h1>
+    <p class="sub">Esta é a página que abre pelo <b>Studio</b>, na aba Conexões.
+      Para entrar, a <b>senha da central</b> — a mesma senha do TOKEN que você usa no Studio.</p>
+
+    <label for="pCentral">Endereço da central</label>
+    <input id="pCentral" type="text" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+
+    <label for="pSenha">Senha da central</label>
+    <div class="linha">
+      <input id="pSenha" type="password" autocomplete="off" spellcheck="false" placeholder="a senha da central">
+      <button class="bt sec" type="button" id="pVer">Ver</button>
+    </div>
+
+    <div class="acoes">
+      <button class="bt" type="button" id="pEntra">Entrar</button>
+      <button class="bt sec" type="button" id="pSem" hidden>Seguir sem senha (a central ainda não existe)</button>
+    </div>
+
+    <ul class="resultado" id="r0"></ul>
+  </div>
+</section>
+
+<div class="envelope" id="app" hidden>
+
+  <header class="topo">
+    <div class="marca">Black Bird · ateliê</div>
+    <h1>Primeira configuração</h1>
+    <p class="sub">Cinco passos. Em cada um, você aperta <b>Testar</b>: o que ficar verde está pronto.</p>
+  </header>
+
+  <nav id="passos" aria-label="Passos">
+    <button type="button" data-ir="1" aria-current="true">1 · O cofre</button>
+    <button type="button" data-ir="2">2 · A central</button>
+    <button type="button" data-ir="3">3 · As contas</button>
+    <button type="button" data-ir="4">4 · A loja no ar</button>
+    <button type="button" data-ir="5">5 · Resumo</button>
+  </nav>
+
+  <!-- ============================================================ 1 ==== -->
+  <section class="passo aceso" id="p1">
+    <h2>1 · O cofre: onde os dados moram</h2>
+    <p class="forte">Os dados do ateliê ficam todos num repositório <b>privado</b> no GitHub: contas, peças, pedidos, clientes.</p>
+    <p>Você precisa de duas coisas: o nome do repositório (<i>dono/nome</i>) e uma chave que possa <b>ler e gravar</b> nele.</p>
+
+    <label for="repo">Repositório do cofre</label>
+    <input id="repo" type="text" autocomplete="off" spellcheck="false" placeholder="dono/nome">
+
+    <label for="chave">Chave do GitHub (a mesma do Studio)</label>
+    <div class="linha">
+      <input id="chave" type="password" autocomplete="off" spellcheck="false" placeholder="cole a chave aqui">
+      <button class="bt sec" type="button" id="btVer">Ver</button>
+    </div>
+    <p class="recado">Esta página <b>não guarda a chave</b>: usa para falar com o GitHub, manda para o Google (que é o lugar certo) e esquece. Fechou a página, precisa colar de novo.</p>
+
+    <div class="acoes">
+      <button class="bt" type="button" id="btCofre">Testar o cofre</button>
+    </div>
+
+    <ul class="resultado" id="r1"></ul>
+
+    <p class="recado"><b>Se a chave só lê:</b> no GitHub, <i>Settings → Developer settings → Fine-grained tokens →</i> a sua chave <i>→ Repository permissions → Contents: Read and write → Save</i>. Sem isso a loja cria a conta e ela não entra.</p>
+  </section>
+
+  <!-- ============================================================ 2 ==== -->
+  <section class="passo" id="p2">
+    <h2>2 · A central: o Google</h2>
+    <p class="forte">A central é o <i>Code.gs</i> publicado no Apps Script. Ela responde por um endereço que termina em <i>/exec</i>.</p>
+    <p>Aqui só testamos: o endereço responde? Qual versão do código está no ar? A chave do GitHub está guardada lá?</p>
+
+    <label for="central">Endereço da central</label>
+    <input id="central" type="text" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+
+    <label for="tok">Senha da central (TOKEN)</label>
+    <div class="linha">
+      <input id="tok" type="password" autocomplete="off" spellcheck="false" placeholder="a senha que fica nas Propriedades do script">
+      <button class="bt sec" type="button" id="btVerTok">Ver</button>
+    </div>
+
+    <div class="acoes">
+      <button class="bt" type="button" id="btCentral">Testar a central</button>
+      <button class="bt sec" type="button" id="btGuardaGh" disabled>Guardar a chave no Google</button>
+    </div>
+
+    <ul class="resultado" id="r2"></ul>
+
+    <p class="recado"><b>A senha da central não é a sua senha de entrar no Studio.</b> Ela mora no Google: <i>Extensões → Apps Script → engrenagem → Propriedades do script → linha TOKEN</i>. Se não existir, qualquer frase de 16 letras serve — e você a define no Studio, em Conexões.</p>
+  </section>
+
+  <!-- ============================================================ 3 ==== -->
+  <section class="passo" id="p3">
+    <h2>3 · As contas do ateliê</h2>
+    <p class="forte">O cofre precisa de pelo menos uma conta de administrador com a sua senha — não a de fábrica.</p>
+    <p>Este passo lê o arquivo de contas e conta o que achou. Não mostra senha nenhuma.</p>
+
+    <div class="acoes">
+      <button class="bt" type="button" id="btContas">Ler as contas do cofre</button>
+    </div>
+
+    <ul class="resultado" id="r3"></ul>
+
+    <p class="recado"><b>Cofre sem contas?</b> Abra o <i>Studio</i>, entre com <b>admin</b> e <i>blackbird</i> uma vez e crie a sua senha — a fábrica morre nessa hora. Depois volte aqui.</p>
+  </section>
+
+  <!-- ============================================================ 4 ==== -->
+  <section class="passo" id="p4">
+    <h2>4 · A loja no ar</h2>
+    <p class="forte">A loja é o site publicado. Ela é um segundo repositório — este <b>público</b> — com a vitrine e a prateleira.</p>
+    <p>Se você ainda não publicou, pode deixar em branco e pular: o Studio faz isso em <b>Publicar</b>.</p>
+
+    <label for="site">Repositório do site (público)</label>
+    <input id="site" type="text" autocomplete="off" spellcheck="false" placeholder="dono/site (pode ficar vazio)">
+
+    <div class="acoes">
+      <button class="bt" type="button" id="btSite">Testar o site</button>
+      <button class="bt sec" type="button" id="btPula">Ainda não publiquei</button>
+    </div>
+
+    <ul class="resultado" id="r4"></ul>
+
+    <p class="recado"><b>Como publicar:</b> no Studio, aba <i>Conexões</i>, o botão <b>Publicar</b> sobe a loja e a prateleira. Depois volte aqui e teste de novo.</p>
+  </section>
+
+  <!-- ============================================================ 5 ==== -->
+  <section class="passo" id="p5">
+    <h2>5 · Resumo</h2>
+    <p class="forte">Tudo o que esta página mediu, num lugar só.</p>
+    <div id="resumo"></div>
+    <div class="acoes">
+      <button class="bt" type="button" id="btResumo">Conferir tudo de novo</button>
+      <button class="bt sec" type="button" id="btCopia">Copiar o resumo</button>
+    </div>
+    <ul class="resultado" id="r5"></ul>
+    <p class="recado" id="conselho"><b>Ordem que funciona:</b> cofre (1) → central (2) → contas (3) → site (4). O que ficar vermelho diz o conserto na própria linha.</p>
+  </section>
+
+  <footer class="nav">
+    <button class="bt sec" type="button" id="btVolta">‹ Voltar</button>
+    <div class="dir">
+      <button class="bt sec" type="button" id="btLimpa">Começar de novo</button>
+      <button class="bt" type="button" id="btSegue">Próximo ›</button>
+    </div>
+  </footer>
+
+  <details class="detalhe">
+    <summary>Detalhes técnicos (para quem quiser ver)</summary>
+    <pre id="diz"></pre>
+  </details>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var CHAVE_LS = 'bb_config_passo';
+  var CENTRAL_PADRAO = 'https://script.google.com/macros/s/AKfycbzdECu7EyJ7t4EN0vmZS9fVaemrTHawyNlx1ATK0qTJO6aTpLE7q9HN6hatGkfPDKp5nA/exec';
+  var ARQ_CONTAS = ['dados/usuarios.json', 'usuarios.json'];
+
+  var E = {
+    passo: 1,
+    repo: 'blackbirdtextil/dados',
+    site: '',
+    chave: '',
+    tok: '',
+    central: CENTRAL_PADRAO,
+    prova: { cofre: 'nada', central: 'nada', contas: 'nada', site: 'nada' },
+    visto: {}
+  };
+
+  function $(s) { return document.querySelector(s); }
+  function diz(t) {
+    var p = $('#diz');
+    p.textContent = (p.textContent ? p.textContent + '\n' : '') + t;
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
+    });
+  }
+  function esconde(k) {
+    k = String(k || '');
+    if (k.length < 9) return '(vazia)';
+    return k.slice(0, 4) + '…' + k.slice(-4) + ' (' + k.length + ' letras)';
+  }
+  function ok(t) { return { t: 'ok', m: t }; }
+  function mal(t) { return { t: 'mal', m: t }; }
+  function ambar(t) { return { t: 'ambar', m: t }; }
+  function nota(t) { return { t: 'diz', m: t }; }
+
+  function pinta(id, lista) {
+    var ul = $('#' + id);
+    ul.innerHTML = lista.map(function (l) {
+      return '<li class="' + l.t + '">' + esc(l.m) + '</li>';
+    }).join('');
+  }
+
+  /* --------------------------------------------------------- memória -- */
+
+  function guarda() {
+    try {
+      /* O repositório, o site, a central e o passo ficam guardados para você
+         continuar de onde parou. A chave do GitHub e a senha da central NÃO
+         ficam: são segredo, e essa página não é lugar de segredo parado. */
+      localStorage.setItem(CHAVE_LS, JSON.stringify({
+        repo: E.repo, site: E.site, central: E.central, passo: E.passo
+      }));
+    } catch (e) { /* navegador sem memória: segue sem */ }
+  }
+  function carrega() {
+    try {
+      var t = localStorage.getItem(CHAVE_LS);
+      if (!t) return;
+      var o = JSON.parse(t);
+      if (o && typeof o === 'object') {
+        if (o.repo) E.repo = o.repo;
+        if (o.site) E.site = o.site;
+        if (o.central) E.central = o.central;
+        if (o.passo) E.passo = o.passo;
+      }
+    } catch (e) { /* nada */ }
+  }
+
+  /* ---------------------------------------------------------- GitHub -- */
+
+  function repoBom(r) { return /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(String(r || '')); }
+
+  async function gh(cam, metodo, corpo) {
+    if (!E.chave) throw new Error('Cole a chave do GitHub no passo 1.');
+    var ctl = null, t = 0;
+    try {
+      if (window.AbortController) {
+        ctl = new AbortController();
+        t = setTimeout(function () { ctl.abort(); }, 15000);
+      }
+      var op = {
+        method: metodo || 'GET',
+        headers: {
+          'Authorization': 'Bearer ' + E.chave,
+          'Accept': 'application/vnd.github+json'
+        },
+        cache: 'no-store',
+        signal: ctl ? ctl.signal : undefined
+      };
+      if (corpo) {
+        op.headers['Content-Type'] = 'application/json';
+        op.body = JSON.stringify(corpo);
+      }
+      var r = await fetch('https://api.github.com/' + cam, op);
+      var txt = '';
+      try { txt = await r.text(); } catch (e1) {}
+      var j = null;
+      try { j = JSON.parse(txt); } catch (e2) {}
+      return { status: r.status, json: j };
+    } finally { if (t) clearTimeout(t); }
+  }
+
+  function fraseGh(s, j) {
+    var m = (j && (j.message || j.error)) || '';
+    if (s === 401) return 'O GitHub não aceitou a chave (401). Ela pode ter sido revogada ou vencido — crie outra.';
+    if (s === 403) return 'O GitHub recusou a permissão (403). A chave precisa de Contents: Read and write.';
+    if (s === 404) return 'Não achei (' + (m || '404') + '). Confira o nome dono/nome e se a chave alcança este repositório.';
+    if (s === 409 || s === 422) return 'O GitHub recusou a gravação (' + s + '): ' + (m || 'sem motivo');
+    if (s === 429) return 'O GitHub pediu calma (429). Espere um minuto.';
+    return 'O GitHub respondeu ' + s + (m ? ': ' + m : '') + '.';
+  }
+
+  function b64texto(b) {
+    var s = String(b || '').replace(/\s/g, '');
+    var cru = '';
+    try { cru = atob(s); } catch (e) { return ''; }
+    try { return decodeURIComponent(escape(cru)); } catch (e2) { return cru; }
+  }
+
+  async function leTexto(cam) {
+    var r = await gh(cam);
+    if (r.status !== 200 || !r.json) return { existe: false, status: r.status, json: r.json };
+    if (r.json.encoding === 'none' || !r.json.content) return { existe: true, grande: true, status: 200 };
+    return { existe: true, texto: b64texto(r.json.content), sha: r.json.sha, status: 200 };
+  }
+
+  async function gravaTexto(cam, texto) {
+    var bateu = await gh(cam);
+    var corpo = {
+      message: 'Black Bird · teste da chave (pode apagar)',
+      content: btoa(unescape(encodeURIComponent(texto)))
+    };
+    if (bateu.status === 200 && bateu.json && bateu.json.sha) corpo.sha = bateu.json.sha;
+    var r = await gh(cam, 'PUT', corpo);
+    return r;
+  }
+
+  /* --------------------------------------------------------- central -- */
+
+  var JSONP_N = 0;
+  function jsonp(consulta, ms) {
+    return new Promise(function (resolve, reject) {
+      if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(E.central)) {
+        reject(new Error('O endereço da central precisa ser o /exec do aplicativo.'));
+        return;
+      }
+      var nome = 'bbCfg' + (++JSONP_N);
+      var no = null;
+      var t = setTimeout(function () {
+        limpa();
+        reject(new Error('A central não respondeu em ' + Math.round((ms || 15000) / 1000) + ' s.'));
+      }, ms || 15000);
+      function limpa() {
+        clearTimeout(t);
+        try { delete window[nome]; } catch (e) { window[nome] = undefined; }
+        if (no && no.parentNode) no.parentNode.removeChild(no);
+      }
+      window[nome] = function (d) { limpa(); resolve(d); };
+      no = document.createElement('script');
+      no.src = E.central + (E.central.indexOf('?') < 0 ? '?' : '&') + consulta + '&cb=' + nome;
+      no.onerror = function () { limpa(); reject(new Error('O endereço não respondeu (rede ou implantação fechada).')); };
+      document.body.appendChild(no);
+    });
+  }
+
+  async function centralPost(corpo) {
+    var ctl = null, t = 0;
+    try {
+      if (window.AbortController) {
+        ctl = new AbortController();
+        t = setTimeout(function () { ctl.abort(); }, 20000);
+      }
+      var r = await fetch(E.central, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(corpo),
+        cache: 'no-store',
+        signal: ctl ? ctl.signal : undefined
+      });
+      var txt = await r.text();
+      try { return JSON.parse(txt); }
+      catch (e) { throw new Error('A central respondeu uma página, não dados (HTTP ' + r.status + '). Confira o endereço.'); }
+    } finally { if (t) clearTimeout(t); }
+  }
+
+  /* ---------------------------------------------------------- passo 1 - */
+
+  async function passo1() {
+    var out = [];
+    pinta('r1', [nota('Testando o cofre…')]);
+    E.prova.cofre = 'nada';
+    E.visto.podeGravar = false;
+    E.visto.contas = null;
+
+    E.repo = $('#repo').value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, '');
+    E.chave = $('#chave').value.trim();
+    if ($('#tok')) E.tok = String($('#tok').value || '').trim();
+    $('#repo').value = E.repo;
+    guarda();
+
+    if (!repoBom(E.repo)) { pinta('r1', [mal('O repositório precisa ser dono/nome. Exemplo: blackbirdtextil/dados')]); return; }
+    if (!E.chave) { pinta('r1', [mal('Cole a chave do GitHub.')]); return; }
+
+    var r;
+    try { r = await gh('repos/' + E.repo); }
+    catch (e) { pinta('r1', [mal('O GitHub não respondeu: ' + e.message)]); return; }
+    if (r.status !== 200) { pinta('r1', [mal(fraseGh(r.status, r.json))]); E.prova.cofre = 'mal'; return; }
+
+    var j = r.json || {};
+    out.push(ok('O repositório existe: ' + (j.full_name || E.repo)));
+    if (j.private === true) out.push(ok('É privado (só quem tem a chave vê)'));
+    else out.push(mal('Ele é PÚBLICO. Os dados do ateliê precisam de um repositório privado — crie outro e mova os arquivos.'));
+
+    var perm = j.permissions || {};
+    var pode = perm.push === true || perm.admin === true || perm.maintain === true;
+    E.visto.podeGravar = pode;
+    if (pode) out.push(ok('A chave pode gravar (Contents: Read and write)'));
+    else out.push(mal('A chave só lê. No GitHub: Settings → Developer settings → Fine-grained tokens → Contents: Read and write → Save.'));
+
+    /* leitura do cofre */
+    var achou = null;
+    for (var i = 0; i < ARQ_CONTAS.length; i++) {
+      var l = await leTexto('repos/' + E.repo + '/contents/' + ARQ_CONTAS[i]);
+      if (l.existe && l.texto) { achou = { caminho: ARQ_CONTAS[i], texto: l.texto }; break; }
+      if (l.existe && l.grande) { achou = { caminho: ARQ_CONTAS[i], grande: true }; break; }
+    }
+    var contas = 0;
+    if (achou && achou.texto) {
+      try {
+        var dados = JSON.parse(achou.texto);
+        var lista = Array.isArray(dados) ? dados : (dados && (dados.itens || dados.contas || dados.usuarios)) || [];
+        contas = Array.isArray(lista) ? lista.length : 0;
+        E.visto.contas = lista;
+        E.visto.caminhoContas = achou.caminho;
+        out.push(ok('A chave lê o cofre (' + achou.caminho + '): ' + contas + ' conta' + (contas === 1 ? '' : 's')));
+      } catch (e2) {
+        out.push(ambar('O arquivo de contas não abriu como lista. Pode ser de uma versão antiga — o Studio resolve ao entrar.'));
+      }
+    } else if (achou && achou.grande) {
+      out.push(ambar('O arquivo de contas existe, mas é grande demais para ler por aqui. Sem problema.'));
+    } else {
+      out.push(ambar('Ainda não há arquivo de contas no cofre. É normal antes do primeiro login no Studio.'));
+    }
+
+    /* prova de escrita, só se pode gravar */
+    if (pode) {
+      try {
+        var pw = await gravaTexto('repos/' + E.repo + '/contents/teste-da-chave.json',
+          JSON.stringify({ app: 'blackbird', teste: true, em: new Date().toISOString() }));
+        if (pw.status === 200 || pw.status === 201) {
+          out.push(ok('A chave GRAVOU de verdade (criou teste-da-chave.json — pode apagar depois)'));
+          E.visto.escreveu = true;
+        } else {
+          out.push(mal('A chave não gravou: ' + fraseGh(pw.status, pw.json)));
+          E.visto.escreveu = false;
+        }
+      } catch (e3) {
+        out.push(mal('A chave não gravou: ' + e3.message));
+        E.visto.escreveu = false;
+      }
+    }
+
+    E.prova.cofre = (j.private === true && pode && E.visto.escreveu) ? 'ok' : 'mal';
+    pinta('r1', out);
+    $('#btGuardaGh').disabled = !(pode && E.tok);
+    log('cofre ' + E.prova.cofre + ' · ' + esconde(E.chave));
+  }
+
+  /* ---------------------------------------------------------- passo 2 - */
+
+  async function passo2() {
+    var out = [];
+    pinta('r2', [nota('Perguntando à central…')]);
+    E.prova.central = 'nada';
+
+    E.central = $('#central').value.trim();
+    E.tok = $('#tok').value.trim();
+    guarda();
+
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(E.central)) {
+      pinta('r2', [mal('O endereço precisa terminar em /exec (Implantar → Gerenciar implantações → copiar o endereço do aplicativo).')]);
+      return;
+    }
+
+    /* carimbo: não pede senha */
+    var car = null;
+    try {
+      car = await jsonp('action=carimbo', 15000);
+    } catch (e) {
+      pinta('r2', [
+        mal('A central não respondeu: ' + e.message),
+        nota('Confira: Implantar → Gerenciar implantações → a implantação existe e está em "Qualquer pessoa". Endereço com /exec no fim.')
+      ]);
+      E.prova.central = 'mal';
+      return;
+    }
+    if (car && car.ok && car.carimbo) {
+      out.push(ok('A central responde. Código no ar: ' + car.carimbo));
+      E.visto.carimbo = car.carimbo;
+    } else if (car && car.error) {
+      out.push(ambar('A central respondeu "' + car.error + '". O código no ar é antigo: cole o Code.gs inteiro e publique uma versão nova.'));
+    } else {
+      out.push(ambar('A central respondeu, mas sem o carimbo. Código antigo, provavelmente.'));
+    }
+
+    /* a chave está guardada no Google? */
+    if (E.tok) {
+      try {
+        var est = await centralPost({ action: 'chavesEstado', token: E.tok });
+        var g = (est && est.github) || {};
+        if (est && est.ok) {
+          out.push(ok('A senha da central confere'));
+          if (g.ativo && g.repo) out.push(ok('A chave do GitHub está guardada no Google (' + g.repo + ')'));
+          else out.push(ambar('Ainda não há chave do GitHub guardada no Google — use o botão Guardar a chave no Google.'));
+          if (g.podeGravar && typeof g.podeGravar === 'object') {
+            if (g.podeGravar.ok) out.push(ok('E ela pode gravar no cofre'));
+            else out.push(mal('A chave guardada no Google só lê: ' + (g.podeGravar.erro || 'falta Contents: Read and write')));
+          }
+        } else {
+          out.push(mal('A senha da central não conferiu: ' + ((est && (est.erro || est.error)) || 'sem resposta')));
+        }
+      } catch (e2) {
+        out.push(mal('Não consegui perguntar as chaves: ' + e2.message));
+      }
+    } else {
+      out.push(ambar('Sem a senha da central eu não consigo ver se a chave do GitHub está guardada lá.'));
+    }
+
+    var carimboNovo = !!(E.visto.carimbo && /^p49[5-9]|^p5\d\d/.test(String(E.visto.carimbo)));
+    E.prova.central = (E.visto.carimbo && (!E.tok || out.some(function (l) { return l.t === 'ok' && /senha da central confere/.test(l.m); }))) ? 'ok' : 'mal';
+    pinta('r2', out);
+    $('#btGuardaGh').disabled = !(E.visto.podeGravar && E.tok);
+    log('central ' + E.prova.central + ' · carimbo ' + (E.visto.carimbo || '?'));
+  }
+
+  async function guardaChaveGoogle() {
+    var out = [];
+    pinta('r2', [nota('Guardando a chave no Google…')]);
+    if (!E.tok) { pinta('r2', [mal('Escreva a senha da central (TOKEN) primeiro.')]); return; }
+    if (!E.chave) { pinta('r2', [mal('Cole a chave do GitHub no passo 1.')]); return; }
+    try {
+      var r = await centralPost({
+        action: 'chavesGrava',
+        token: E.tok,
+        payload: { githubToken: E.chave, repo: E.repo }
+      });
+      if (r && r.ok === true) {
+        out.push(ok('A chave está guardada no Google, para o repositório ' + E.repo));
+        out.push(nota('Daqui para frente o Studio e a loja não dependem deste computador.'));
+      } else {
+        out.push(mal('O Google não guardou: ' + ((r && (r.erro || r.error)) || 'sem motivo')));
+        out.push(nota('A rota chavesGrava só existe no Code.gs de p492 em diante. Se a central é mais velha, ela responde "Acao desconhecida".'));
+      }
+    } catch (e) {
+      out.push(mal('O Google não respondeu: ' + e.message));
+    }
+    pinta('r2', out);
+  }
+
+  /* ---------------------------------------------------------- passo 3 - */
+
+  async function passo3() {
+    var out = [];
+    pinta('r3', [nota('Lendo as contas do cofre…')]);
+    E.prova.contas = 'mal';
+
+    if (!E.chave || !repoBom(E.repo)) {
+      pinta('r3', [mal('Faça o passo 1 primeiro: preciso da chave e do repositório para ler as contas.')]);
+      return;
+    }
+
+    var achou = null;
+    for (var i = 0; i < ARQ_CONTAS.length; i++) {
+      var l = await leTexto('repos/' + E.repo + '/contents/' + ARQ_CONTAS[i]);
+      if (l.existe && l.texto) { achou = { caminho: ARQ_CONTAS[i], texto: l.texto }; break; }
+      if (l.existe) { achou = { caminho: ARQ_CONTAS[i], grande: true }; break; }
+    }
+
+    if (!achou) {
+      pinta('r3', [
+        ambar('O cofre ainda não tem contas.'),
+        nota('Abra o Studio, entre com admin / blackbird uma vez e crie a sua senha. A senha de fábrica morre nessa hora.')
+      ]);
+      return;
+    }
+    if (achou.grande) {
+      pinta('r3', [ambar('O arquivo de contas é grande demais para ler por aqui. Se o Studio entra, está tudo bem.')]);
+      return;
+    }
+
+    var lista = [];
+    try {
+      var d = JSON.parse(achou.texto);
+      lista = Array.isArray(d) ? d : (d && (d.itens || d.contas || d.usuarios)) || [];
+      if (!Array.isArray(lista)) lista = [];
+    } catch (e) {
+      pinta('r3', [ambar('O arquivo de contas não abriu como lista (' + achou.caminho + ').')]);
+      return;
+    }
+
+    out.push(ok('Encontrei ' + lista.length + ' conta' + (lista.length === 1 ? '' : 's') + ' em ' + achou.caminho));
+
+    var admins = lista.filter(function (u) {
+      return String((u && u.perfil) || '').toLowerCase() === 'admin';
+    });
+    if (admins.length) out.push(ok('Há ' + admins.length + ' administrador' + (admins.length === 1 ? '' : 'es') + ': ' + admins.map(function (u) {
+      return String(u.usuario || u.user || '?');
+    }).join(', ')));
+    else out.push(mal('Não há nenhuma conta de administrador. Sem ela ninguém troca senha nem liga a central.'));
+
+    var semSenha = lista.filter(function (u) {
+      var tem = !!(u && (u.senhaEm || u.hash || u.hashPass));
+      return !tem;
+    });
+    if (semSenha.length) out.push(ambar(semSenha.length + ' conta(s) sem senha guardada — provavelmente vieram de pedido da loja, e é normal: o PIN é da cliente.'));
+    else out.push(ok('Todas as contas têm senha guardada'));
+
+    var comPin = lista.filter(function (u) { return !!(u && u.pinHash); });
+    if (comPin.length) out.push(ok(comPin.length + ' conta(s) de cliente com PIN (as que compram na loja)'));
+
+    E.prova.contas = admins.length ? 'ok' : 'mal';
+    pinta('r3', out);
+    log('contas ' + lista.length + ' · admins ' + admins.length);
+  }
+
+  /* ---------------------------------------------------------- passo 4 - */
+
+  async function passo4() {
+    var out = [];
+    pinta('r4', [nota('Procurando a loja…')]);
+    E.prova.site = 'nada';
+    E.site = $('#site').value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, '');
+    $('#site').value = E.site;
+    guarda();
+
+    if (!E.site) {
+      pinta('r4', [
+        ambar('Sem o repositório do site eu não tenho o que testar.'),
+        nota('Deixe em branco se ainda não publicou. O Studio publica sozinho em Conexões → Publicar.')
+      ]);
+      E.prova.site = 'ambar';
+      return;
+    }
+    if (!repoBom(E.site)) { pinta('r4', [mal('O repositório do site precisa ser dono/nome.')]); return; }
+    if (!E.chave) { pinta('r4', [mal('Cole a chave do GitHub no passo 1 — é ela que lê o site também.')]); return; }
+
+    var r;
+    try { r = await gh('repos/' + E.site); }
+    catch (e) { pinta('r4', [mal('O GitHub não respondeu: ' + e.message)]); return; }
+    if (r.status !== 200) { pinta('r4', [mal(fraseGh(r.status, r.json))]); E.prova.site = 'mal'; return; }
+
+    var j = r.json || {};
+    out.push(ok('O repositório do site existe: ' + (j.full_name || E.site)));
+    if (j.private === true) out.push(ambar('Ele é privado: o site precisa ser público para o cliente abrir.'));
+    else out.push(ok('É público, como o site precisa ser'));
+
+    var idx = await leTexto('repos/' + E.site + '/contents/loja/index.html');
+    if (!idx.existe) idx = await leTexto('repos/' + E.site + '/contents/index.html');
+    if (idx.existe) out.push(ok('A loja está publicada (index.html no lugar)'));
+    else out.push(mal('Não achei index.html. Publique pelo Studio, em Conexões → Publicar, e teste de novo.'));
+
+    var prat = await leTexto('repos/' + E.site + '/contents/loja/prateleira.json');
+    if (!prat.existe) prat = await leTexto('repos/' + E.site + '/contents/prateleira.json');
+    if (prat.existe && prat.texto) {
+      var n = 0;
+      try {
+        var p = JSON.parse(prat.texto);
+        if (Array.isArray(p)) n = p.length;
+        else if (p && Array.isArray(p.itens)) n = p.itens.length;
+        else if (p && Array.isArray(p.pecas)) n = p.pecas.length;
+        else if (p && Array.isArray(p.produtos)) n = p.produtos.length;
+        else if (p && typeof p === 'object') n = Object.keys(p).length;
+      } catch (e) { n = -1; }
+      if (n > 0) out.push(ok('A prateleira tem ' + n + ' peça' + (n === 1 ? '' : 's') + ' à venda'));
+      else if (n === 0) out.push(ambar('A prateleira está publicada mas está vazia — a loja abre em "em manutenção" até ter peça.'));
+      else out.push(ambar('A prateleira existe, mas não abriu como lista.'));
+    } else {
+      out.push(ambar('Não achei a prateleira. Publique de novo pelo Studio.'));
+    }
+
+    E.prova.site = (idx.existe) ? 'ok' : 'mal';
+    pinta('r4', out);
+    log('site ' + E.prova.site);
+  }
+
+  /* ---------------------------------------------------------- resumo -- */
+
+  var NOMES = {
+    cofre: '1 · O cofre no GitHub',
+    central: '2 · A central no Google',
+    contas: '3 · As contas do ateliê',
+    site: '4 · A loja no ar'
+  };
+
+  function rotulo(v) {
+    if (v === 'ok') return { c: 'ok', t: 'pronto' };
+    if (v === 'mal') return { c: 'mal', t: 'pendente' };
+    if (v === 'ambar') return { c: 'ambar', t: 'conferir' };
+    return { c: 'nada', t: 'não testado' };
+  }
+
+  function montaResumo() {
+    var h = '';
+    Object.keys(NOMES).forEach(function (k) {
+      var ro = rotulo(E.prova[k]);
+      h += '<div class="resumo-linha"><span class="qn">' + esc(k === 'cofre' ? '1' : k === 'central' ? '2' : k === 'contas' ? '3' : '4') + '</span>'
+        + '<span class="tx">' + esc(NOMES[k]) + '</span>'
+        + '<span class="st ' + ro.c + '">' + esc(ro.t) + '</span></div>';
+    });
+    $('#resumo').innerHTML = h;
+
+    var faltam = Object.keys(NOMES).filter(function (k) { return E.prova[k] !== 'ok'; });
+    var c = $('#conselho');
+    if (!faltam.length) {
+      c.innerHTML = '<b>Tudo pronto.</b> O Studio e a loja podem usar o mesmo cofre e a mesma central. Se algo falhar depois, volte aqui: o passo que ficou vermelho é o culpado.';
+    } else {
+      c.innerHTML = '<b>O que ainda falta:</b> ' + esc(faltam.map(function (k) { return NOMES[k]; }).join(' · '))
+        + '. Cada passo diz o conserto na linha vermelha.';
+    }
+  }
+
+  async function tudoDeNovo() {
+    pinta('r5', [nota('Conferindo tudo de novo…')]);
+    var lista = [];
+    try {
+      await passo1();
+      lista.push('1 · cofre: ' + E.prova.cofre);
+    } catch (e) { lista.push('1 · cofre: erro (' + e.message + ')'); }
+    try {
+      await passo2();
+      lista.push('2 · central: ' + E.prova.central);
+    } catch (e2) { lista.push('2 · central: erro (' + e2.message + ')'); }
+    try {
+      await passo3();
+      lista.push('3 · contas: ' + E.prova.contas);
+    } catch (e3) { lista.push('3 · contas: erro (' + e3.message + ')'); }
+    try {
+      await passo4();
+      lista.push('4 · site: ' + E.prova.site);
+    } catch (e4) { lista.push('4 · site: erro (' + e4.message + ')'); }
+    montaResumo();
+    var okn = Object.keys(NOMES).filter(function (k) { return E.prova[k] === 'ok'; }).length;
+    pinta('r5', okn === 4 ? [ok('Os quatro passos estão verdes.')] : lista.map(function (l) {
+      return /: ok$/.test(l) ? ok(l) : ambar(l);
+    }));
+  }
+
+  function textoResumo() {
+    var l = ['Black Bird · primeira configuração · ' + new Date().toLocaleString('pt-BR')];
+    Object.keys(NOMES).forEach(function (k) {
+      var ro = rotulo(E.prova[k]);
+      l.push(NOMES[k] + ': ' + ro.t);
+    });
+    if (E.visto.carimbo) l.push('Código no ar: ' + E.visto.carimbo);
+    l.push('Repositório do cofre: ' + (E.repo || '(vazio)'));
+    l.push('Repositório do site: ' + (E.site || '(vazio)'));
+    return l.join('\n');
+  }
+
+  function copia() {
+    var t = textoResumo();
+    function reserva() {
+      var a = document.createElement('textarea');
+      a.value = t;
+      document.body.appendChild(a);
+      a.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(a);
+      pinta('r5', [ok('Resumo copiado. Cole no WhatsApp do ateliê.')]);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () {
+        pinta('r5', [ok('Resumo copiado. Cole no WhatsApp do ateliê.')]);
+      }, reserva);
+    } else reserva();
+  }
+
+  /* ------------------------------------------------------------ telas - */
+
+  function mostra(n) {
+    n = Math.max(1, Math.min(5, n | 0));
+    E.passo = n;
+    guarda();
+    for (var i = 1; i <= 5; i++) {
+      var s = $('#p' + i);
+      if (s) s.classList.toggle('aceso', i === n);
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('nav#passos button'), function (b) {
+      var k = +b.getAttribute('data-ir');
+      b.setAttribute('aria-current', k === n ? 'true' : 'false');
+      b.classList.toggle('feito', E.prova[['', 'cofre', 'central', 'contas', 'site', ''][k]] === 'ok');
+    });
+    $('#btVolta').disabled = n === 1;
+    $('#btSegue').textContent = n === 5 ? 'Voltar ao começo' : 'Próximo ›';
+    if (n === 5) montaResumo();
+    window.scrollTo(0, 0);
+  }
+
+  /* ------------------------------------------------------------ liga -- */
+
+  function liga() {
+    $('#btVer').addEventListener('click', function () {
+      var c = $('#chave');
+      c.type = c.type === 'password' ? 'text' : 'password';
+      this.textContent = c.type === 'password' ? 'Ver' : 'Esconder';
+    });
+    $('#btVerTok').addEventListener('click', function () {
+      var c = $('#tok');
+      c.type = c.type === 'password' ? 'text' : 'password';
+      this.textContent = c.type === 'password' ? 'Ver' : 'Esconder';
+    });
+
+    $('#btCofre').addEventListener('click', async function () {
+      this.disabled = true;
+      try { await passo1(); } catch (e) { pinta('r1', [mal('Parou no meio: ' + e.message)]); }
+      this.disabled = false; mostra(1);
+    });
+
+    $('#btCentral').addEventListener('click', async function () {
+      this.disabled = true;
+      try { await passo2(); } catch (e) { pinta('r2', [mal('Parou no meio: ' + e.message)]); }
+      this.disabled = false; mostra(2);
+    });
+
+    $('#btGuardaGh').addEventListener('click', async function () {
+      this.disabled = true;
+      try { await guardaChaveGoogle(); } catch (e) { pinta('r2', [mal('Parou no meio: ' + e.message)]); }
+      this.disabled = false;
+    });
+
+    $('#btContas').addEventListener('click', async function () {
+      this.disabled = true;
+      try { await passo3(); } catch (e) { pinta('r3', [mal('Parou no meio: ' + e.message)]); }
+      this.disabled = false; mostra(3);
+    });
+
+    $('#btSite').addEventListener('click', async function () {
+      this.disabled = true;
+      try { await passo4(); } catch (e) { pinta('r4', [mal('Parou no meio: ' + e.message)]); }
+      this.disabled = false; mostra(4);
+    });
+
+    $('#btPula').addEventListener('click', function () {
+      E.prova.site = 'ambar';
+      pinta('r4', [ambar('Deixamos para depois. O Studio publica em Conexões → Publicar.'), nota('Quando publicar, volte aqui e teste.')]);
+      mostra(5);
+    });
+
+    $('#btResumo').addEventListener('click', async function () {
+      this.disabled = true;
+      try { await tudoDeNovo(); } catch (e) { pinta('r5', [mal('Parou no meio: ' + e.message)]); }
+      this.disabled = false;
+    });
+
+    $('#btCopia').addEventListener('click', copia);
+
+    $('#btVolta').addEventListener('click', function () { mostra(E.passo - 1); });
+    $('#btSegue').addEventListener('click', function () {
+      if (E.passo === 5) { mostra(1); return; }
+      mostra(E.passo + 1);
+    });
+
+    $('#btLimpa').addEventListener('click', function () {
+      E.chave = ''; E.tok = '';
+      E.prova = { cofre: 'nada', central: 'nada', contas: 'nada', site: 'nada' };
+      E.visto = {};
+      $('#chave').value = ''; $('#tok').value = '';
+      ['r1', 'r2', 'r3', 'r4', 'r5'].forEach(function (id) { pinta(id, []); });
+      $('#diz').textContent = '';
+      guarda();
+      mostra(1);
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('nav#passos button'), function (b) {
+      b.addEventListener('click', function () { mostra(+b.getAttribute('data-ir')); });
+    });
+
+    ['repo', 'chave', 'tok', 'central', 'site'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('change', function () {
+        if (id === 'repo') E.repo = el.value.trim();
+        if (id === 'site') E.site = el.value.trim();
+        if (id === 'chave') E.chave = el.value.trim();
+        if (id === 'tok') E.tok = el.value.trim();
+        if (id === 'central') E.central = el.value.trim();
+        guarda();
+      });
+    });
+  }
+
+  function log(t) { diz(t); }
+
+  /* ------------------------------------------------------------ boot -- */
+
+  /* ---------------------------------------------------------- portão -- */
+
+  /* A senha da central é a mesma TOKEN do Studio. A prova é feita na própria
+     central (chavesEstado aceita a TOKEN): quem não tem a senha não entra.
+     Só a primeira configuração do zero escapa: se a central ainda não existe
+     e a página está aberta do próprio computador (file:), ela deixa seguir —
+     não há o que provar antes de a central nascer. */
+  function enderecoBom(u) {
+    return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(String(u || ''));
+  }
+
+  async function testaPortao() {
+    var s = ($('#pSenha').value || '').trim();
+    E.central = ($('#pCentral').value || '').trim();
+    $('#pSem').hidden = true;
+    if (!enderecoBom(E.central)) {
+      pinta('r0', [mal('O endereço da central precisa ser o do aplicativo, terminado em /exec.')]);
+      return;
+    }
+    if (!s) { pinta('r0', [mal('Digite a senha da central.')]); return; }
+    pinta('r0', [nota('Conferindo a senha na central…')]);
+    try {
+      var r = await centralPost({ action: 'chavesEstado', token: s });
+      if (r && r.ok) { E.tok = s; entraApp(); return; }
+      pinta('r0', [mal('A central não aceitou: ' + ((r && r.erro) || 'a senha não é a da central.'))]);
+    } catch (e) {
+      pinta('r0', [
+        mal('A central não respondeu: ' + e.message),
+        nota('Se esta é a primeira configuração e a central ainda não existe, siga sem senha — só dá para fazer isso no seu computador.')
+      ]);
+      if (String(location.protocol) === 'file:') $('#pSem').hidden = false;
+    }
+  }
+
+  function entraApp() {
+    $('#portao').hidden = true;
+    $('#app').hidden = false;
+    $('#central').value = E.central || CENTRAL_PADRAO;
+    if (E.tok) $('#tok').value = E.tok;
+    mostra(E.passo || 1);
+    diz('p495 · 23/12/2026 · dentro · ' + E.central);
+  }
+
+  carrega();
+  $('#repo').value = E.repo || '';
+  $('#site').value = E.site || '';
+  $('#chave').value = E.chave || '';
+  $('#central').value = E.central || CENTRAL_PADRAO;
+  $('#pCentral').value = E.central || CENTRAL_PADRAO;
+  liga();
+  $('#pEntra').addEventListener('click', function () { testaPortao(); });
+  $('#pVer').addEventListener('click', function () {
+    var c = $('#pSenha');
+    c.type = c.type === 'password' ? 'text' : 'password';
+    $('#pVer').textContent = c.type === 'password' ? 'Ver' : 'Esconder';
+  });
+  $('#pSenha').addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') { ev.preventDefault(); testaPortao(); }
+  });
+  $('#pSem').addEventListener('click', function () { E.tok = ''; entraApp(); });
+})();
+</script>
+</body>
+</html>
