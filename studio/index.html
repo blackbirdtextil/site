@@ -1,4 +1,7 @@
 <!DOCTYPE html>
+<!-- p493 · 23/12/2026 — a chave da central fica à vista: p493
+     (o campo não se apaga sozinho, o Ver vira Ver/Esconder, e a aba Conexões
+     pega do Google a senha certa quando a guardada aqui não confere) -->
 <!-- p492 · 23/12/2026 — a base numa viagem só, as chaves à vista: p492
      (o login não espera o GitHub, o puxão vai à central uma vez, o administrador
      vê a TOKEN e a chave do GitHub, e o Sair está no topo) -->
@@ -5510,8 +5513,19 @@ function cxCarrega() {
     CX_BUSCA = false;
     if (r && r.ok) { S.cxInfo = r; S.cxSenhaRuim = false; }
     else if (cxSenhaFrase(r, (r && (r.erro || r.error)) || '')) {
-      S.cxSenhaRuim = true;
       S.cxSenhaErro = String((r && (r.erro || r.error)) || '');
+      /* p493: antes de acusar a senha, pergunta pelo caminho do login. Se a
+         sessao de administrador abre, a senha certa e pega no Google. */
+      cxConsertaSenha().then(mudou => {
+        S.cxSenhaRuim = !mudou;
+        if (mudou) {
+          S.cxCansado = false;
+          if (S.view === 'conexoes') viewConexoes();
+          cxCarrega();
+          return;
+        }
+        if (S.view === 'conexoes') viewConexoes();
+      });
     } else { S.cxCansado = true; }
     if (S.view === 'conexoes') viewConexoes();
   }).catch(() => { CX_BUSCA = false; S.cxCansado = true; });
@@ -5551,7 +5565,7 @@ function viewConexoes() {
           ? 'O seu login já prova quem você é, então dá para criar uma senha nova sem saber a antiga: ela é sorteada aqui, guardada no Google e neste aparelho.'
           : 'Entre no Studio com a sua conta e volte aqui: é o login que prova quem pode criar a senha nova.'}
         ${S.cxSenhaErro ? '<br><span style="opacity:.75">A central respondeu: ' + esc(S.cxSenhaErro) + '</span>' : ''}</div>
-        ${centralSessao() ? '<div style="margin-top:8px"><button class="btn btn-1" data-act="cxSenhaNova">Criar uma senha da central agora</button></div>' : ''}
+        ${centralSessao() ? '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-2" data-act="cxVerChave" data-q="token">Ver a senha que o Google guarda</button><button class="btn btn-1" data-act="cxSenhaNova">Criar uma senha da central agora</button></div>' : ''}
       </div>` : '';
 
   h += `<div class="panel" style="margin-top:12px"><div class="panel-head">
@@ -5640,11 +5654,11 @@ function viewConexoes() {
         <input class="field" data-c="url" value="${esc(c.url || centralUrl())}" placeholder="https://script.google.com/macros/s/.../exec" inputmode="url" autocapitalize="none" spellcheck="false"></div>
       <div><label class="lbl">Senha da central</label>
         <div style="display:flex;gap:6px">
-          <input class="field" id="centralSenha" type="password" value="" autocomplete="off" autocapitalize="none" spellcheck="false" style="flex:1 1 auto;min-width:0" placeholder="${centralSenha() ? 'guardada neste aparelho — escreva outra para trocar' : 'a senha da central (TOKEN, no Google)'}">
+          <input class="field" id="centralSenha" type="${S.centralSenhaVer ? 'text' : 'password'}" value="${esc(centralSenha())}" autocomplete="off" autocapitalize="none" spellcheck="false" style="flex:1 1 auto;min-width:0" placeholder="${centralSenha() ? 'guardada neste aparelho' : 'a senha da central (TOKEN, no Google)'}">
           <button class="btn btn-2 btn-sm" id="centralVerBt" data-act="centralVer" style="flex:0 0 auto">Ver</button>
         </div>
         <p class="hint" style="margin:6px 0 0">${centralSenha()
-          ? 'Toque em <b style="color:inherit">Ver</b> para a senha guardada aparecer aqui; ela some de novo em 30 segundos.'
+          ? 'A senha guardada fica aqui, escondida por pontinhos. Toque em <b style="color:inherit">Ver</b> para ler inteira: ela só se esconde quando você tocar em <b style="color:inherit">Esconder</b>.'
           : 'Não sabe a senha? Toque em <b style="color:inherit">Ver</b> — a tela diz onde achar ou como criar outra.'}</p></div>
     </div>
     <p class="hint">A central é um programa que roda no Google, de graça, e nunca dorme: é o <b style="color:inherit">Code.gs</b> publicado como aplicativo da web. O endereço é o que o Google mostra ao implantar e termina em <b style="color:inherit">/exec</b>. A senha é a mesma escrita em <b style="color:inherit">TOKEN</b>, nas Propriedades do script, do lado do Google. Ela fica só neste aparelho: não vai para a loja, não entra no cofre e não sobe para o GitHub. Escreva e aperte Enter para guardar.</p>
@@ -5819,7 +5833,10 @@ function viewConexoes() {
   const cs = $('#centralSenha');
   if (cs) cs.addEventListener('change', () => {
     centralSenhaGrava(cs.value);
-    cs.value = '';
+    /* p493: o campo nao e mais esvaziado. A senha fica escrita ali (com
+       pontinhos) e o Enter so troca a que estava guardada. Campo vazio nao
+       apaga nada: para sair daquele aparelho, use o botao Sair. */
+    cs.value = centralSenha();
     S.cxInfo = null;
     toast(centralSenha() ? 'Senha da central guardada neste aparelho' : 'Senha da central apagada', 'ok');
     if (S.view === 'conexoes') { viewConexoes(); cxCarrega(); }
@@ -6130,6 +6147,14 @@ async function cxTestaTudo() {
   S.cxSenhaRuim = false;
   S.cxSenhaErro = '';
   for (const q of CX_ORDEM) { try { await cxTesta(q); } catch (e) {} }
+  /* p493: se a unica coisa errada e a senha guardada, tenta o conserto do
+     login e refaz a rodada uma vez. */
+  if (S.cxSenhaRuim && await cxConsertaSenha()) {
+    S.cx = {};
+    S.cxSenhaRuim = false;
+    S.cxSenhaErro = '';
+    for (const q of CX_ORDEM) { try { await cxTesta(q); } catch (e) {} }
+  }
   if (S.cxSenhaRuim) {
     toast('A senha da central guardada aqui não confere. O conserto está no aviso da aba Conexões.', 'warn');
     if (S.view === 'conexoes') viewConexoes();
@@ -16579,8 +16604,53 @@ async function cxVerChave(q) {
       não entra no cofre e não sobe para o GitHub.</p>
     </div>
     <div class="modal-foot"><span class="sp"></span>
+      ${qual === 'token' ? '<button class="btn btn-1" data-act="cxUsaToken">Usar neste aparelho</button>' : ''}
       <button class="btn btn-2" data-act="cxCopiaChave" data-q="${qual}">Copiar</button>
       <button class="btn btn-2" data-act="fechar">Fechar</button></div>`);
+}
+
+/* p493: a senha certa veio do Google, na janela do Ver. Guarda neste
+   aparelho, mostra e confere de novo. */
+function cxUsaToken() {
+  let valor = '';
+  try { const c = $('#cxValor'); valor = String((c && c.value) || '').trim(); } catch (e) { valor = ''; }
+  if (!valor) { toast('A central não devolveu a senha. Tente de novo.', 'warn'); return; }
+  centralSenhaGrava(valor);
+  S.centralSenhaVer = true;
+  S.cxInfo = null;
+  S.cxSenhaRuim = false;
+  S.cxSenhaErro = '';
+  S.cxCansado = false;
+  fechaModal();
+  toast('A senha certa da central ficou guardada neste aparelho.', 'ok');
+  if (S.view === 'conexoes') viewConexoes();
+  try { cxTestaTudo(); } catch (e) {}
+}
+
+/* p493: antes de acusar a senha guardada, tenta o caminho do login. A sessao
+   de administrador abre as rotas das chaves, e a central devolve a TOKEN
+   inteira: com ela, o aparelho se conserta sozinho. Sem sessao, ou com a
+   central antiga (sem chavesEstado), devolve false e a tela segue como antes. */
+async function cxConsertaSenha() {
+  try {
+    if (!centralLigada() || !centralSessao()) return false;
+    let est = null;
+    try { est = await centralPede('chavesEstado', null); } catch (e) { return false; }
+    if (!est || est.ok !== true) return false;
+    let v = null;
+    try { v = await centralPede('chavesVer', null); } catch (e) { return false; }
+    if (!v || v.ok !== true) return false;
+    const certa = String(v.token || '');
+    if (!certa) return false;
+    if (String(centralSenha() || '') === certa) return false;
+    centralSenhaGrava(certa);
+    S.cxInfo = null;
+    S.cxSenhaRuim = false;
+    S.cxSenhaErro = '';
+    S.cxCansado = false;
+    try { toast('Peguei do Google a senha certa da central e guardei neste aparelho.', 'ok'); } catch (e) {}
+    return true;
+  } catch (e) { return false; }
 }
 
 /* p492: colar a chave nova do GitHub. A central prova a chave antes de
@@ -16677,13 +16747,13 @@ function centralVer() {
   if (!campo) return;
   const guardada = String(centralSenha() || '');
   if (campo.type === 'text') {
-    if (String(campo.value || '') === guardada) campo.value = '';
+    /* p493: esconder nao apaga nada. O que esta escrito continua ali. */
     campo.type = 'password';
+    S.centralSenhaVer = false;
     if (bt) bt.textContent = 'Ver';
-    if (S.centralVerT) { clearTimeout(S.centralVerT); S.centralVerT = null; }
     return;
   }
-  if (!guardada) {
+  if (!guardada && !String(campo.value || '').trim()) {
     abreModal(cabecalhoModal('Onde está a senha da central',
       'A mesma frase escrita em TOKEN, do lado do Google') + `
       <div class="modal-body">
@@ -16698,20 +16768,10 @@ function centralVer() {
   }
   if (!String(campo.value || '').trim()) campo.value = guardada;
   campo.type = 'text';
+  S.centralSenhaVer = true;
   if (bt) bt.textContent = 'Esconder';
-  if (S.centralVerT) clearTimeout(S.centralVerT);
-  S.centralVerT = setTimeout(() => {
-    S.centralVerT = null;
-    const c = $('#centralSenha');
-    if (!c || c.type !== 'text') return;
-    if (String(c.value || '') === guardada) c.value = '';
-    c.type = 'password';
-    const b = $('#centralVerBt');
-    if (b) b.textContent = 'Ver';
-  }, 30000);
-  if (!guardada) {
-    toast('Esta senha não está guardada neste aparelho. Para achar no Google: editor do Apps Script → engrenagem Configurações do projeto → Propriedades do script → linha TOKEN. Não achou? Qualquer frase de 16 letras serve: escreva aqui e toque em Definir como senha da central.', 'warn', 15000);
-  }
+  /* p493: nada de esconder sozinho. Ela pediu que a chave fique a vista ate
+     ela mandar esconder: o relogio de 30 segundos saiu. */
 }
 
 /* p466: quando a central não responde, o navegador devolve "NetworkError
@@ -20353,6 +20413,7 @@ async function trataAct(alvo) { if (!alvo) return; const act = alvo.dataset.act;
     case 'cxChaves': await cxChavesVe(); break;
     /* p492: ver e guardar as chaves do atelie (so o administrador chega) */
     case 'cxVerChave': await cxVerChave(alvo.dataset.q); break;
+    case 'cxUsaToken': cxUsaToken(); break;
     case 'cxGhGrava': await cxGhGrava(); break;
     case 'cxCopiaChave': {
       const cv = $('#cxValor');
