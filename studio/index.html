@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- p490 · 22/12/2026 — entra na hora e lê o cofre de uma vez: p490 -->
 <!-- ============================================================
      Black Bird · STUDIO
      O painel do ateliê: pedidos, dinheiro, estoque, clientes e o
@@ -3850,6 +3851,36 @@ async function ghLeEm(repo, caminho, ramo) {
 /* o cofre: o repositório privado dos dados */
 async function ghLe(caminho) { return ghLeEm(ghRepoLimpo(), caminho, ghRamo()); }
 
+/* p490 — ler vários arquivos de uma vez, em lotes.
+   Por que existe: sem a chave do GitHub no aparelho, cada leitura é uma
+   viagem ao Google, e a central responde em 2 a 4 segundos. O puxão lia
+   dezoito coleções em fila: quase um minuto só para entrar. Aqui vão
+   seis de cada vez, e o que falhar volta como erro só dele — um arquivo
+   ausente não derruba os outros. Se o primeiro lote falhar inteiro, o erro
+   é o do primeiro: é o caso de central fora do ar, e tem de aparecer na
+   hora, sem esperar os outros lotes. */
+async function ghLeLote(caminhos, tamanho) {
+  const lista = (caminhos || []).slice();
+  const passo = Math.max(1, Number(tamanho) || 6);
+  const saida = new Array(lista.length);
+  var bons = 0;
+  for (var i = 0; i < lista.length; i += passo) {
+    const fatia = lista.slice(i, i + passo);
+    const r = await Promise.all(fatia.map(function (c) {
+      return ghLe(c).then(function (x) { return { ok: true, valor: x }; },
+        function (e) { return { ok: false, erro: e }; });
+    }));
+    for (var k = 0; k < r.length; k++) {
+      saida[i + k] = r[k];
+      if (r[k] && r[k].ok) bons++;
+    }
+    /* central fora do ar: o primeiro lote já disse tudo. Insistir nos outros
+       só faria a dona do ateliê esperar mais um minuto pela mesma notícia. */
+    if (!bons) throw saida[0].erro;
+  }
+  return saida.map(function (x) { return (x && x.ok) ? x.valor : null; });
+}
+
 /* grava um arquivo. Cria, troca, ou não faz nada quando o texto é igual. */
 async function ghGravaEm(repo, caminho, texto, msg, ramo) {
   const br = String(ramo || 'main');
@@ -4392,11 +4423,19 @@ async function ghPuxa(calado) {
     c.ghSnap = c.ghSnap || {};
     /* p326: antes exigia dados/pecas.json. Cofre que só tem config.json
        (banco recém-criado, ainda sem peça) ficava sem puxar nada. */
-    const temAlgo = await ghLe(ghArq('pecas')) || await ghLe(ghCaminhoEm(ghPasta(), 'config.json'));
+    /* p490: uma leva só, em paralelo. Antes era um arquivo por vez. */
+    const caminhosPuxa = [];
+    for (var cP = 0; cP < GH_COLECOES.length; cP++) caminhosPuxa.push(ghArq(GH_COLECOES[cP]));
+    caminhosPuxa.push(ghCaminhoEm(ghPasta(), 'config.json'));
+    const lidosPuxa = await ghLeLote(caminhosPuxa, 6);
+    const porCol = {};
+    for (var cQ = 0; cQ < GH_COLECOES.length; cQ++) porCol[GH_COLECOES[cQ]] = lidosPuxa[cQ] || null;
+    const rConfigLido = lidosPuxa[lidosPuxa.length - 1] || null;
+    const temAlgo = porCol.pecas || rConfigLido;
     if (!temAlgo) { if (!calado) toast('O cofre ainda está vazio. Envie primeiro.', 'warn'); GH_PUXANDO = false; return false; }
     for (var i = 0; i < GH_COLECOES.length; i++) {
       const col = GH_COLECOES[i];
-      const r = await ghLe(ghArq(col));
+      const r = porCol[col];
       if (!r) continue;
       var j = null;
       try { j = JSON.parse(r.texto); } catch (e) { j = null; }
@@ -4416,7 +4455,7 @@ async function ghPuxa(calado) {
       ghAcertaSnap(col, ghAssina(j.itens));
       if (ghAssina(DB[col]) !== antes) novos++;
     }
-    const rc = await ghLe(ghCaminhoEm(ghPasta(), 'config.json'));
+    const rc = rConfigLido;
     if (rc) {
       try {
         const jc = JSON.parse(rc.texto);
@@ -5685,7 +5724,9 @@ function viewConexoes() {
   if (gt) gt.addEventListener('change', () => {
     ghTokenGrava(gt.value);
     gt.value = '';
-    toast(ghTemToken() ? 'Token guardado neste aparelho' : 'Token apagado', 'ok');
+    toast(ghTemToken()
+      ? ('Token guardado neste aparelho, com ' + ghToken().length + ' letras. Ele fica guardado: na próxima vez não precisa colar de novo.')
+      : 'Token apagado', 'ok');
     ghConfere(false);
     if (S.view === 'conexoes') viewConexoes();
   });
@@ -14088,7 +14129,9 @@ function renderAjustes() {
   if (gt) gt.addEventListener('change', () => {
     ghTokenGrava(gt.value);
     gt.value = '';
-    toast(ghTemToken() ? 'Token guardado neste aparelho' : 'Token apagado', 'ok');
+    toast(ghTemToken()
+      ? ('Token guardado neste aparelho, com ' + ghToken().length + ' letras. Ele fica guardado: na próxima vez não precisa colar de novo.')
+      : 'Token apagado', 'ok');
     ghConfere(false);
   });
   const cs = $('#centralSenha');
@@ -16166,15 +16209,35 @@ function centralPede(action, payload) {
      ele responder, fica sendo o deste aparelho. Sem ninguém colar nada. */
   const padrao = String(BB_CENTRAL_URL || '').trim();
   const reserva = (padrao && padrao !== url && !urlDaCentralRuim(padrao)) ? padrao : '';
+  /* p490: com prazo. Sem ele, uma resposta que não chega deixa o botão
+     preso em "Conferindo no ateliê…" e a dona do ateliê sem saber se
+     espera ou tenta de novo. Quinze segundos é o dobro do pior caso visto
+     aqui (a central respondeu em 4,4 s). */
   const tenta = function (u) {
+    var ctl = null, relogio = 0;
+    if (typeof AbortController === 'function') {
+      ctl = new AbortController();
+      relogio = setTimeout(function () {
+        try { ctl.abort(); } catch (eCtl) {}
+      }, 15000);
+    }
+    const limpa = function () { if (relogio) { clearTimeout(relogio); relogio = 0; } };
     return fetch(u, {
       method: 'POST',
       redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(corpo)
+      body: JSON.stringify(corpo),
+      signal: ctl ? ctl.signal : undefined
     }).then(r => {
+      limpa();
       if (!r.ok) throw new Error('A central respondeu ' + r.status + '.');
       return r.text();
+    }, e0 => {
+      limpa();
+      if (e0 && e0.name === 'AbortError') {
+        throw new Error('A central não respondeu em 15 segundos.');
+      }
+      throw e0;
     }).then(txt => {
       try {
         const o = JSON.parse(txt);
@@ -16257,6 +16320,17 @@ function cxChavesHtml() {
     linha(g.chave, g.chave
       ? 'O token do GitHub está guardado do lado do Google.'
       : 'O token do GitHub não está do lado do Google. Ele nunca se perde por aqui: dá para colar outro na aba Conexões, no bloco do cofre.'),
+    /* p490: o token deste aparelho, que é o que faz a leitura sair direto
+       para o GitHub em vez de passar pela central. Sem ele tudo funciona,
+       só que cada arquivo espera a vez. */
+    linha(!!(function () { try { return ghTemToken(); } catch (e) { return false; } }()),
+      (function () {
+        try {
+          return ghTemToken()
+            ? 'Neste aparelho o token do GitHub está guardado: o cofre é lido direto do GitHub, sem passar pela central.'
+            : 'Neste aparelho não há token do GitHub. Tudo vai pela central e fica mais devagar; colar o token no bloco do cofre acelera.';
+        } catch (e) { return 'Neste aparelho não há token do GitHub.'; }
+      })()),
     g.repo ? `<div class="hint" style="margin:0 0 6px">Cofre: <b style="color:inherit">${esc(g.repo)}</b></div>` : '',
     `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
       <button class="btn btn-2 btn-sm" data-act="cxPainelNova">Definir a senha do Painel de vendas</button>
@@ -21752,9 +21826,20 @@ document.addEventListener('submit', async ev => {
        "trazer o banco de outro aparelho". */
     let v = { ok: false, erro: '', tentou: false, rede: false, velha: false, usuario: '', nome: '' };
     if (centralLigada()) {
-      if (btn) btn.textContent = 'Conferindo no ateliê…';
-      v = await atelieEntraCentral(chave, pass);
-      if (btn) btn.textContent = rotulo;
+      /* p490: o botão conta os segundos. A central leva de 2 a 5 s por
+         pergunta; sem o número, a espera parece travamento. */
+      var segEspera = 0;
+      if (btn) btn.textContent = 'Conferindo no ateliê… 0 s';
+      const contaSeg = setInterval(function () {
+        segEspera++;
+        if (btn) btn.textContent = 'Conferindo no ateliê… ' + segEspera + ' s';
+      }, 1000);
+      try {
+        v = await atelieEntraCentral(chave, pass);
+      } finally {
+        clearInterval(contaSeg);
+        if (btn) btn.textContent = rotulo;
+      }
       try {
         DB.cfg.centralRuim = v.rede ? Date.now() : 0;
         /* p476: a ultima frase de erro fica guardada. Sem ela, o portao
@@ -21875,16 +21960,17 @@ document.addEventListener('submit', async ev => {
       return;
     }
 
-    /* o servidor disse sim: traz a base e entra */
+    /* o servidor disse sim: entra na hora e traz a base atrás.
+       p490: antes a entrada esperava o banco inteiro — dezenove arquivos,
+       um por vez, com a central respondendo em 4 s cada. A dona do ateliê
+       esperava quase um minuto olhando o portão. O que ela precisa para
+       entrar é a linha dela; o resto pode chegar com a tela já aberta. */
     {
       const diz = $('#gLigaDiz');
-      if (diz) { diz.textContent = 'Entrando. Os dados do ateliê estão vindo do servidor…'; diz.className = 'gate-diz'; }
-      try { await centralLigaCofre(); } catch (e) {}
+      if (diz) { diz.textContent = 'Entrando…'; diz.className = 'gate-diz'; }
       const nomeDele = String(v.usuario || chave).toLowerCase();
-      const achado = (DB.usuarios || []).find(x => x && x.user === nomeDele) || null;
-      if (achado) {
-        u = achado;
-      } else {
+      let achado = (DB.usuarios || []).find(x => x && x.user === nomeDele) || null;
+      if (!achado) {
         /* a base nao trouxe esta linha (o puxao tropecou). Vai buscar a linha
            no banco, com os hashes, em vez de inventar um usuario sem senha —
            inventado, ele subiria e apagaria a senha de verdade. */
@@ -21898,11 +21984,20 @@ document.addEventListener('submit', async ev => {
         } catch (e) { linha = null; }
         u = linha || { user: nomeDele, nome: v.nome || nomeDele, perfil: 'admin' };
         if (linha) { DB.usuarios = DB.usuarios || []; DB.usuarios.push(linha); try { save(); } catch (e) {} }
+      } else {
+        u = achado;
       }
     }
 
     tentaAcertou(u.user);
     entra(u, (($('#gKeep') || {}).checked) !== false);
+    /* daqui para baixo a tela já está aberta: o puxão é recado, não espera */
+    try {
+      toast('Dentro. Trazendo os dados do ateliê…', 'ok');
+      centralLigaCofre().then(function () {
+        try { toast('Os dados do ateliê estão aqui.', 'ok'); } catch (e1) {}
+      }).catch(function () {});
+    } catch (e0) {}
   } catch (e) {
     dizErro('Deu um erro ao entrar: ' + (e && e.message ? e.message : 'desconhecido') + '. Recarregue a página.');
   } finally {
