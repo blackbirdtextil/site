@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Black Bird · o guia de bolso e as telas, para imprimir</title>
+<style>
+:root{
+  color-scheme:light;
+  --cloth:#F4F2EA; --cloth-2:#EAE7DA;
+  --card:#FFFEFB; --card-2:#F8F6EE;
+  --line:#DAD5C6; --line-2:#877E6C;
+  --ink:#191D25; --ink-2:#444A56; --muted:#645F56;
+  --anil:#2B4066; --anil-soft:#E6EAF2;
+  --carmim:#A62F3D; --carmim-soft:#F8E7E6;
+  --oliva:#55663A; --oliva-soft:#EDF0E2;
+  --mostarda:#965C08; --mostarda-soft:#F8EEDA;
+  --ok:#3B6349; --ok-soft:#E3EEE7;
+  --sans:"Work Sans","Segoe UI",Roboto,Arial,sans-serif;
+  --slab:"Zilla Slab",Rockwell,"Roboto Slab",Georgia,serif;
+  --mono:"IBM Plex Mono",Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--cloth-2); color:var(--ink);
+  font-family:var(--sans); font-size:12.5pt; line-height:1.5;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact;
+}
+
+/* ---------- a folha ---------- */
+.folha{
+  width:210mm; min-height:297mm; margin:10mm auto; padding:16mm 16mm 14mm;
+  background:var(--card); box-shadow:0 6px 22px rgba(27,34,51,.12);
+  display:flex; flex-direction:column;
+}
+.kicker{
+  font-family:var(--mono); font-size:7.5pt; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--muted);
+}
+.folha h1{
+  font-family:var(--slab); font-size:22pt; line-height:1.15;
+  margin:2mm 0 1mm; font-weight:600;
+}
+.folha h1 .num{
+  font-family:var(--mono); font-size:10pt; color:var(--carmim);
+  letter-spacing:.08em; display:block; margin-bottom:1.5mm;
+}
+.lead{font-size:11.5pt; color:var(--ink-2); margin:0 0 6mm; max-width:150mm}
+.lead b{color:var(--ink)}
+
+.pe{font-size:8.5pt; color:var(--muted); margin-top:auto; padding-top:6mm;
+  border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:6mm}
+.pe span:last-child{font-family:var(--mono); white-space:nowrap}
+
+/* ---------- peças de tela ---------- */
+.tela{
+  border:1px solid var(--line); border-radius:7px; overflow:hidden;
+  background:var(--card); font-size:9.5pt; line-height:1.35;
+}
+.tela + .tela{margin-top:5mm}
+.barra{
+  background:var(--card-2); border-bottom:1px solid var(--line);
+  padding:2.6mm 4mm; display:flex; align-items:center; gap:3mm; flex-wrap:wrap;
+}
+.barra .titulo{font-family:var(--slab); font-size:11pt; font-weight:600; margin-right:auto}
+.corpo{padding:4mm}
+.rodape-tela{
+  border-top:1px solid var(--line); background:var(--card-2);
+  padding:2.4mm 4mm; display:flex; gap:2.5mm; align-items:center; flex-wrap:wrap
+}
+
+.kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:3mm}
+.kpi{border:1px solid var(--line); border-radius:5px; background:var(--card-2); padding:3mm}
+.kpi .r{font-family:var(--mono); font-size:7pt; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+.kpi .v{font-family:var(--slab); font-size:15pt; line-height:1.15; margin-top:1mm}
+.kpi .s{font-size:8pt; color:var(--muted)}
+.kpi.alerta{border-color:var(--carmim); background:var(--carmim-soft)}
+.kpi.alerta .v{color:var(--carmim)}
+
+table{width:100%; border-collapse:collapse; font-size:9pt}
+th{
+  font-family:var(--mono); font-size:7pt; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--muted); text-align:left; font-weight:400;
+  border-bottom:1px solid var(--line-2); padding:2mm 2mm;
+}
+td{padding:2.2mm 2mm; border-bottom:1px solid var(--line); vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right; font-family:var(--mono)}
+.cod{font-family:var(--mono); font-size:8.5pt; letter-spacing:.02em}
+.nome{font-weight:600}
+
+.chip{
+  display:inline-block; border:1px solid var(--line-2); border-radius:99px;
+  padding:.4mm 2.4mm; font-size:8pt; background:var(--card); white-space:nowrap;
+}
+.chip.on{background:var(--anil); border-color:var(--anil); color:#fff}
+.chip.ok{background:var(--ok-soft); border-color:var(--ok); color:var(--ok)}
+.chip.ruim{background:var(--carmim-soft); border-color:var(--carmim); color:var(--carmim)}
+.chip.espera{background:var(--mostarda-soft); border-color:var(--mostarda); color:var(--mostarda)}
+
+.botao{
+  display:inline-block; border:1px solid var(--anil); border-radius:5px;
+  background:var(--anil); color:#fff; padding:1.6mm 3.4mm; font-size:9pt; font-weight:600;
+}
+.botao.claro{background:var(--card); color:var(--anil)}
+.botao.perigo{background:var(--card); border-color:var(--carmim); color:var(--carmim)}
+.campo{
+  border:1px solid var(--line-2); border-radius:5px; background:var(--card);
+  padding:1.8mm 2.6mm; font-size:9pt; color:var(--ink-2);
+}
+.campo .rot{display:block; font-family:var(--mono); font-size:6.8pt; letter-spacing:.08em;
+  text-transform:uppercase; color:var(--muted); margin-bottom:.4mm}
+.campo.vazio{color:var(--muted); font-style:italic}
+.linha-campos{display:grid; grid-template-columns:1fr 1fr; gap:3mm}
+.linha-campos.tres{grid-template-columns:1fr 1fr 1fr}
+.linha-campos.quatro{grid-template-columns:repeat(4,1fr)}
+
+.aviso{
+  border-left:3px solid var(--mostarda); background:var(--mostarda-soft);
+  padding:2.4mm 3mm; font-size:8.8pt; color:var(--ink-2); border-radius:0 5px 5px 0;
+}
+.aviso.ruim{border-color:var(--carmim); background:var(--carmim-soft)}
+.nota{font-size:8.5pt; color:var(--muted); margin-top:2.5mm}
+.nota b{color:var(--ink-2)}
+
+/* sete selos */
+.selos{display:grid; grid-template-columns:1fr 1fr; gap:3mm}
+.selo{
+  border:1px solid var(--line); border-radius:5px; padding:3mm;
+  display:flex; gap:3mm; align-items:flex-start; background:var(--card-2);
+}
+.selo .marca{
+  font-family:var(--mono); font-size:7pt; color:var(--muted);
+  border:1px solid var(--line-2); border-radius:4px; padding:.6mm 1.6mm; white-space:nowrap;
+}
+.selo .t{font-weight:600; font-size:9.5pt}
+.selo .d{font-size:8.2pt; color:var(--muted); line-height:1.35}
+
+/* etiqueta dos correios */
+.etiqueta{
+  border:2px solid #111; background:#fff; color:#111; padding:0;
+  font-family:Arial,Helvetica,sans-serif;
+}
+.etq-topo{
+  display:flex; justify-content:space-between; align-items:flex-start;
+  padding:4mm 5mm; border-bottom:2px solid #111;
+}
+.etq-topo .esq{font-size:8pt; letter-spacing:.12em}
+.etq-topo .dir{font-size:8pt; letter-spacing:.12em; text-align:right}
+.etq-rot{
+  font-size:6.5pt; letter-spacing:.16em; text-transform:uppercase;
+  border-bottom:1px solid #999; padding:2mm 5mm 1mm; color:#333;
+}
+.etq-nome{font-size:16pt; font-weight:700; line-height:1.2; padding:1.5mm 5mm 0}
+.etq-end{font-size:11.5pt; line-height:1.35; padding:0 5mm}
+.etq-cep{
+  font-family:"Courier New",monospace; font-size:17pt; font-weight:700; letter-spacing:.12em;
+  padding:2mm 5mm 3mm;
+}
+.etq-cod{
+  display:flex; align-items:center; gap:5mm; padding:3mm 5mm;
+  border-top:2px solid #111; border-bottom:2px solid #111;
+}
+.etq-cod .qr{width:26mm; height:26mm; flex:0 0 auto}
+.etq-cod .qtexto{font-family:"Courier New",monospace; font-size:10.5pt; letter-spacing:.06em}
+.etq-cod .qm{font-size:7pt; letter-spacing:.14em; text-transform:uppercase; color:#444}
+.etq-linha{
+  font-family:"Courier New",monospace; font-size:9pt; padding:2mm 5mm;
+  border-bottom:1px solid #ccc;
+}
+.etq-rem{padding:3mm 5mm; font-size:8.5pt; line-height:1.4}
+.etq-rem .r{font-size:6.5pt; letter-spacing:.16em; text-transform:uppercase; color:#333}
+
+/* folha de inventário: linhas para escrever à mão */
+.contagem td{height:9mm}
+.contagem .linha{display:block; border-bottom:1px solid #999; width:100%; height:5mm}
+
+/* margem real */
+.conta{font-size:9.5pt}
+.conta .l{display:flex; justify-content:space-between; gap:6mm; padding:1.8mm 0;
+  border-bottom:1px solid var(--line)}
+.conta .l.sub{padding-left:6mm; color:var(--ink-2); font-size:9pt}
+.conta .l.tot{border-bottom:0; border-top:2px solid var(--ink); margin-top:2mm; padding-top:2.5mm;
+  font-family:var(--slab); font-size:13pt}
+.conta .l.tot .v{color:var(--oliva)}
+.conta .v{font-family:var(--mono); white-space:nowrap}
+.conta .v.neg{color:var(--carmim)}
+
+/* capa */
+.capa{justify-content:center; text-align:left}
+.capa .selo-capa{
+  font-family:var(--mono); font-size:8pt; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--carmim); margin-bottom:8mm;
+}
+.capa h1{font-size:34pt; line-height:1.1; margin:0 0 6mm}
+.capa .sub{font-family:var(--slab); font-size:14pt; color:var(--ink-2); margin:0 0 10mm; max-width:140mm}
+.capa .lista{font-size:10pt; color:var(--ink-2); columns:2; column-gap:10mm}
+.capa .lista div{padding:1.2mm 0; border-bottom:1px dotted var(--line); break-inside:avoid}
+.capa .lista .n{font-family:var(--mono); color:var(--muted); font-size:8pt; margin-right:2mm}
+.capa .lista .pg{float:right; font-family:var(--mono); color:var(--ink-2); font-size:8.5pt; font-weight:600}
+.capa .soma-tit{display:flex; justify-content:space-between; font-size:8.5pt; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); border-bottom:1.5px solid var(--line-2); padding-bottom:1.2mm; margin:0 0 1.5mm}
+.capa .pe{margin-top:14mm}
+
+/* p500: o guia de bolso do ateliê. Ele era um arquivo separado; agora é a
+   primeira folha deste caderno, para sair tudo numa impressão só. As classes
+   começam com gb para não brigar com o desenho das telas. */
+.gb h1{font-size:19pt;line-height:1.15;margin:2mm 0 3mm}
+.gb .gb-sub{font-size:10.5pt;color:var(--ink-2);margin:0 0 4mm}
+.gb h2{font-family:var(--slab);font-size:12.5pt;line-height:1.2;margin:5mm 0 2mm;display:flex;align-items:center;gap:2.5mm}
+.gb h2 .n{flex:none;width:6.5mm;height:6.5mm;border-radius:50%;background:var(--anil-soft);color:var(--anil);border:1px solid var(--anil);display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:9pt;font-weight:700}
+.gb p,.gb li{font-size:10.5pt;line-height:1.45;margin:0 0 2mm}
+.gb b{color:var(--ink)}
+.gb .caixa{background:var(--card-2);border:1px solid var(--line);border-radius:2mm;padding:2.5mm 3mm;margin:0 0 2mm}
+.gb ul,.gb ol{margin:0;padding-left:5.5mm}
+.gb .duas{display:grid;grid-template-columns:1fr 1fr;gap:3mm}
+.gb table{width:100%;border-collapse:collapse;font-size:10pt}
+.gb td{border-bottom:1px solid var(--line);padding:1.4mm 1mm;vertical-align:top}
+.gb td:first-child{width:45%;color:var(--ink-2)}
+.gb tr:last-child td{border-bottom:0}
+.gb .perigo{background:var(--card-2);border:1.5pt solid var(--carmim);border-radius:2mm;padding:2.5mm 3mm}
+.gb .perigo b{color:var(--carmim)}
+.gb .atalho{color:var(--muted);font-size:9pt;margin-top:1mm}
+.gb kbd{font:600 8.5pt/1 var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:1mm;padding:.5mm 1.2mm;background:var(--card)}
+
+/* ---------- impressão ---------- */
+@page{ size:A4; margin:0 }
+@media print{
+  body{background:#fff}
+  .folha{
+    width:auto; min-height:0; margin:0; padding:14mm 16mm 10mm;
+    box-shadow:none; break-after:page; page-break-after:always;
+  }
+  .folha:last-child{break-after:auto; page-break-after:auto}
+  .tela, .selo, .etiqueta, .aviso, .kpi{break-inside:avoid}
+  tr, .l{break-inside:avoid}
+}
+
+/* marca no alto da capa */
+.capa-marca{display:flex; align-items:center; gap:3mm; margin-bottom:5mm}
+.capa-marca img{width:13mm; height:13mm; object-fit:contain; border-radius:2.5mm; background:#1B2233; padding:1mm}
+.capa-marca span{font-family:var(--slab); font-size:14pt; font-weight:600; letter-spacing:.06em; color:var(--ink)}
+</style>
+</head>
+<body>
+
+<!-- ======================= 0. GUIA DE BOLSO ======================= -->
+<section class="folha gb">
+  <div class="kicker">Para levar no bolso</div>
+  <h1><span class="num">00</span>O guia do ateliê, numa folha</h1>
+  <p class="gb-sub">Se perder, é esta folha: onde fica cada coisa no Studio e na Loja,
+  o que apertar e o que fazer quando algo dá errado.</p>
+
+  <h2><span class="n">1</span> Entrar no Studio</h2>
+  <div class="caixa">
+    <p>Abra o endereço da sua loja e acrescente <b>/studio/</b> no fim.</p>
+    <p>A primeira vez em cada aparelho pede o seu e-mail e a sua senha. Depois, ele
+    lembra. Aparelho novo não cria senha nova: é sempre a mesma conta.</p>
+    <p>Se pedir a <b>senha da central</b> e você não lembra: aba <b>Conexões</b> e o botão
+    <b>Criar uma senha da central agora</b>. Ele resolve sem você digitar nada.</p>
+  </div>
+
+  <h2><span class="n">2</span> O caminho de uma peça</h2>
+  <ol>
+    <li><b>Peças</b> — a ficha: tecido, tamanhos, preço de venda.</li>
+    <li><b>Quadro</b> — mude o pedido de coluna arrastando o cartão no computador, ou pelo
+    botão <b>situação</b> no celular. O passinho do meio do cartão (aguardando, cortando,
+    costurando…) anda com um toque nele.</li>
+    <li><b>Pedidos</b> — o pedido que veio da loja cai aqui sozinho.</li>
+    <li><b>Conexões</b> → <b>A loja no ar</b> → <b>Publicar o site</b>. É este botão que põe a
+    peça nova na vitrine. Sem ele, a loja continua mostrando a foto de ontem.</li>
+    <li><b>Embalar e enviar</b> — ponha o código do correio no pedido; a cliente vê o rastreio
+    em <b>Meus pedidos</b>.</li>
+  </ol>
+
+  <h2><span class="n">3</span> As abas, uma linha cada</h2>
+  <div class="duas">
+    <div class="caixa">
+      <ul>
+        <li><b>Agenda</b> — o que vence hoje e o que atrasou.</li>
+        <li><b>Peças</b> — cada peça, com tamanhos e preço.</li>
+        <li><b>Quadro</b> — o que está aguardando, em andamento e concluído.</li>
+        <li><b>Pedidos</b> — quem comprou, o que pagou, o que já saiu.</li>
+        <li><b>Clientes</b> — nome, WhatsApp e o que já comprou.</li>
+        <li><b>Estoque</b> — os tecidos e aviamentos que você tem.</li>
+      </ul>
+    </div>
+    <div class="caixa">
+      <ul>
+        <li><b>Compras</b> — notas e entradas de material.</li>
+        <li><b>Sobras e perdas</b> — o que sobra do corte.</li>
+        <li><b>Fornecedores</b> — quem vende o quê.</li>
+        <li><b>Tarefas e mural</b> — o que fazer hoje e recado para quem ajuda.</li>
+        <li><b>Dinheiro</b> — quanto entrou, quanto custou, quanto sobrou.</li>
+        <li><b>Conexões</b> — ligar e testar tudo, e <b>publicar a loja</b>.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="atalho">No alto da tela: <b>+ Novo pedido</b>, a lupa (procurar), a seta
+  (desfazer), o sino (avisos), o sol/lua (tema) e <b>Sair</b>.
+  No computador: <kbd>Ctrl</kbd> + <kbd>K</kbd> procura, <kbd>Ctrl</kbd> + <kbd>Z</kbd> desfaz.</p>
+
+  <div class="pe"><span>Black Bird · artigos têxteis · ateliê — guia de bolso, p503</span><span>página 1 de 21 · frente</span></div>
+</section>
+
+<section class="folha gb">
+  <div class="kicker">Para levar no bolso · o verso</div>
+  <h1><span class="num">00</span>O guia, continuando</h1>
+  <p class="gb-sub">A segunda metade: a compra do lado da cliente, o que fazer quando algo dá errado
+  e o que nunca sai por mensagem.</p>
+
+  <h2><span class="n">4</span> A Loja, do lado da cliente</h2>
+  <ol>
+    <li>Ela escolhe a peça e toca nela.</li>
+    <li>Escolhe o tamanho.</li>
+    <li>Toca em <b>Pôr na sacola</b> ou em <b>Comprar agora</b>.</li>
+    <li>Na sacola escreve nome, e-mail, WhatsApp, CPF e endereço.</li>
+    <li>Toca em <b>Pagar</b>: Pix na hora ou cartão na página do Mercado Pago.</li>
+    <li>Depois acompanha em <b>Meus pedidos</b>, com o CPF e os 4 últimos números do WhatsApp.
+    Não precisa senha.</li>
+  </ol>
+
+  <h2><span class="n">5</span> Quando algo dá errado</h2>
+  <table>
+    <tr><td>Pede a senha da central e você não lembra</td>
+        <td><b>Conexões</b> → <b>Criar uma senha da central agora</b>.</td></tr>
+    <tr><td>A loja não mostra a peça nova</td>
+        <td><b>Conexões</b> → <b>Publicar o site</b>.</td></tr>
+    <tr><td>A loja está fechada ou em manutenção</td>
+        <td><b>Conexões</b> → <b>Abrir a loja</b>.</td></tr>
+    <tr><td>O pagamento não confirmou</td>
+        <td><b>Pedidos</b> → abra o pedido e olhe o cartão do pagamento. Ele diz o que o
+        Mercado Pago respondeu e oferece tentar de novo.</td></tr>
+    <tr><td>A cliente não acha o pedido</td>
+        <td><b>Meus pedidos</b> → CPF e os 4 últimos números do WhatsApp dela.</td></tr>
+    <tr><td>Aparece "a central não respondeu"</td>
+        <td><b>Conexões</b> → o cartão da central mostra o motivo por escrito. Toque em
+        <b>Testar tudo</b> antes de mexer em qualquer outra coisa.</td></tr>
+    <tr><td>Esqueci a senha do Studio</td>
+        <td>Na porta do Studio, <b>Esqueci a senha</b>: chega um e-mail para trocar.</td></tr>
+  </table>
+
+  <h2><span class="n">6</span> O que nunca sai por mensagem</h2>
+  <div class="perigo">
+    <p><b>A senha do Studio, a chave do GitHub e o token do Mercado Pago não vão por WhatsApp,
+    e-mail, foto nem impresso.</b> Eles moram só dentro do Google, na aba Conexões.</p>
+    <p>O PIN é da cliente: ele não fica no seu aparelho e você não precisa dele para nada.</p>
+    <p>Se uma dessas chaves aparecer numa conversa ou numa captura de tela, troque a chave na
+    hora. Chave que saiu de casa não volta.</p>
+  </div>
+
+  <h2><span class="n">7</span> O que a loja promete à cliente</h2>
+  <p style="font-size:10pt;line-height:1.45">Defeito: ela chama você em até <b>30 dias</b>, com foto e o código do pedido, e o dinheiro
+  volta — não há troca de peça. Desistir: <b>7 dias</b> do recebimento, sem motivo, e volta tudo,
+  inclusive o frete. Pagamento: Pix na hora ou cartão em <b>até 12 vezes</b>, na página do Mercado
+  Pago; a loja nunca vê o cartão. Frete: grátis acima do valor de <b>Ajustes → Frete grátis a
+  partir de</b>. PIN: <b>6 números</b> da cliente, guardados embaralhados, nunca no aparelho dela.</p>
+
+  <div class="pe"><span>Black Bird · artigos têxteis · ateliê — guia de bolso, p503</span><span>página 2 de 21 · verso</span></div>
+</section>
+
+
+<!-- ======================= 1. CAPA ======================= -->
+<section class="folha capa">
+  <div class="capa-marca"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0AgMAAABAo+6hAAAADFBMVEUbIjLf2s5fYGKhnplxulNZAAAABHRSTlP/////bShGeQAABOxJREFUeNrtmG1sE3Ucxz937dZudGwgOMbDvEHcYDxkPuEEmRfBBHVxaFggZLKaGDHxDSYIEqL5OyUhwRd7IUqCxHNxqBjCUIiIhB0JGBAii4IhMrcig01gWthg3Wh7vrh2FHbX3ktM7vvm0rtvfv3+v/d7asGFCxcuXLhwcS9Cbr6ij7zrtWH7i367bhHDhv15U2GpY7ZcVJO/IeiUnfPxpTFe3ekh86ryYrU9snAWu3Dpl/6Bw8+rd9322MQeuzIyWF+uOlOyYPfu3trVTv0uunK01Gh06on/QrnVI2u2ZDzRbPXIRslgV6s/4pQd8DZO7gw7ZY+b5lm8sMCp7si68FClYnEeS/b2/caMqwOaw1LoOLR+oDeYUYkfAF9AeaiGzLpN10qOVs86RchhvpaHd7beMNocsndO++v7xzdPcOagfHpbdbfY+2QmtkmQeg+enN2xM2NWLTJlL+r55Tv1rQPOZJf9Xr7lVn+swpnuy59uO/YwLHEW+6Nd3T+WnV7QPvLJXVXsjwLjVvT9s/jUM1t/TatEBgWQ+4u3j/vqsJ/0ug30s4Ax+yf5/Wh5QZQMsVWA0XO39vgfeLstQ6XFzEtF/bnz3XOMXGd5Iq2cuarzk/r5mYrAvDx2+Uzrms66fSId1588QvGD78w3ai/9mdaTobgwDXz5h9I1L8Q+20y6t2OgEwbkqc+OffS+i/V/HHHST4ySI82+quOdX2/KcEwdIHfimd6/68b3WZVlamxZB/DMj49tUPR38zOw4wKgsNwXjZ5r0HLS50miNfVWjxmsjHOR9OzEKNjY9/NrCvEPrBJ6pCfHvihcIczcJdBfs8c6dkWb+aqnvDFjyNB8AkDS99goaUMAeFZ/W1FgBM3v7Ivg0a11m6GzDpShyJgNNmeHOKhas83uLs8TksjNSXAGjPE2npjhCrWtLzFmctKDDV02bBkN+HBZ//JgwfLkzZaIrYMqsH7ppL6G4zuSm0ck2yZ2HA0w3gxVRkiWwsAhm56fGGGTb6wjRySCSMsut1jH9icGVLCbIdVMMLx+PWzNPmte1mnXiemJFJt3bW3aeSnVdn5ze6w+Mm1WlWrtyagbQODMrJShKsdfv2nXTjYBZfsWpijcuExT7RzcAEjabCCApAGc3JWbpsfCFj0MRNGeEyB33ZRs2dkCeeLTKlDaFCsGpKWvdgi7Nz9BEB/0KcDxmR1oELtWTbolb9QrQwJQpprGzB1+xZaoLDlhvlYlqTHdMtu07Spp4t05L2Wlay843jXyVjmZB0lMKRHJcnYCxxv6/xX+FIcETE/PboFAijVnkx91S7+nw6SUahVwC0BusWTvh/Y7G1cWQDyY8XeDmdX9AFRnZOvWBSPfvR+P3JgvWrIjYYAq8IGkEwkzh/zREFWt2IFSgBqdJh25hcAlznN/IbJkrTsfGLVWk4paWLCE6Iv8S1ed7rPO7/52wGuEiLchCoh0AjToUexP2Y8io6I2Jo5oCK9t7XiJSaEYAlmBuDkw7CtNARQJOCFQPebviIgtOwStALSLYXUBW3YUSQ/JwAod3ci8f2e/pwA8lRrBmh3Am2w98dsHtNHtHQCIKWigNw5vMja6K6dTLLIvhOI9wq8FqCyhhKggMsOyx+QFkfAEV5OFFCxAUskiR0Wus05qceecHV6K3P+HXLhw4cKFi3sF/wF9ZXXFzN3aBgAAAABJRU5ErkJggg==" alt="Black Bird"><span>Black Bird · ateliê</span></div>
+  <div class="selo-capa">Black Bird · ateliê alternativo e tradicional</div>
+  <h1>As telas novas<br>do Studio</h1>
+  <p class="sub">Uma folha por tela, para imprimir e deixar ao lado do computador.
+  Cada página mostra o que aparece na tela e o que cada botão faz, na mesma ordem
+  do guia COMO-USAR.md. As páginas 1 e 2 são o guia de bolso, frente e verso: ele
+  também sai sozinho, no arquivo Black-Bird-Imprimir-Guia.html, para levar na bolsa.</p>
+
+  <div class="soma-tit"><span>O que tem em cada página</span><span>página</span></div>
+  <div class="lista">
+    <div><span class="n">00</span> O guia de bolso, frente e verso<span class="pg">1–2</span></div>
+    <div><span class="n">01</span> A ficha de cada peça<span class="pg">4</span></div>
+    <div><span class="n">02</span> Quem comprou e o que falta pagar<span class="pg">5</span></div>
+    <div><span class="n">03</span> A ficha da cliente<span class="pg">6</span></div>
+    <div><span class="n">04</span> O estoque, quatro números<span class="pg">7</span></div>
+    <div><span class="n">05</span> O inventário<span class="pg">8</span></div>
+    <div><span class="n">06</span> As reservas<span class="pg">9</span></div>
+    <div><span class="n">07</span> Ajustar o saldo<span class="pg">10</span></div>
+    <div><span class="n">08</span> O que sobrou do corte<span class="pg">11</span></div>
+    <div><span class="n">09</span> A compra e o de-para<span class="pg">12</span></div>
+    <div><span class="n">10</span> A margem real<span class="pg">13</span></div>
+    <div><span class="n">11</span> O DDA<span class="pg">14</span></div>
+    <div><span class="n">12</span> Quanto entrou, quanto ficou<span class="pg">15</span></div>
+    <div><span class="n">13</span> A etiqueta de envio<span class="pg">16</span></div>
+    <div><span class="n">14</span> Os sete selos<span class="pg">17</span></div>
+    <div><span class="n">15</span> O dia de hoje<span class="pg">18</span></div>
+    <div><span class="n">16</span> O quadro do ateliê<span class="pg">19</span></div>
+    <div><span class="n">17</span> Os recados do Mural<span class="pg">20</span></div>
+    <div><span class="n">18</span> Quem vende o material<span class="pg">21</span></div>
+  </div>
+
+  <div class="pe">
+    <span>Para imprimir: Ctrl+P. Escolha A4 e marque "cor de fundo".</span>
+    <span>página 3 de 21</span>
+  </div>
+</section>
+
+<!-- ======================= 2. PEÇAS ======================= -->
+<section class="folha">
+  <div class="kicker">Aba Peças</div>
+  <h1><span class="num">01</span>A ficha de cada peça</h1>
+  <p class="lead">Toda peça do ateliê mora numa <b>ficha só</b>: a foto, o tecido, o
+  molde, os materiais, as horas e o preço. É desta ficha que saem a etiqueta, a conta
+  do custo e o que a Loja mostra na vitrine.</p>
+
+  <div class="tela">
+    <div class="barra">
+      <span class="titulo">Peças</span>
+      <span class="botao">+ Nova ficha</span>
+      <span class="botao claro">PDM</span><span class="botao claro">Preços</span>
+      <span class="botao claro">Etiquetas</span>
+      <span class="nota" style="margin-left:auto">14 fichas</span>
+    </div>
+    <div class="corpo">
+      <div class="aviso">A lista sai em ordem de código. A busca acha pelo código da
+      etiqueta, pelo nome, pelo grupo, pelo tecido ou pela cor.</div>
+      <table style="margin-top:4mm">
+        <thead><tr>
+          <th>Código</th><th>Peça</th><th>Grupo</th><th class="n">Preço</th><th class="n">Estoque</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td class="cod">BB-0102</td>
+            <td><span class="nome">Jogo americano festonê</span><div class="cod" style="color:var(--muted)">algodão cru · 2 variações</div></td>
+            <td>cozinha</td>
+            <td class="n">R$ 89,00</td>
+            <td class="n">12</td>
+          </tr>
+          <tr>
+            <td class="cod">BB-0117</td>
+            <td><span class="nome">Toalha de mesa 8 lugares</span><div class="cod" style="color:var(--muted)">linho misto · 3 variações</div></td>
+            <td>mesa</td>
+            <td class="n">R$ 320,00</td>
+            <td class="n">2</td>
+          </tr>
+          <tr>
+            <td class="cod">BB-0140</td>
+            <td><span class="nome">Bolsa saco de pano</span><div class="cod" style="color:var(--muted)">chita · 1 variação</div></td>
+            <td>bolsa</td>
+            <td class="n">R$ 65,00</td>
+            <td class="n">esgotada</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="rodape-tela">
+      <span class="chip">14 peças</span><span class="chip espera">2 com estoque baixo</span>
+      <span class="chip ruim">1 esgotada</span>
+    </div>
+  </div>
+
+  <div class="tela">
+    <div class="barra">
+      <span class="titulo">Custo e preço · algodão cru</span>
+      <span class="botao">Salvar</span><span class="botao claro">Duplicar</span>
+      <span class="botao claro">Ficha em PDF</span>
+    </div>
+    <div class="corpo">
+      <table>
+        <tbody>
+          <tr><td>Material, já contando a perda do corte</td><td class="n">R$ 21,40</td></tr>
+          <tr><td>Mão de obra (0,90 h)</td><td class="n">R$ 22,50</td></tr>
+          <tr><td>Custos gerais do ateliê (12,0%)</td><td class="n">R$ 5,30</td></tr>
+          <tr><td><span class="nome">Custo da peça — o que você gasta</span></td><td class="n"><span class="nome">R$ 49,20</span></td></tr>
+          <tr><td>Preço de venda</td><td class="n">R$ 89,00</td></tr>
+          <tr><td>O que sobra por peça · margem real</td><td class="n"><span class="chip ok">R$ 39,80 · 44,7%</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="aviso" style="margin-top:5mm">O <b>código da peça nunca muda</b>: é ele
+  que está na etiqueta, na nota e no pedido da cliente. Para uma cor ou um tamanho
+  novo, use <b>Duplicar</b>: a ficha nasce com o mesmo molde e ganha um código só dela.</div>
+
+  <div class="pe"><span>Uma ficha por peça. O molde, o tecido e as horas ficam nela.</span><span>página 4 de 21</span></div>
+</section>
+
+<!-- ======================= 3. PEDIDOS ======================= -->
+<section class="folha">
+  <div class="kicker">Aba Pedidos</div>
+  <h1><span class="num">02</span>Quem comprou e o que falta pagar</h1>
+  <p class="lead">A lista mostra todos os pedidos de uma vez: a cliente, o prazo de
+  entrega, o total, quanto já entrou e quanto ainda falta. O que passou do prazo
+  aparece marcado. Pedido que ainda espera o pagamento no site não entra aqui.</p>
+
+  <div class="tela">
+    <div class="barra">
+      <span class="titulo">Pedidos</span>
+      <span class="chip on">Todos os status</span>
+      <span class="chip">Recebimento: todos</span>
+      <span class="botao claro">CSV</span><span class="botao">+ Pedido</span>
+    </div>
+    <div class="corpo">
+      <div class="aviso"><b>A receber:</b> R$ 380,00 em 2 pedidos ·
+      <b>recebido:</b> R$ 1.240,00 de R$ 1.620,00 · 3 quitados, 1 parcial,
+      1 sem pagamento.</div>
+      <div class="kpis" style="margin-top:4mm">
+        <div class="kpi alerta"><div class="r">A receber</div><div class="v">R$ 380,00</div><div class="s">em 2 pedidos</div></div>
+        <div class="kpi"><div class="r">Recebido</div><div class="v">R$ 1.240,00</div><div class="s">de R$ 1.620,00</div></div>
+        <div class="kpi"><div class="r">Quitados</div><div class="v">3</div><div class="s">pagaram tudo</div></div>
+        <div class="kpi"><div class="r">Sem pagamento</div><div class="v">1</div><div class="s">nada entrou ainda</div></div>
+      </div>
+      <table style="margin-top:4mm">
+        <thead><tr>
+          <th>Pedido</th><th>Cliente / peça</th><th>Entrega</th>
+          <th class="n">Total</th><th class="n">Falta</th><th>Pagamento</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td class="cod">P-1042</td>
+            <td><span class="nome">Maria Aparecida Souza</span><div class="cod" style="color:var(--muted)">Jogo americano · 4 un</div></td>
+            <td><span class="cod" style="color:var(--carmim)">venceu em 21/12</span></td>
+            <td class="n">R$ 180,00</td>
+            <td class="n">R$ 180,00</td>
+            <td><span class="chip ruim">a receber</span></td>
+          </tr>
+          <tr>
+            <td class="cod">P-1048</td>
+            <td><span class="nome">Dona Cida</span><div class="cod" style="color:var(--muted)">Bolsa saco · 1 un</div></td>
+            <td><span class="cod">hoje</span></td>
+            <td class="n">R$ 79,90</td>
+            <td class="n">—</td>
+            <td><span class="chip ok">recebido</span></td>
+          </tr>
+          <tr>
+            <td class="cod">P-1051</td>
+            <td><span class="nome">Bazar Santa Clara</span><div class="cod" style="color:var(--muted)">Toalha 8 lugares · 1 un</div></td>
+            <td><span class="cod">26/12</span></td>
+            <td class="n">R$ 320,00</td>
+            <td class="n">R$ 200,00</td>
+            <td><span class="chip espera">parcial</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="rodape-tela">
+      <span class="chip">5 pedidos</span><span class="chip ruim">1 atrasado</span>
+      <span class="chip espera">1 pela metade</span><span class="chip ok">3 quitados</span>
+    </div>
+  </div>
+
+  <div class="aviso" style="margin-top:5mm">Clicando na linha, o pedido abre inteiro:
+  as peças, o pagamento, a etiqueta de envio e o recado para a cliente. O filtro de
+  <b>Recebimento</b> separa quem já pagou de quem ainda deve, e é por ele que se cobra
+  sem esquecer ninguém.</div>
+
+  <div class="pe"><span>A linha toda abre o pedido. Nada se apaga: pedido cancelado fica marcado.</span><span>página 5 de 21</span></div>
+</section>
+
+<!-- ======================= 4. CLIENTES ======================= -->
+<section class="folha">
+  <div class="kicker">Aba Clientes</div>
+  <h1><span class="num">03</span>A ficha da cliente</h1>
+  <p class="lead">O número da ficha é o <b>CPF</b>. Duas clientes com o mesmo nome
+  continuam sendo duas; a mesma cliente que troca de WhatsApp continua sendo uma.</p>
+
+  <div class="tela">
+    <div class="barra">
+      <span class="titulo">Clientes</span>
+      <span class="chip on">Pessoa</span><span class="chip">Loja / atacado</span>
+      <span class="chip on">Ativas</span><span class="chip">Arquivadas</span><span class="chip">Todas</span>
+      <span class="botao claro">Aniversários</span><span class="botao claro">CSV</span><span class="botao">+ Cliente</span>
+    </div>
+    <div class="corpo">
+      <div class="kpis">
+        <div class="kpi"><div class="r">Clientes</div><div class="v">248</div><div class="s">230 já compraram</div></div>
+        <div class="kpi"><div class="r">Ticket médio</div><div class="v">R$ 184,50</div><div class="s">por pedido</div></div>
+        <div class="kpi alerta"><div class="r">A receber</div><div class="v">R$ 620,00</div><div class="s">de todos os clientes</div></div>
+        <div class="kpi"><div class="r">Vendido</div><div class="v">R$ 45.756</div><div class="s">no total</div></div>
+      </div>
+
+      <table style="margin-top:4mm">
+        <thead><tr>
+          <th>Tipo</th><th>Cliente</th><th>CPF</th>
+          <th class="n">Já comprou</th><th class="n">Falta receber</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="chip">PESSOA</span></td>
+            <td><span class="nome">Maria Aparecida Souza</span><br>
+                <span class="nota">(11) 98765-4321 · São Paulo · comprou há 12 dias</span></td>
+            <td class="cod">123.456.789-09</td>
+            <td class="n">R$ 1.284,00<br><span class="nota">7 pedido(s)</span></td>
+            <td class="n" style="color:var(--carmim)">R$ 180,00<br><span class="nota">em aberto</span></td>
+          </tr>
+          <tr>
+            <td><span class="chip">LOJA</span></td>
+            <td><span class="nome">Bazar Santa Clara</span><br>
+                <span class="nota">(11) 3333-4444 · São Paulo · comprou ontem</span></td>
+            <td class="cod">12.345.678/0001-95</td>
+            <td class="n">R$ 8.940,00<br><span class="nota">12 pedido(s)</span></td>
+            <td class="n">—<br><span class="nota">nada</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="rodape-tela">
+      <span class="chip ruim">Quem me deve · R$ 620,00</span>
+      <span class="chip espera">Quem sumiu · 2 clientes</span>
+    </div>
+  </div>
+
+  <div class="tela">
+    <div class="barra"><span class="titulo">Novo cliente</span><span class="cod">Cadastro e histórico de compra</span></div>
+    <div class="corpo">
+      <div class="linha-campos">
+        <div class="campo"><span class="rot">Nome</span>Maria Aparecida Souza</div>
+        <div class="campo"><span class="rot">Apelido</span>Cida</div>
+        <div class="campo"><span class="rot">Tipo</span>Pessoa</div>
+        <div class="campo"><span class="rot">CPF · número da ficha</span>123.456.789-09</div>
+        <div class="campo"><span class="rot">WhatsApp</span>(11) 98765-4321</div>
+        <div class="campo"><span class="rot">Cidade</span>São Paulo</div>
+      </div>
+      <p class="nota" style="margin-top:3mm">A ficha tem ainda: E-mail, Outro contato,
+      Como chegou até você, Como quer receber aviso, Dia e mês do aniversário,
+      Observação e Endereços de entrega.</p>
+      <div class="aviso ruim" style="margin-top:3mm">CPF incompleto: são 11 números, e os dígitos precisam bater.</div>
+    </div>
+    <div class="rodape-tela">
+      <span class="botao claro">Salvar e novo</span>
+      <span class="botao">Salvar cliente</span>
+      <span class="nota">CPF que já tem dono: <b>Esse CPF está no nome de Maria Aparecida Souza.</b></span>
+    </div>
+  </div>
+
+  <div class="pe"><span>A ficha nasce sozinha no primeiro pedido, e nasce sem PIN.</span><span>página 6 de 21</span></div>
+</section>
+
+<!-- ======================= 5. ESTOQUE ======================= -->
+<section class="folha">
+  <div class="kicker">Aba Estoque</div>
+  <h1><span class="num">04</span>O estoque em quatro números</h1>
+  <p class="lead">Quanto vale, o que falta comprar, o que já está preso num pedido e
+  quantos materiais são. Material reservado continua no estoque, mas sai do
+  <b>livre</b>.</p>
+
+  <div class="tela">
+    <div class="barra">
+      <span class="titulo">Estoque</span>
+      <span class="chip">Só o que falta</span><span class="chip">Grupos</span>
+      <span class="chip">Unidades</span><span class="chip">CSV</span>
+      <span class="botao claro">Inventário</span><span class="botao claro">Reservas</span>
+      <span class="botao">+ Material</span>
+    </div>
+    <div class="corpo">
+      <div class="kpis">
+        <div class="kpi"><div class="r">Quanto vale o estoque</div><div class="v">R$ 4.312</div><div class="s">pelo custo médio</div></div>
+        <div class="kpi alerta"><div class="r">Precisa comprar</div><div class="v">6</div><div class="s">no ponto de pedir</div></div>
+        <div class="kpi"><div class="r">Faltando p/ pedidos</div><div class="v">2</div><div class="s">seguros por reserva</div></div>
+        <div class="kpi"><div class="r">Materiais</div><div class="v">43</div><div class="s">cadastrados</div></div>
+      </div>
+
+      <table style="margin-top:4mm">
+        <thead><tr>
+          <th>Código</th><th>Material</th><th class="n">Saldo</th>
+          <th class="n">Reservado</th><th class="n">Livre</th><th class="n">Custo</th><th></th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td class="cod">0001.0002.0000</td><td><span class="nome">Tecido de algodão cru</span><br>
+            <span class="nota">metro · grupo Tecido</span></td>
+            <td class="n">38,5 m</td><td class="n">6,0 m</td><td class="n"><b>32,5 m</b></td>
+            <td class="n">R$ 12,40</td><td><span class="botao claro">Ajustar o saldo</span></td>
+          </tr>
+          <tr>
+            <td class="cod">0001.0003.0000</td><td><span class="nome">Linha de algodão</span><br>
+            <span class="nota">cone · grupo Aviamento</span></td>
+            <td class="n">4</td><td class="n">2</td><td class="n"><b>2</b></td>
+            <td class="n">R$ 8,90</td><td><span class="chip ruim">No ponto de pedir</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="rodape-tela">
+      <span class="chip on">O que comprar</span>
+      <span class="botao claro">Pedir no WhatsApp</span>
+      <span class="botao claro">Baixar a lista</span>
+      <span class="nota">Total da lista: <b>R$ 186,40</b></span>
+      <span class="botao">Registrar uma compra</span>
+    </div>
+  </div>
+
+  <p class="nota">O código do material é escrito <b>0000.0000.0000</b>. Ao lado ficam
+  <b>Gerar</b>, que pega o próximo código livre, e <b>Ler</b>, que lê o código que já
+  está no material.</p>
+
+  <div class="pe"><span>Reservado não é gasto: é material prometido.</span><span>página 7 de 21</span></div>
+</section>
+
+<!-- ======================= 6. INVENTÁRIO ======================= -->
+<section class="folha">
+  <div class="kicker">Aba Estoque · Inventário</div>
+  <h1><span class="num">05</span>O inventário, com a folha na mão</h1>
+  <p class="lead">Imprima a folha, conte na prateleira, escreva o número de verdade e
+  volte para a tela. <b>Salvar o inventário</b> acerta todos os saldos de uma vez e
+  anota a diferença de cada um.</p>
+
+  <div class="tela">
+    <div class="barra">
+      <span class="titulo">Inventário</span>
+      <span class="chip">43 materiais</span>
+      <span class="botao claro">Imprimir a folha</span>
+      <span class="botao">Salvar o inventário</span>
+    </div>
+    <div class="corpo">
+      <table class="contagem">
+        <thead><tr><th>Código</th><th>Material</th><th class="n">No sistema</th><th style="width:38mm">Contei</th><th class="n">Diferença</th></tr></thead>
+        <tbody>
+          <tr><td class="cod">0001.0002.0000</td><td>Tecido de algodão cru</td><td class="n">38,5 m</td><td><span class="linha"></span></td><td class="n">—</td></tr>
+          <tr><td class="cod">0001.0003.0000</td><td>Linha de algodão</td><td class="n">4</td><td><span class="linha"></span></td><td class="n">—</td></tr>
+          <tr><td class="cod">0001.0007.0000</td><td>Fita de cetim 1 cm</td><td class="n">12 m</td><td><span class="linha"></span></td><td class="n">—</td></tr>
+          <tr><td class="cod">0002.0001.0000</td><td>Botão de madeira</td><td class="n">60</td><td><span class="linha"></span></td><td class="n">—</td></tr>
+          <tr><td class="cod">0002.0004.0000</td><td>Etiqueta de tecido</td><td class="n">150</td><td><span class="linha"></span></td><td class="n">—</td></tr>
+          <tr><td class="cod">0003.0001.0000</td><td>Papel de seda</td><td class="n">80</td><td><span class="linha"></span></td><td class="n">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="rodape-tela">
+      <span class="nota">Cada diferença fica guardada com a data e o motivo <b>Inventário</b>.</span>
+    </div>
+  </div>
+
+  <div class="aviso" style="margin-top:5mm">O inventário não apaga histórico: ele conta
+  de novo e anota. O saldo de antes continua lá, no caderno de mudanças do material.</div>
+
+  <div class="pe"><span>Conte primeiro, escreva no papel, digite depois.</span><span>página 8 de 21</span></div>
+</section>
+
+<!-- ======================= 7. RESERVAS ======================= -->
+<section class="folha">
+  <div class="kicker">Aba Estoque · Reservas</div>
+  <h1><span class="num">06</span>As reservas</h1>
+  <p class="lead">Reservar é segurar material para um pedido que ainda vai sair. O
+  material continua contado no estoque e sai do número <b>livre</b> até a reserva
+  ser liberada.</p>
+
+  <div class="tela">
+    <div class="barra">
+      <span class="titulo">Reservas</span>
+      <span class="cod">O material separado para pedidos e peças</span>
+      <span class="botao claro">Fechar</span>
+    </div>
+    <div class="corpo">
+      <table>
+        <thead><tr>
+          <th>Código</th><th>Material</th><th class="n">Reservado</th>
+          <th>Para</th><th></th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td class="cod">0001.0002.0000</td>
+            <td>Tecido de algodão cru</td>
+            <td class="n">6,0 m<br><span class="nota">reservado</span></td>
+            <td>Pedido 1042 · Maria Aparecida<br><span class="nota">desde 08/12</span></td>
+            <td><span class="botao claro">✕</span></td>
+          </tr>
+          <tr>
+            <td class="cod">0001.0007.0000</td>
+            <td>Linha de algodão</td>
+            <td class="n">2 un<br><span class="nota">reservado</span></td>
+            <td>Pedido 1043 · Bazar Santa Clara<br><span class="nota">desde 09/12</span></td>
+            <td><span class="botao claro">✕</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="rodape-tela">
+      <span class="nota">O <b>✕</b> libera a reserva e guarda a data. O material volta a ficar livre.</span>
+    </div>
+  </div>
+
+  <p class="nota"><b>Quando usar:</b> quando a peça já foi vendida mas o tecido ainda está
+  na prateleira. Assim você não usa aquele tecido em outra peça sem perceber.
+  A reserva nasce na ficha do material, na aba Estoque, no campo
+  <b>Reservar para um pedido</b> — não há um botão solto para criá-la.</p>
+
+  <div class="pe"><span>Reservar não tira da prateleira.</span><span>página 9 de 21</span></div>
+</section>
+
+<!-- ======================= 8. AJUSTAR O SALDO ======================= -->
+<section class="folha">
+  <div class="kicker">Ficha do material</div>
+  <h1><span class="num">07</span>Ajustar o saldo</h1>
+  <p class="lead">Use quando a prateleira não bate com o sistema. Você diz quanto há de
+  verdade e por quê; o ajuste fica registrado com a data e o saldo passa a ser esse.</p>
+
+  <div class="tela">
+    <div class="barra">
+      <span class="titulo">Tecido de algodão cru</span>
+      <span class="cod">0001.0002.0000</span>
+      <span class="chip">metro</span>
+    </div>
+    <div class="corpo">
+      <div class="linha-campos tres">
+        <div class="campo"><span class="rot">Saldo hoje</span>38,5 m</div>
+        <div class="campo"><span class="rot">Contei na prateleira</span>35,0 m</div>
+        <div class="campo"><span class="rot">Diferença</span><span style="color:var(--carmim)">−3,5 m</span></div>
+      </div>
+      <div class="linha-campos" style="margin-top:3mm">
+        <div class="campo"><span class="rot">Motivo</span>Perda no corte</div>
+        <div class="campo"><span class="rot">Data</span>12/12/2026</div>
+      </div>
+      <div class="aviso" style="margin-top:3mm">O ajuste não apaga histórico. Ele conta de
+      novo e anota o motivo, com a data de hoje.</div>
+    </div>
+    <div class="rodape-tela">
+      <span class="botao">Ajustar o saldo</span>
+      <span class="botao claro">Cancelar</span>
+    </div>
+  </div>
+
+  <p class="nota">O motivo é o que dá sentido ao número depois. <b>Perda no corte</b>,
+  <b>Inventário</b> e <b>Compra não lançada</b> são os mais comuns.</p>
+
+  <div class="pe"><span>Um ajuste bom conta a história do número.</span><span>página 10 de 21</span></div>
+</section>
+
+<!-- ======================= 9. SOBRAS ======================= -->
+<section class="folha">
+  <div class="kicker">Aba Sobras</div>
+  <h1><span class="num">08</span>O que sobrou do corte</h1>
+  <p class="lead">Cada retalho guardado tem data, tecido, cor, motivo e o lugar onde
+  está. O Studio diz em qual peça ele ainda cabe. O que foi para o lixo vira
+  <b>perda em reais</b>, para a conta do mês não mentir.</p>
+
+  <div class="tela">
+    <div class="barra">
+      <span class="titulo">Sobras de tecido</span>
+      <span class="nota" style="margin-left:auto">12 retalhos · 18,6 m guardados</span>
+    </div>
+    <div class="corpo">
+      <div class="kpis">
+        <div class="kpi"><div class="r">Comprado</div><div class="v">86,4 m</div><div class="s">de tecido, nas compras</div></div>
+        <div class="kpi"><div class="r">Na prateleira</div><div class="v">41,2 m</div><div class="s">somando o estoque</div></div>
+        <div class="kpi"><div class="r">Em retalho</div><div class="v">18,6 m</div><div class="s">12 sobras guardadas</div></div>
+        <div class="kpi"><div class="r">Virou peça e perda</div><div class="v">26,6 m</div><div class="s">o que já foi usado</div></div>
+      </div>
+      <table style="margin-top:4mm">
+        <thead><tr>
+          <th>Dia</th><th>Tecido</th><th>Por que sobrou</th><th>Onde está</th>
+          <th class="n">Metros</th><th>Cabe em</th>
+        </tr></thead>
+        <tbody>
+          <tr class="l">
+            <td class="cod">20/12</td>
+            <td><span class="nome">Linho misto</span><div class="cod" style="color:var(--muted)">BB-LN04 · cru</div></td>
+            <td>fim de peça</td>
+            <td>gaveta 2</td>
+            <td class="n">1,80</td>
+            <td><span class="chip ok">jogo americano</span></td>
+          </tr>
+          <tr class="l">
+            <td class="cod">18/12</td>
+            <td><span class="nome">Chita</span><div class="cod" style="color:var(--muted)">BB-CT07 · florida</div></td>
+            <td>erro de corte</td>
+            <td>caixa azul</td>
+            <td class="n">0,90</td>
+            <td><span class="chip espera">bolsa saco</span></td>
+          </tr>
+          <tr class="l">
+            <td class="cod">12/12</td>
+            <td><span class="nome">Algodão cru</span><div class="cod" style="color:var(--muted)">BB-AL01 · sem cor</div></td>
+            <td>defeito</td>
+            <td>caixa azul</td>
+            <td class="n">0,60</td>
+            <td><span class="chip">nada por ora</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="rodape-tela">
+      <span class="chip">fim de peça</span><span class="chip espera">defeito</span>
+      <span class="chip">erro de corte</span><span class="chip">sobra pequena</span>
+    </div>
+  </div>
+
+  <div class="tela">
+    <div class="barra">
+      <span class="titulo">Perda em reais</span>
+      <span class="nota" style="margin-left:auto">R$ 74,00 neste mês · R$ 412,00 neste ano</span>
+    </div>
+    <div class="corpo">
+      <table>
+        <tbody>
+          <tr><td>Defeito · 4 sobras</td><td class="n">R$ 38,00</td></tr>
+          <tr><td>Erro de corte · 2 sobras</td><td class="n">R$ 21,00</td></tr>
+          <tr><td>Sobra pequena · 3 sobras</td><td class="n">R$ 15,00</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="aviso" style="margin-top:5mm">Ao guardar a sobra, diga <b>por que</b> ela
+  sobrou. Defeito, erro de corte e sobra pequena contam como perda; fim de peça, não.
+  A sobra que acaba fica na lista com zero metro e continua contando a história dela.</div>
+
+  <div class="pe"><span>Retalho guardado é dinheiro no armário. Anote onde ele está.</span><span>página 11 de 21</span></div>
+</section>
+
+<!-- ======================= 10. COMPRAS ======================= -->
+<section class="folha">
+  <div class="kicker">Aba Compras</div>
+  <h1><span class="num">09</span>A compra e o de-para</h1>
+  <p class="lead">A nota do fornecedor entra pelo XML, no próprio navegador. Cada linha
+  da nota precisa encontrar o material dela no estoque: é o <b>de-para</b>. Se o
+  material ainda não existe, você cria na hora; se já existe, você associa.</p>
+
+  <div class="tela">
+    <div class="barra">
+      <span class="titulo">Compras</span>
+      <span class="chip on">DANFE</span><span class="chip">Recibo</span><span class="chip">Nota de serviço</span>
+      <span class="botao claro">Puxar XML da nota</span><span class="botao claro">Começar o recibo</span>
+    </div>
+    <div class="corpo">
+      <div class="kpis">
+        <div class="kpi"><div class="r">Compras neste mês</div><div class="v">R$ 2.840</div><div class="s">7 compras</div></div>
+        <div class="kpi"><div class="r">Compras registradas</div><div class="v">41</div><div class="s">no total</div></div>
+        <div class="kpi"><div class="r">Total registrado</div><div class="v">R$ 18.220</div><div class="s">desde o começo</div></div>
+        <div class="kpi"><div class="r">Falta pagar</div><div class="v">R$ 1.240</div><div class="s">nada vencido</div></div>
+      </div>
+
+      <table style="margin-top:4mm">
+        <thead><tr><th>Fornecedor</th><th>Nota</th><th class="n">Total</th><th>Chegada</th><th>Situação</th><th></th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="nome">Tecidos São Jorge</span></td>
+            <td class="cod">000123</td><td class="n">R$ 1.240,00</td>
+            <td>12/12</td>
+            <td><span class="chip espera">ainda não chegou</span><br>
+                <span class="nota">Dia previsto de chegar: 15/12</span></td>
+            <td><span class="botao claro">Chegou</span></td>
+          </tr>
+          <tr>
+            <td><span class="nome">Aviamentos Bela</span></td>
+            <td class="cod">000448</td><td class="n">R$ 386,40</td>
+            <td>09/12</td>
+            <td><span class="chip ok">já chegou</span></td>
+            <td><span class="botao claro">Juntar</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="tela">
+    <div class="barra"><span class="titulo">Conferir o de-para</span><span class="cod">Nota 000123 · Tecidos São Jorge</span></div>
+    <div class="corpo">
+      <table>
+        <thead><tr><th>Na nota</th><th class="n">Qtd</th><th class="n">Preço</th><th>No seu estoque</th></tr></thead>
+        <tbody>
+          <tr><td>ALG CRU 1,40 LARG</td><td class="n">20 m</td><td class="n">R$ 12,00</td>
+              <td><span class="chip on">0001.0002.0000 · Tecido de algodão cru</span></td></tr>
+          <tr><td>FITA CETIM 10MM</td><td class="n">30 m</td><td class="n">R$ 1,80</td>
+              <td><span class="chip">0001.0007.0000 · Fita de cetim 1 cm</span></td></tr>
+          <tr><td>ENTRETELA 30G</td><td class="n">5 m</td><td class="n">R$ 9,00</td>
+              <td><span class="botao claro">+ Material novo</span>
+                  <span class="nota">ou associar a um item já existente</span></td></tr>
+        </tbody>
+      </table>
+      <div class="linha-campos tres" style="margin-top:3mm">
+        <div class="campo"><span class="rot">Frete</span>R$ 48,00</div>
+        <div class="campo"><span class="rot">Ratear os extras</span>pelo valor · ou pela quantidade</div>
+        <div class="campo"><span class="rot">Pagamento</span>3× de R$ 429,33</div>
+      </div>
+    </div>
+    <div class="rodape-tela">
+      <span class="botao">Salvar compra · R$ 1.288,00</span>
+      <span class="nota">O frete entra no custo de cada material, rateado.</span>
+    </div>
+  </div>
+
+  <div class="pe"><span>Compra que chegou não se apaga: ela se estorna.</span><span>página 12 de 21</span></div>
+</section>
+
+<!-- ======================= 11. MARGEM REAL ======================= -->
+<section class="folha">
+  <div class="kicker">Aba Dinheiro · Fechamento</div>
+  <h1><span class="num">10</span>A margem real, por conta</h1>
+  <p class="lead">O fechamento separa a peça da casa. No fim dele aparece quanto
+  sobrou de verdade do que você vendeu — depois do tecido, do ajudante e do aluguel.</p>
+
+  <div class="tela">
+    <div class="barra"><span class="titulo">Fechamento do mês</span><span class="chip">Dezembro de 2026</span></div>
+    <div class="corpo">
+      <div class="conta">
+        <div class="l"><span>Receita das peças prontas</span><span class="v">R$ 6.480,00</span></div>
+        <div class="l sub"><span>Material das peças</span><span class="v neg">− R$ 1.240,00</span></div>
+        <div class="l sub"><span>Insumos comprados</span><span class="v neg">− R$ 386,40</span></div>
+        <div class="l sub"><span>Ajudante</span><span class="v neg">− R$ 900,00</span></div>
+        <div class="l sub"><span>Fixo · aluguel, luz, internet, contador, imposto</span><span class="v neg">− R$ 1.150,00</span></div>
+        <div class="l sub"><span>Outras despesas sem grupo</span><span class="v neg">− R$ 214,60</span></div>
+        <div class="l tot"><span>Margem real</span><span class="v">R$ 2.589,00</span></div>
+      </div>
+      <div class="aviso" style="margin-top:4mm">Sobraram <b>39,9%</b> do que você vendeu.</div>
+    </div>
+  </div>
+
+  <p class="nota">Só entra no mês o pedido que ficou <b>concluído</b> dentro do mês.
+  Pedido em aberto não é faturamento: é carteira.</p>
+
+  <div class="pe"><span>É o número que diz se o ateliê paga a si mesmo.</span><span>página 13 de 21</span></div>
+</section>
+
+<!-- ======================= 12. DDA ======================= -->
+<section class="folha">
+  <div class="kicker">Aba Dinheiro · DDA</div>
+  <h1><span class="num">11</span>O DDA · contas a pagar</h1>
+  <p class="lead">Tudo o que você ainda tem de pagar num lugar só: as parcelas das
+  compras a prazo e as despesas com vencimento. A conta atrasada fica vermelha e
+  aparece primeiro.</p>
+
+  <div class="tela">
+    <div class="barra">
+      <span class="titulo">DDA · contas a pagar</span>
+      <span class="chip on">Em aberto</span><span class="chip">Pagas</span>
+      <span class="nota">O aviso começa 5 dias antes · muda nos ajustes</span>
+    </div>
+    <div class="corpo">
+      <div class="aviso" style="margin-bottom:3mm">R$ 1.876,00 em 5 conta(s) · 1 atrasada(s) · 2 vencendo em até 5 dia(s)</div>
+      <table>
+        <thead><tr><th>Vence</th><th>O que é</th><th class="n">Valor</th><th>Situação</th><th></th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="cod">05/12</td>
+            <td><span class="nome">Aviamentos Bela</span> · parcela 2 de 3<br>
+                <span class="nota">compra 000448</span></td>
+            <td class="n">R$ 128,80</td>
+            <td><span class="chip ruim">atrasada 7 dias</span></td>
+            <td><span class="botao">Paguei</span></td>
+          </tr>
+          <tr>
+            <td class="cod">14/12</td>
+            <td><span class="nome">Aluguel do ateliê</span><br><span class="nota">despesa fixa</span></td>
+            <td class="n">R$ 900,00</td>
+            <td><span class="chip espera">vence em 2 dias</span></td>
+            <td><span class="botao">Paguei</span></td>
+          </tr>
+          <tr>
+            <td class="cod">15/12</td>
+            <td><span class="nome">Tecidos São Jorge</span> · parcela 1 de 3<br>
+                <span class="nota">compra 000123</span></td>
+            <td class="n">R$ 429,33</td>
+            <td><span class="chip espera">vence em 3 dias</span></td>
+            <td><span class="botao">Paguei</span></td>
+          </tr>
+          <tr>
+            <td class="cod">10/01</td>
+            <td><span class="nome">Contador</span><br><span class="nota">despesa fixa</span></td>
+            <td class="n">R$ 250,00</td>
+            <td><span class="chip">em dia</span></td>
+            <td><span class="botao">Paguei</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="rodape-tela">
+      <span class="nota"><b>Paguei</b> tira a conta da lista e guarda o dia do pagamento.</span>
+    </div>
+  </div>
+
+  <div class="pe"><span>Uma conta paga não some: ela muda de lista.</span><span>página 14 de 21</span></div>
+</section>
+
+<!-- ======================= 13. DINHEIRO ======================= -->
+<section class="folha">
+  <div class="kicker">Aba Dinheiro</div>
+  <h1><span class="num">12</span>Quanto entrou, quanto saiu, quanto ficou</h1>
+  <p class="lead">O Dinheiro junta a venda do período, o custo das peças e as despesas
+  do ateliê. O que sobra é o <b>lucro</b>. O período vem escolhido em cima da tela:
+  este mês, o mês passado, os últimos 30 ou 90 dias, o ano inteiro ou tudo.</p>
+
+  <div class="tela">
+    <div class="barra">
+      <span class="titulo">Dinheiro</span>
+      <span class="chip on">Este mês</span><span class="chip">Mês passado</span>
+      <span class="chip">Últimos 30 dias</span><span class="chip">Este ano</span>
+      <span class="botao claro">CSV</span>
+    </div>
+    <div class="corpo">
+      <div class="kpis">
+        <div class="kpi"><div class="r">Faturamento</div><div class="v">R$ 4.820,00</div><div class="s">23 pedidos concluídos</div></div>
+        <div class="kpi"><div class="r">Custo das peças</div><div class="v">R$ 2.170,00</div><div class="s">45,0% do faturamento</div></div>
+        <div class="kpi alerta"><div class="r">Despesas do período</div><div class="v">R$ 890,00</div><div class="s">7 lançamentos</div></div>
+        <div class="kpi"><div class="r">Lucro</div><div class="v">R$ 1.760,00</div><div class="s">margem 36,5%</div></div>
+      </div>
+      <table style="margin-top:4mm">
+        <thead><tr>
+          <th>Cliente / peça</th><th>Pedido</th><th class="n">Venda</th>
+          <th class="n">Já recebido</th><th class="n">Falta</th><th>Situação</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="nome">Maria Aparecida Souza</span><div class="cod" style="color:var(--muted)">Jogo americano · 4 un</div></td>
+            <td class="cod">21/12</td>
+            <td class="n">R$ 180,00</td>
+            <td class="n">—</td>
+            <td class="n" style="color:var(--carmim)">R$ 180,00</td>
+            <td><span class="chip ruim">não pago</span></td>
+          </tr>
+          <tr>
+            <td><span class="nome">Dona Cida</span><div class="cod" style="color:var(--muted)">Bolsa saco · 1 un</div></td>
+            <td class="cod">22/12</td>
+            <td class="n">R$ 79,90</td>
+            <td class="n">R$ 79,90</td>
+            <td class="n">—</td>
+            <td><span class="chip ok">pago</span></td>
+          </tr>
+          <tr>
+            <td><span class="nome">Bazar Santa Clara</span><div class="cod" style="color:var(--muted)">Toalha 8 lugares · 1 un</div></td>
+            <td class="cod">23/12</td>
+            <td class="n">R$ 320,00</td>
+            <td class="n">R$ 120,00</td>
+            <td class="n" style="color:var(--carmim)">R$ 200,00</td>
+            <td><span class="chip espera">pagou parte</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="rodape-tela">
+      <span class="chip">Todos · 23</span><span class="chip ruim">Não pagos · 2</span>
+      <span class="chip espera">Parciais · 1</span><span class="chip ok">Pagos · 20</span>
+    </div>
+  </div>
+
+  <div class="aviso" style="margin-top:5mm">Só entra no faturamento o pedido
+  <b>concluído</b>. O que está em andamento ainda não é venda: o dinheiro que já entrou
+  aparece em <b>Recebimento</b>, e o que ainda falta aparece em <b>A receber</b>. A
+  margem real é a do Dinheiro dividido pelo que foi vendido, não pela tabela.</div>
+
+  <div class="pe"><span>Mude o período em cima: o mês, o ano ou tudo o que já vendeu.</span><span>página 15 de 21</span></div>
+</section>
+
+<!-- ======================= 14. ETIQUETA ======================= -->
+<section class="folha">
+  <div class="kicker">Pedido · etiqueta de envio</div>
+  <h1><span class="num">13</span>A etiqueta de envio, padrão Correios</h1>
+  <p class="lead">É a etiqueta do pacote. Ela tem o destinatário, o CEP em número
+  grande, o código de rastreio com o QR e o remetente. Sem endereço ou com CEP
+  incompleto, o botão não imprime e a tela diz o que falta.</p>
+
+  <div class="tela etiqueta">
+    <div class="etq-topo">
+      <div class="esq">BLACK BIRD<br>ATELIÊ ALTERNATIVO E TRADICIONAL</div>
+      <div class="dir">ETIQUETA DE ENVIO<br>PEDIDO 1042</div>
+    </div>
+    <div class="etq-rot">Destinatário</div>
+    <div class="etq-nome">MARIA APARECIDA SOUZA</div>
+    <div class="etq-end">Rua das Acácias, 214 — casa 2<br>Jardim Primavera · São Paulo · SP</div>
+    <div class="etq-cep">CEP 04567-000</div>
+    <div class="etq-cod">
+      <svg class="qr" viewBox="0 0 29 29" shape-rendering="crispEdges" aria-hidden="true">
+        <rect width="29" height="29" fill="#fff"/>
+        <g fill="#111">
+          <rect x="0" y="0" width="7" height="7"/><rect x="1" y="1" width="5" height="5" fill="#fff"/><rect x="2" y="2" width="3" height="3"/>
+          <rect x="22" y="0" width="7" height="7"/><rect x="23" y="1" width="5" height="5" fill="#fff"/><rect x="24" y="2" width="3" height="3"/>
+          <rect x="0" y="22" width="7" height="7"/><rect x="1" y="23" width="5" height="5" fill="#fff"/><rect x="2" y="24" width="3" height="3"/>
+          <rect x="9" y="0" width="1" height="1"/><rect x="11" y="0" width="2" height="1"/><rect x="15" y="0" width="1" height="1"/><rect x="18" y="0" width="1" height="1"/>
+          <rect x="9" y="1" width="1" height="1"/><rect x="12" y="1" width="1" height="1"/><rect x="14" y="1" width="2" height="1"/><rect x="17" y="1" width="1" height="1"/>
+          <rect x="10" y="2" width="2" height="1"/><rect x="13" y="2" width="1" height="1"/><rect x="16" y="2" width="1" height="1"/><rect x="19" y="2" width="1" height="1"/>
+          <rect x="9" y="3" width="1" height="1"/><rect x="11" y="3" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="18" y="3" width="1" height="1"/>
+          <rect x="10" y="4" width="2" height="1"/><rect x="13" y="4" width="1" height="1"/><rect x="15" y="4" width="1" height="1"/><rect x="19" y="4" width="1" height="1"/>
+          <rect x="9" y="5" width="1" height="1"/><rect x="12" y="5" width="2" height="1"/><rect x="16" y="5" width="1" height="1"/><rect x="18" y="5" width="1" height="1"/>
+          <rect x="0" y="9" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="4" y="9" width="2" height="1"/><rect x="8" y="9" width="1" height="1"/><rect x="10" y="9" width="2" height="1"/><rect x="14" y="9" width="3" height="1"/><rect x="19" y="9" width="1" height="1"/><rect x="22" y="9" width="2" height="1"/><rect x="26" y="9" width="1" height="1"/>
+          <rect x="1" y="10" width="1" height="1"/><rect x="3" y="10" width="2" height="1"/><rect x="7" y="10" width="2" height="1"/><rect x="11" y="10" width="1" height="1"/><rect x="13" y="10" width="1" height="1"/><rect x="16" y="10" width="2" height="1"/><rect x="20" y="10" width="1" height="1"/><rect x="23" y="10" width="2" height="1"/><rect x="27" y="10" width="1" height="1"/>
+          <rect x="0" y="11" width="2" height="1"/><rect x="4" y="11" width="1" height="1"/><rect x="6" y="11" width="2" height="1"/><rect x="9" y="11" width="2" height="1"/><rect x="13" y="11" width="2" height="1"/><rect x="17" y="11" width="1" height="1"/><rect x="19" y="11" width="2" height="1"/><rect x="22" y="11" width="1" height="1"/><rect x="25" y="11" width="1" height="1"/>
+          <rect x="2" y="12" width="1" height="1"/><rect x="5" y="12" width="2" height="1"/><rect x="8" y="12" width="1" height="1"/><rect x="11" y="12" width="2" height="1"/><rect x="15" y="12" width="2" height="1"/><rect x="18" y="12" width="1" height="1"/><rect x="21" y="12" width="2" height="1"/><rect x="24" y="12" width="1" height="1"/><rect x="27" y="12" width="1" height="1"/>
+          <rect x="0" y="13" width="1" height="1"/><rect x="3" y="13" width="1" height="1"/><rect x="6" y="13" width="1" height="1"/><rect x="9" y="13" width="3" height="1"/><rect x="14" y="13" width="1" height="1"/><rect x="17" y="13" width="2" height="1"/><rect x="22" y="13" width="1" height="1"/><rect x="25" y="13" width="2" height="1"/>
+          <rect x="1" y="14" width="2" height="1"/><rect x="4" y="14" width="1" height="1"/><rect x="7" y="14" width="1" height="1"/><rect x="10" y="14" width="1" height="1"/><rect x="12" y="14" width="2" height="1"/><rect x="16" y="14" width="1" height="1"/><rect x="19" y="14" width="1" height="1"/><rect x="23" y="14" width="2" height="1"/><rect x="26" y="14" width="1" height="1"/>
+          <rect x="0" y="15" width="1" height="1"/><rect x="2" y="15" width="2" height="1"/><rect x="5" y="15" width="1" height="1"/><rect x="8" y="15" width="2" height="1"/><rect x="11" y="15" width="1" height="1"/><rect x="15" y="15" width="2" height="1"/><rect x="18" y="15" width="1" height="1"/><rect x="20" y="15" width="2" height="1"/><rect x="24" y="15" width="1" height="1"/><rect x="27" y="15" width="1" height="1"/>
+          <rect x="9" y="16" width="1" height="1"/><rect x="12" y="16" width="2" height="1"/><rect x="16" y="16" width="1" height="1"/><rect x="19" y="16" width="1" height="1"/><rect x="22" y="16" width="1" height="1"/><rect x="26" y="16" width="1" height="1"/>
+          <rect x="10" y="17" width="2" height="1"/><rect x="14" y="17" width="1" height="1"/><rect x="17" y="17" width="2" height="1"/><rect x="21" y="17" width="1" height="1"/><rect x="24" y="17" width="1" height="1"/>
+          <rect x="9" y="18" width="1" height="1"/><rect x="11" y="18" width="1" height="1"/><rect x="13" y="18" width="2" height="1"/><rect x="18" y="18" width="1" height="1"/><rect x="20" y="18" width="1" height="1"/><rect x="23" y="18" width="2" height="1"/><rect x="27" y="18" width="1" height="1"/>
+          <rect x="0" y="20" width="1" height="1"/><rect x="3" y="20" width="2" height="1"/><rect x="9" y="20" width="2" height="1"/><rect x="12" y="20" width="1" height="1"/><rect x="15" y="20" width="1" height="1"/><rect x="17" y="20" width="2" height="1"/><rect x="21" y="20" width="1" height="1"/><rect x="24" y="20" width="1" height="1"/><rect x="26" y="20" width="2" height="1"/>
+          <rect x="1" y="21" width="1" height="1"/><rect x="4" y="21" width="1" height="1"/><rect x="6" y="21" width="1" height="1"/><rect x="10" y="21" width="1" height="1"/><rect x="13" y="21" width="2" height="1"/><rect x="16" y="21" width="1" height="1"/><rect x="19" y="21" width="2" height="1"/><rect x="23" y="21" width="1" height="1"/><rect x="25" y="21" width="1" height="1"/>
+          <rect x="9" y="23" width="2" height="1"/><rect x="12" y="23" width="1" height="1"/><rect x="15" y="23" width="2" height="1"/><rect x="18" y="23" width="1" height="1"/><rect x="21" y="23" width="1" height="1"/><rect x="24" y="23" width="2" height="1"/>
+          <rect x="10" y="24" width="1" height="1"/><rect x="13" y="24" width="2" height="1"/><rect x="17" y="24" width="1" height="1"/><rect x="19" y="24" width="1" height="1"/><rect x="22" y="24" width="1" height="1"/><rect x="26" y="24" width="1" height="1"/>
+          <rect x="9" y="25" width="1" height="1"/><rect x="11" y="25" width="2" height="1"/><rect x="14" y="25" width="1" height="1"/><rect x="16" y="25" width="1" height="1"/><rect x="20" y="25" width="2" height="1"/><rect x="23" y="25" width="1" height="1"/><rect x="25" y="25" width="1" height="1"/>
+          <rect x="10" y="26" width="2" height="1"/><rect x="13" y="26" width="1" height="1"/><rect x="15" y="26" width="2" height="1"/><rect x="18" y="26" width="1" height="1"/><rect x="21" y="26" width="2" height="1"/><rect x="24" y="26" width="1" height="1"/><rect x="27" y="26" width="1" height="1"/>
+          <rect x="9" y="27" width="1" height="1"/><rect x="12" y="27" width="1" height="1"/><rect x="14" y="27" width="1" height="1"/><rect x="17" y="27" width="2" height="1"/><rect x="20" y="27" width="1" height="1"/><rect x="23" y="27" width="2" height="1"/>
+        </g>
+      </svg>
+      <div>
+        <div class="qm">Código de rastreio</div>
+        <div class="qtexto">AA 123 456 789 BR</div>
+      </div>
+    </div>
+    <div class="etq-linha">Peso 0,420 kg · Medidas 30x20x5 · Prazo 3 a 7 dias úteis</div>
+    <div class="etq-rem">
+      <div class="r">Remetente</div>
+      BLACK BIRD · ateliê alternativo e tradicional<br>
+      Rua das Palmeiras, 88 — Vila Mariana · São Paulo · SP · CEP 04123-000
+    </div>
+  </div>
+
+  <p class="nota"><b>— escrever à mão —</b> aparece quando a transportadora não dá número
+  pronto: você escreve o código no espaço e o resto sai impresso. Cole no pacote com
+  fita, sem cobrir o QR nem o código.</p>
+
+  <div class="pe"><span>Falta o endereço neste pedido · O CEP precisa ter 8 números.</span><span>página 16 de 21</span></div>
+</section>
+
+<!-- ======================= 15. SELOS ======================= -->
+<section class="folha">
+  <div class="kicker">A loja · a faixa na peça</div>
+  <h1><span class="num">14</span>Os sete selos, na ordem</h1>
+  <p class="lead">A faixa é o primeiro aviso que a cliente lê. Só aparece um selo por
+  peça, e a ordem abaixo é a que vale: o primeiro que der certo é o que aparece.</p>
+
+  <div class="selos">
+    <div class="selo"><span class="marca">1</span><div>
+      <div class="t">Esgotada</div>
+      <div class="d">Não tem nenhuma e não dá para fazer de novo agora.</div></div></div>
+    <div class="selo"><span class="marca">2</span><div>
+      <div class="t">Última peça</div>
+      <div class="d">Sobrou uma só, e ela já está pronta.</div></div></div>
+    <div class="selo"><span class="marca">3</span><div>
+      <div class="t">Últimas N</div>
+      <div class="d">Sobraram duas ou três. O número aparece no selo.</div></div></div>
+    <div class="selo"><span class="marca">4</span><div>
+      <div class="t">Única, sob medida</div>
+      <div class="d">Peça que existe uma só e é feita no tamanho dela.</div></div></div>
+    <div class="selo"><span class="marca">5</span><div>
+      <div class="t">Peça única</div>
+      <div class="d">Uma só no mundo. Não se repete.</div></div></div>
+    <div class="selo"><span class="marca">6</span><div>
+      <div class="t">Feita sob medida</div>
+      <div class="d">É feita depois da compra, no tamanho que ela pedir.</div></div></div>
+    <div class="selo"><span class="marca">7</span><div>
+      <div class="t">Pronta entrega</div>
+      <div class="d">Está pronta e sai hoje. É o selo mais comum.</div></div></div>
+  </div>
+
+  <div class="aviso" style="margin-top:6mm">A faixa aparece na loja em letra grande e
+  curta. Quem lê no celular precisa entender o selo sem abrir a peça.</div>
+
+  <div class="pe"><span>Um selo por peça. O primeiro que couber.</span><span>página 17 de 21</span></div>
+</section>
+<!-- ======================= 16. AGENDA ======================= -->
+<section class="folha">
+  <div class="kicker">Aba Agenda</div>
+  <h1><span class="num">15</span>O dia de hoje, em ordem</h1>
+  <p class="lead">A Agenda responde a uma pergunta só: <b>o que precisa sair daqui</b>.
+  O que passou do prazo vem primeiro, depois o que sai hoje e o que sai nesta semana.
+  Quando a cliente chama no WhatsApp perguntando, a resposta está aqui, sem procurar.</p>
+
+  <div class="tela">
+    <div class="barra">
+      <span class="titulo">Agenda</span>
+      <span class="botao">+ Pedido</span><span class="botao claro">Venda no balcão</span>
+      <span class="nota" style="margin-left:auto">hoje, 23/12/2026</span>
+    </div>
+    <div class="corpo">
+      <div class="aviso ruim">1 pedido passou do prazo. Comece por eles.</div>
+      <div class="kpis" style="margin-top:4mm">
+        <div class="kpi alerta"><div class="r">Atrasados</div><div class="v">1</div><div class="s">precisa de você agora</div></div>
+        <div class="kpi"><div class="r">Para hoje</div><div class="v">2</div><div class="s">entrega marcada para hoje</div></div>
+        <div class="kpi"><div class="r">Esta semana</div><div class="v">3</div><div class="s">próximos 7 dias</div></div>
+        <div class="kpi"><div class="r">A receber</div><div class="v">R$ 620,00</div><div class="s">3 clientes devendo</div></div>
+      </div>
+
+      <table style="margin-top:4mm">
+        <thead><tr>
+          <th>Pedido</th><th>Cliente</th><th>Prazo</th><th class="n">Falta</th><th></th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td class="cod">P-1042</td>
+            <td><span class="nome">Maria Aparecida Souza</span></td>
+            <td class="cod" style="color:var(--carmim)">venceu em 21/12</td>
+            <td class="n">R$ 180,00</td>
+            <td><span class="botao">Abrir</span></td>
+          </tr>
+          <tr>
+            <td class="cod">P-1048</td>
+            <td><span class="nome">Dona Cida</span></td>
+            <td class="cod">hoje</td>
+            <td class="n">R$ 79,90</td>
+            <td><span class="botao claro">Abrir</span></td>
+          </tr>
+          <tr>
+            <td class="cod">P-1051</td>
+            <td><span class="nome">Bazar Santa Clara</span></td>
+            <td class="cod">26/12</td>
+            <td class="n">pago</td>
+            <td><span class="botao claro">Abrir</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="rodape-tela">
+      <span class="chip ruim">1 atrasado</span>
+      <span class="chip espera">2 saem hoje</span>
+      <span class="chip">3 nesta semana</span>
+    </div>
+  </div>
+
+  <div class="aviso" style="margin-top:5mm">O prazo do pedido não é o prazo do
+  correio: é o dia em que a peça precisa estar pronta para sair. O correio conta
+  depois, e o Studio mostra os dois números separados.</div>
+
+  <div class="pe"><span>O que passou do prazo é sempre o primeiro da lista.</span><span>página 18 de 21</span></div>
+</section>
+
+<!-- ======================= 17. TAREFAS ======================= -->
+<section class="folha">
+  <div class="kicker">Aba Tarefas</div>
+  <h1><span class="num">16</span>O quadro do ateliê</h1>
+  <p class="lead">Tarefa e recado moram no mesmo quadro, em quatro colunas. O cartão
+  anda de coluna em coluna: arraste com o dedo ou toque no botão do cartão. Em cima
+  fica a agenda do dia, com o que tem hora e o que não tem.</p>
+
+  <div class="tela">
+    <div class="barra">
+      <span class="titulo">Tarefas</span>
+      <span class="nota" style="margin-left:auto">6 para fazer · 3 urgente(s) · 1 atrasada(s)</span>
+      <span class="botao">+ Tarefa</span><span class="botao claro">Modo foco</span><span class="botao claro">Marcar</span>
+    </div>
+    <div class="corpo">
+      <div class="linha-campos">
+        <div class="campo"><span class="rot">Pendentes (6) · Feitas (4) · Todas</span>as três abas da lista</div>
+        <div class="campo"><span class="rot">Procurar · Quem faz</span>a busca e a lista de gente do ateliê</div>
+      </div>
+      <div class="linha-campos" style="margin-top:4mm">
+        <div class="campo"><span class="rot">Hoje · 23/12/2026</span>9 h cortar a toalha do pedido 1048<br>
+          <span class="nota">sem hora: passar a peça da Dona Cida · comprar linha branca</span></div>
+        <div class="campo"><span class="rot">Compromisso</span>o botão do painel Hoje: marca o primeiro,
+          com hora se tiver</div>
+      </div>
+    </div>
+    <div class="rodape-tela">
+      <span class="nota">Quem faz a tarefa aparece no cartão, com o prazo e a hora.</span>
+    </div>
+  </div>
+
+  <div class="tela">
+    <div class="barra"><span class="titulo">Quadro do ateliê</span>
+      <span class="nota" style="margin-left:auto">arraste o cartão para mudar de coluna</span></div>
+    <div class="corpo">
+      <div class="linha-campos quatro" style="margin-top:1mm">
+        <div class="campo"><span class="rot">Recados · 2</span>Trocar a agulha da máquina<br>Repor o papel de seda</div>
+        <div class="campo"><span class="rot">A fazer · 2</span>Cortar a toalha 1048<br>Passar a peça da Dona Cida</div>
+        <div class="campo"><span class="rot">Fazendo · 1</span>Bordar o nome na peça</div>
+        <div class="campo"><span class="rot">Feito · 3</span>A bainha da toalha verde<br>O embrulho do pedido 1040</div>
+      </div>
+      <div class="aviso" style="margin-top:4mm"><b>Diário do ateliê:</b> uma linha por dia, se quiser.
+      Fica embaixo do quadro, com o botão <b>Guardar a linha de hoje</b>.</div>
+    </div>
+    <div class="rodape-tela">
+      <span class="nota">O cartão em <b>Feito</b> continua guardado: nada some.</span>
+    </div>
+  </div>
+
+  <div class="pe"><span>Quem faz a tarefa aparece no cartão, com o prazo e a hora.</span><span>página 19 de 21</span></div>
+</section>
+
+<!-- ======================= 18. MURAL ======================= -->
+<section class="folha">
+  <div class="kicker">Aba Mural</div>
+  <h1><span class="num">17</span>Os recados do Mural</h1>
+  <p class="lead">O Mural é o caderno de recados entre você e quem ajuda no ateliê.
+  Um cartão por assunto. Cada um anda sozinho: <b>Recado</b>, depois <b>Fazendo</b>,
+  depois <b>Resolvido</b>. Quem responde fica escrito embaixo, com o dia.</p>
+
+  <div class="tela">
+    <div class="barra">
+      <span class="titulo">Mural</span>
+      <span class="botao">+ Recado</span>
+      <span class="campo" style="margin-left:auto;max-width:46mm">Procurar no mural</span>
+    </div>
+    <div class="corpo">
+      <div class="linha-campos tres" style="margin-top:1mm">
+        <div class="campo"><span class="rot">Recado · 2</span>
+          Faltou linha branca<br><span class="cod">era · ontem</span><br><br>
+          A cliente quer a toalha para o dia 24<br><span class="cod">era · hoje, 8h</span></div>
+        <div class="campo"><span class="rot">Fazendo · 1</span>
+          Bordar o nome na peça da Maria<br><span class="cod">era · hoje, 9h</span><br><br>
+          <span class="nota">resposta: <b>comecei, fica pronta amanhã</b></span></div>
+        <div class="campo"><span class="rot">Resolvido · 1</span>
+          Trocar a agulha da máquina<br><span class="cod">era · 22/12</span><br><br>
+          <span class="nota">resposta: <b>trocada, a máquina voltou boa</b></span></div>
+      </div>
+      <div class="aviso" style="margin-top:4mm">A busca procura no recado, no nome de
+      quem escreveu e nas respostas. Serve para achar aquele combinado de duas semanas atrás.</div>
+    </div>
+    <div class="rodape-tela">
+      <span class="chip espera">2 esperando resposta</span>
+      <span class="nota">Toque no cartão para ler e responder.</span>
+    </div>
+  </div>
+
+  <div class="pe"><span>Recado não é tarefa: só vira tarefa quando alguém pega para fazer.</span><span>página 20 de 21</span></div>
+</section>
+
+<!-- ======================= 19. FORNECEDORES ======================= -->
+<section class="folha">
+  <div class="kicker">Aba Fornecedores</div>
+  <h1><span class="num">18</span>Quem vende o material</h1>
+  <p class="lead">Nome, contato e WhatsApp. A lista mostra quanto você já comprou de
+  cada um e quais materiais apontam para ele. Quando o material acabar, você sabe
+  quem chamar sem procurar na gaveta.</p>
+
+  <div class="tela">
+    <div class="barra">
+      <span class="titulo">Fornecedores</span>
+      <span class="botao">+ Fornecedor</span>
+    </div>
+    <div class="corpo">
+      <div class="kpis">
+        <div class="kpi"><div class="r">Fornecedores</div><div class="v">4</div><div class="s">cadastrados</div></div>
+        <div class="kpi"><div class="r">Comprado</div><div class="v">R$ 12.480</div><div class="s">9 compras</div></div>
+        <div class="kpi alerta"><div class="r">Sem cadastro</div><div class="v">2</div><div class="s">materiais com nome solto</div></div>
+      </div>
+
+      <table style="margin-top:4mm">
+        <thead><tr>
+          <th>Fornecedor</th><th>Contato</th><th class="n">Materiais</th><th class="n">Comprado</th><th></th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="nome">Tecelagem Santa Rita</span></td>
+            <td class="cod">(11) 98888-7777</td>
+            <td class="n">3</td><td class="n">R$ 7.200,00</td>
+            <td><span class="botao claro">WhatsApp</span></td>
+          </tr>
+          <tr>
+            <td><span class="nome">Casa da Linha</span></td>
+            <td class="cod">(11) 97777-6666</td>
+            <td class="n">2</td><td class="n">R$ 1.980,00</td>
+            <td><span class="botao claro">WhatsApp</span></td>
+          </tr>
+          <tr>
+            <td><span class="nome">Papel &amp; Fita</span></td>
+            <td class="cod">(11) 96666-5555</td>
+            <td class="n">1</td><td class="n">R$ 340,00</td>
+            <td><span class="botao claro">WhatsApp</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="rodape-tela">
+      <span class="chip espera">2 materiais sem fornecedor</span>
+      <span class="nota">O nome tem de ser <b>escrito igual</b> no material e no fornecedor.</span>
+    </div>
+  </div>
+
+  <div class="aviso" style="margin-top:5mm">A compra feita com um fornecedor novo cria o
+  cadastro sozinha, com o nome que você escreveu na nota. Depois é só completar o
+  contato e o WhatsApp.</div>
+
+  <div class="pe"><span>O material se liga ao fornecedor pelo nome escrito igual nos dois.</span><span>página 21 de 21</span></div>
+</section>
+
+</body>
+</html>

@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- p498 · 23/12/2026 — o cartão de cookies antigo saiu de vez; o #bbCookies é o único: p498 -->
 <!-- p492 · 23/12/2026 — o Sair no topo, com a conta aberta: p492 -->
 <!-- ============================================================
      Black Bird · LOJA
@@ -290,11 +291,24 @@ h1,h2,h3,h4{font-family:var(--slab);margin:0;letter-spacing:-.015em;font-variati
 .x{background:none;border:0;color:var(--mut);font-size:22px;line-height:1;cursor:pointer;padding:4px 8px;border-radius:6px}
 .x:hover{background:var(--cl2);color:var(--ink)}
 .janela-corpo{padding:16px}
-.janela-pe{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:10px;align-items:center;z-index:5}
+.janela-pe{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:10px;align-items:center;z-index:5;
+ /* p499: pé de janela quebra a linha no celular em vez de cortar o texto */
+ flex-wrap:wrap}
+.janela-pe .btn{flex:1 1 auto}
 /* p451: o pe do Mercado Pago ganhou o botao de cancelar e ficou com quatro.
    No celular eles descem para a linha de baixo em vez de sair da tela. */
 #jPagoPe{flex-wrap:wrap}
 #jPagoPe .btn{flex:1 1 auto}
+/* p499: o pé da peça tem três botões (compartilhar, sacola, comprar agora) e
+   no celular eles não cabiam numa linha só: o texto saía cortado. Agora
+   descem para a linha de baixo, como no pagamento. */
+#jProd .janela-pe{flex-wrap:wrap}
+#jProd .janela-pe .btn{flex:1 1 auto}
+/* p499: na janela da peça são três botões no pé. O preço ficava espremido
+   entre eles e quebrava em duas linhas ("R$" em cima, "79,90" embaixo), com
+   a linha das parcelas cortada. Agora o preço ocupa a linha de cima inteira,
+   sem quebrar, e os botões dividem a de baixo. */
+#jProd .janela-tot{flex:1 0 100%;white-space:nowrap}
 /* p323l: o pé da janela "Minha conta" empilha os botões. Antes eles ficavam
    lado a lado numa linha flex e o texto de um botão quebrava em duas linhas,
    deixando aquele botão mais alto que os outros. Empilhado, todos têm a mesma
@@ -488,12 +502,12 @@ textarea.campo{min-height:70px;resize:vertical}
 .ped-bloco{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px;background:var(--card2)}
 
 /* ---------- info (trocas, privacidade) ---------- */
-.info-h{font-family:var(--slab);font-size:16.5px;color:var(--ink);margin:18px 0 6px}
+.info-h{font-family:var(--slab);font-size:18.5px;color:var(--ink);margin:20px 0 7px}
 .info-h:first-child{margin-top:0}
-.info-p{font-size:16.5px;color:var(--ink2);line-height:1.7;margin:0 0 10px;white-space:pre-line}
+.info-p{font-size:18px;color:var(--ink2);line-height:1.75;margin:0 0 12px;white-space:pre-line}
 /* item 97: a caixa da versao dos termos */
 .verso{margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card2)}
-.verso .info-p{font-size:16px;margin:0 0 6px}
+.verso .info-p{font-size:17.5px;margin:0 0 8px}
 .verso .info-p:last-child{margin-bottom:0}
 
 /* ---------- meus pedidos ---------- */
@@ -501,7 +515,13 @@ textarea.campo{min-height:70px;resize:vertical}
 .ghost:hover{background:var(--ghostBg);border-color:var(--ghostLn);color:#fff}
 .ghost:active{transform:translateY(1px)}
 .ghost .rot{display:none}
-@media(min-width:600px){.ghost .rot{display:inline}}
+/* p499: com o rótulo ligado a partir de 600px, o nome da loja encolhia até
+   virar "BL…" e "Meus pedidos" quebrava em duas linhas. Agora o rótulo só
+   aparece quando há largura de sobra; no meio, ficam só os ícones (com
+   title e aria-label) e a marca respira. */
+@media(min-width:600px) and (max-width:979px){.ghost .rot{display:none}}
+@media(min-width:980px){.ghost .rot{display:inline;white-space:nowrap}}
+@media(min-width:600px){.marca{min-width:132px}}
 .meu{border:1px solid var(--line);border-radius:8px;padding:12px 13px;margin-bottom:10px;background:var(--card2)}
 .meu-cab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px;flex-wrap:wrap;color:var(--ink)}
 .meu-cab b{font-family:var(--mono);font-size:16px;color:var(--anil)}
@@ -538,42 +558,15 @@ textarea.campo{min-height:70px;resize:vertical}
 .pe-atelie{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:center}
 .pe-atelie-a{color:var(--mut);opacity:.6;font-size:15px;text-decoration:none;padding:12px 18px;min-height:44px;display:inline-flex;align-items:center;border-radius:8px;transition:opacity .18s}
 .pe-atelie-a:hover,.pe-atelie-a:focus-visible{opacity:1;text-decoration:underline}
-/* ---------- painel do ateliê ---------- */
-.adm-num{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:13px}
-.adm-num div{background:var(--anilsoft);border-radius:8px;padding:8px 6px;text-align:center}
-.adm-num b{display:block;font-family:var(--slab);font-size:19px;color:var(--anilflo);line-height:1.1}
-.adm-num span{font-size:13px;color:var(--mut);letter-spacing:0}
-.adm-topo{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:13px}
-.adm-topo button{flex:1 1 calc(33.333% - 4px);min-width:0;border:1px solid var(--line2);background:var(--card2);color:var(--ink2);border-radius:8px;padding:11px 6px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;min-height:44px}
-.adm-topo button.on{background:var(--anilBg);border-color:var(--anilBg);color:#fff;box-shadow:0 2px 0 var(--anilflo)}
-.adm-ped{border:1px solid var(--line);border-radius:9px;padding:10px 11px;margin-bottom:9px;background:var(--card2)}
-.adm-ped-cab{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
-.adm-ped-cab b{font-family:var(--mono);font-size:15px;color:var(--ink)}
-.adm-ped-cab span{font-size:14px;color:var(--mut)}
-.adm-ped-it{font-size:14px;color:var(--ink2);line-height:1.5;margin-top:5px}
-.adm-etapas{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
-.adm-etapas button{border:1px solid var(--line2);background:var(--card);color:var(--ink2);border-radius:99px;padding:7px 12px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:44px}
-.adm-etapas button.on{background:var(--anilBg);border-color:var(--anilBg);color:#fff}
-.adm-lin{display:flex;gap:6px;margin-top:7px}
-.adm-lin .campo{padding:10px 11px;font-size:16px}
-.adm-vazio{font-size:15px;color:var(--mut);padding:18px 0;text-align:center;line-height:1.5}
-#jAdm .lbl{margin:13px 0 5px}
-#jAdm .lbl:first-child{margin-top:0}
-.adm-bloco{font-family:var(--slab);font-size:16px;color:var(--anilflo);margin:16px 0 2px;padding-top:12px;border-top:1px dashed var(--line2)}
-.adm-bloco:first-child{border-top:0;padding-top:0;margin-top:0}
-.adm-num.gr b{font-size:14.5px;letter-spacing:-.01em}
-.adm-graf{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 8px 2px;margin-bottom:4px}
-.adm-graf svg{display:block;width:100%;height:auto}
-.adm-barra{margin-top:9px}
-.adm-barra-cab{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:14px;color:var(--ink2)}
-.adm-barra-cab b{font-weight:700;color:var(--ink);font-size:15px}
-.adm-barra-cab span{font-family:var(--mono);font-size:14px;color:var(--mut);white-space:nowrap}
-.adm-trilho{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:3px}
-.adm-trilho i{display:block;height:100%;background:var(--anil);border-radius:99px}
-.adm-falta{background:var(--ruimBg);border:1px solid var(--carm);border-radius:9px;padding:11px 13px;margin-bottom:12px;font-size:14px;color:var(--carmflo);line-height:1.5}
-.adm-falta b{display:block;font-size:16px;margin-bottom:3px}
-.adm-falta span{display:block}
 .link-meus{background:none;border:0;color:var(--anil);text-decoration:underline;cursor:pointer;padding:12px 2px;font-size:16.5px;font-weight:600;min-height:44px}
+/* p500: porta de ajuda. Havia página de ajuda escrita e sem botão que a
+   abrisse: a dúvida nascia e não havia para onde ir. Esta é a linha de links
+   que abre a página certa, no lugar certo: letra de 18 px e 44 px de toque. */
+.dica{background:none;border:0;color:var(--anil);cursor:pointer;font-family:inherit;font-size:18px;font-weight:600;padding:10px 2px;min-height:44px;text-decoration:underline;text-decoration-style:dotted;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.dica:hover{text-decoration-style:solid}
+.dica-lin{margin:8px 0 0;line-height:1.5}
+.dica-lin .sep{color:var(--mut);padding:0 5px}
+.dica-lin.recuo{margin:0;padding:4px 16px 0}
 
 /* ---------- depoimentos ---------- */
 .depo{border-top:1px solid var(--line);margin-top:22px;padding:20px 0 4px;background:var(--card2)}
@@ -647,33 +640,6 @@ textarea.campo{min-height:70px;resize:vertical}
   background:var(--avisoBg);border:1px solid var(--avisoLine);color:var(--avisoInk);font-size:15px;line-height:1.45;
 }
 .aviso-api b{display:block;margin-bottom:3px}
-/* ---------- aviso de biscoito ---------- */
-/* p405: virou cartao, com duas saidas: aceitar e ver o que fica guardado.
-   No computador flutua no canto; no celular ocupa a largura toda. */
-.biscoito{
-  position:fixed;left:0;right:0;bottom:0;z-index:60;
-  background:var(--card);border-top:1px solid var(--line2);
-  box-shadow:0 -8px 26px rgba(0,0,0,.12);
-  padding:16px 16px calc(18px + env(safe-area-inset-bottom));
-}
-.biscoito-in{max-width:760px;margin:0 auto}
-.biscoito-tx{margin:0;font-size:18px;line-height:1.55;color:var(--ink2)}
-.biscoito-tx b{display:block;font-size:19px;line-height:1.3;color:var(--ink);margin-bottom:5px}
-.biscoito-acoes{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:13px}
-.biscoito-ok{
-  min-height:52px;padding:0 28px;border:0;border-radius:var(--r);
-  background:var(--anil);color:#FAF5EC;font:inherit;font-size:18px;font-weight:600;cursor:pointer;
-}
-.biscoito-ok:hover{background:var(--anilflo)}
-.biscoito-ok:focus-visible,.biscoito-ver:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
-.biscoito-ver{
-  min-height:52px;padding:0 4px;border:0;background:none;color:var(--ink2);
-  font:inherit;font-size:17px;line-height:1.3;text-decoration:underline;cursor:pointer;
-}
-@media (min-width:760px){
-  .biscoito{left:auto;right:18px;bottom:18px;max-width:440px;border-radius:14px;border:1px solid var(--line)}
-}
-
 /* ---------- lista de espera ---------- */
 .espera{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 
@@ -850,18 +816,6 @@ textarea.campo{min-height:70px;resize:vertical}
 
 .espera-ok{margin-top:10px;padding:12px 14px;border:1px solid var(--okLine);background:var(--oksoft);border-radius:10px;font-size:16px;color:var(--okInk);line-height:1.5}
 .espera-ok b{display:block;font-size:17px;margin-bottom:2px}
-
-/* ---------- lista de espera no painel ---------- */
-.adm-espera{margin:10px 0 4px;border:1px solid var(--line);border-radius:10px;background:var(--card2);overflow:hidden}
-.adm-espera-t{padding:10px 13px;font-size:15px;font-weight:700;color:var(--ink);border-bottom:1px solid var(--line)}
-.adm-espera-l{max-height:260px;overflow:auto}
-.adm-espera-i{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 13px;border-top:1px solid var(--line)}
-.adm-espera-i:first-child{border-top:0}
-.adm-espera-i div{min-width:0}
-.adm-espera-i b{display:block;font-size:16px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.adm-espera-i span{display:block;font-size:15px;color:var(--mut);margin-top:1px}
-.adm-espera-i .btn{flex:0 0 auto}
-.adm-espera-b{display:flex;gap:6px;flex:0 0 auto;flex-wrap:wrap;justify-content:flex-end}
 
 /* ---------- barra do frete gratis ---------- */
 .frete-barra{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:4px 0 10px}
@@ -1391,19 +1345,6 @@ button.meu-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%
 
 <noscript><div style="padding:14px 18px;background:#7A2F2F;color:#fff;font-size:17px;line-height:1.5;text-align:center">Para comprar, o navegador precisa estar com o JavaScript ligado. Se não souber mexer nisso, fale com o ateliê pelo WhatsApp.</div></noscript>
 
-<div class="biscoito" id="biscoito" role="region"
-  aria-label="Aviso sobre o que fica guardado neste aparelho" hidden>
-  <div class="biscoito-in">
-    <p class="biscoito-tx"><b>Podemos guardar o seu carrinho?</b>
-      Para a sacola não esvaziar e a sua conta continuar aberta, guardamos algumas informações
-      neste aparelho. Não é anúncio e nada é repassado para ninguém.</p>
-    <div class="biscoito-acoes">
-      <button class="biscoito-ok" type="button" id="btnBiscoito">Aceitar</button>
-      <button class="biscoito-ver" type="button" data-info="privacidade">Ver o que guardamos</button>
-    </div>
-  </div>
-</div>
-
 <header class="topo">
   <div class="wrapx topo-in">
     <span class="marca"><img class="marca-img" id="topoLogo" src="data:image/png;base64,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" alt="" width="40" height="40"><span class="marca-tx"><b id="marcaNome">Black Bird</b><span id="marcaSub">artigos têxteis · ateliê</span></span></span>
@@ -1470,13 +1411,16 @@ button.meu-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%
   <!-- p214: a capa e a foto. O titulo e o subtitulo atrapalhavam a
        imagem e sairam daqui; os avisos de frete e prazo continuam. -->
   <section class="capa">
+    <!-- p505: a chamada grande e o texto escritos em Ajustes > Loja. -->
+    <h1 id="capaChamada" hidden></h1>
+    <p id="capaTexto" hidden></p>
     <div class="tags" id="capaTags"></div>
   </section>
 
   <div class="vitrine">
   <aside class="rail" id="rail" role="navigation" aria-label="Escolher as peças">
     <button class="rail-fecha" id="railFecha" type="button" aria-label="Fechar">&times;</button>
-    <label class="rail-busca" for="q">Buscar a peça</label>
+    <label class="rail-busca" for="q">Procurar a peça</label>
     <!-- p204: quem nao consegue escrever fala o nome da peca -->
     <div class="busca-par">
     <input id="q" type="search" placeholder="Nome ou tipo" autocomplete="off" enterkeyhint="search">
@@ -1609,11 +1553,11 @@ button.meu-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%
       <h4>Ajuda</h4>
       <button type="button" data-info="comoComprar">Como comprar</button>
       <button type="button" data-info="fita">Como medir os produtos</button>
-      <button type="button" data-info="trocas">Trocas e devolução</button>
+      <button type="button" data-info="trocas">Devolução do dinheiro</button>
       <button type="button" data-info="entrega">Entrega e prazos</button>
       <button type="button" data-info="garantia">Garantia do ateliê</button>
       <button type="button" data-info="duvidas">Dúvidas frequentes</button>
-      <button type="button" data-info="cookies">Cookies</button>
+      <button type="button" data-info="cookies">O que são cookies</button>
     </div>
     <div class="pe-col">
       <h4>Sua conta e seus dados</h4>
@@ -1627,7 +1571,7 @@ button.meu-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%
       <h4>Este ateliê</h4>
       <button type="button" id="btnOndeFica" data-info="ondeFica" hidden>Onde fica o ateliê</button>
       <button type="button" data-info="privacidade">Privacidade</button>
-      <button type="button" id="btnCookies">Cookies</button>
+      <button type="button" id="btnCookies">Aviso de cookies</button>
       <button type="button" data-info="termos">Termos de uso</button>
       <button type="button" data-novidades="1" id="btnNovidades" hidden>Novidades do ateliê</button>
       <button type="button" data-info="instalar">Instalar o app</button>
@@ -1688,6 +1632,7 @@ button.meu-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%
 
 <div class="janela" id="jConta" role="dialog" aria-modal="true" aria-labelledby="jContaTit">
   <div class="janela-top"><h3 id="jContaTit">Minha conta</h3><button class="x" data-fecha type="button" aria-label="Fechar">&times;</button></div>
+  <p class="dica-lin recuo" id="jContaDicaLin"><span id="jContaDica"></span></p>
   <div class="janela-corpo" id="jContaCorpo"></div>
   <div class="janela-pe" id="jContaPe"></div>
 </div>
@@ -1713,7 +1658,8 @@ button.meu-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%
 </div>
 
 <div class="janela larga" id="jLista" role="dialog" aria-modal="true" aria-labelledby="jListaTit">
-  <div class="janela-top"><h3 id="jListaTit">Carrinho de presente</h3><button class="x" data-fecha type="button" aria-label="Fechar">&times;</button></div>
+  <div class="janela-top"><h3 id="jListaTit">Meu enxoval</h3><button class="x" data-fecha type="button" aria-label="Fechar">&times;</button></div>
+  <p class="dica-lin recuo" id="jListaDicaLin"><span id="jListaDica"></span></p>
   <div class="janela-corpo" id="jListaCorpo"></div>
   <div class="janela-pe" id="jListaPe"></div>
 </div>
@@ -2068,7 +2014,7 @@ button.meu-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%
   'use strict';
 
   /* tira acento e o que não for ASCII imprimível — o padrão do Banco Central pede assim */
-  function semAcento(s) {
+  function semAcentoPix(s) {
     return String(s == null ? '' : s)
       .normalize('NFD').replace(/[̀-ͯ]/g, '')
       .replace(/[^\x20-\x7E]/g, '')
@@ -2106,12 +2052,12 @@ button.meu-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%
     var c = o || {};
     var chave = chaveLimpa(c.chave);
     if (!chave) return '';
-    var nome = semAcento(c.nome || 'RECEBEDOR').toUpperCase().slice(0, 25) || 'RECEBEDOR';
-    var cidade = semAcento(c.cidade || 'SAO PAULO').toUpperCase().slice(0, 15) || 'SAO PAULO';
-    var txid = semAcento(c.txid || '***').replace(/[^A-Za-z0-9]/g, '').slice(0, 25) || '***';
+    var nome = semAcentoPix(c.nome || 'RECEBEDOR').toUpperCase().slice(0, 25) || 'RECEBEDOR';
+    var cidade = semAcentoPix(c.cidade || 'SAO PAULO').toUpperCase().slice(0, 15) || 'SAO PAULO';
+    var txid = semAcentoPix(c.txid || '***').replace(/[^A-Za-z0-9]/g, '').slice(0, 25) || '***';
 
     var conta = tlv('00', 'br.gov.bcb.pix') + tlv('01', chave);
-    if (c.descricao) conta += tlv('02', semAcento(c.descricao).slice(0, 40));
+    if (c.descricao) conta += tlv('02', semAcentoPix(c.descricao).slice(0, 40));
 
     var p = '';
     p += tlv('00', '01');
@@ -2128,7 +2074,7 @@ button.meu-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%
     return p + crc16(p);
   }
 
-  global.Pix = { brcode: brcode, crc16: crc16, semAcento: semAcento };
+  global.Pix = { brcode: brcode, crc16: crc16, semAcentoPix: semAcentoPix };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -2472,7 +2418,6 @@ function bbSimResponde(action, p) {
   if (a === 'clientePinTroca') return { ok: true, zap: String(d.zap || '') };
   if (a === 'clienteSai' || a === 'descadastra' || a === 'clienteApaga') return { ok: true };
   if (a === 'espera') return { ok: true };
-  if (a === 'esperaChama') return { ok: true, esperas: [] };
   if (a === 'listaSalva') {
     var Ls = bbSimLe('bb_loja_simlistas', {});
     var cod = String(d.i || d.id || d.codigo || '');
@@ -2818,30 +2763,10 @@ function compartilhaPeca(){
   copiaPeca();
 }
 
-/* ---------- aviso de biscoito: a lei pede um "entendi" ---------- */
-/* p405: a marca de "ja respondeu" continua na mesma chave, entao quem ja
-   tinha aceitado nao ve o cartao outra vez. O que mudou foi o visual, a
-   possibilidade de reabrir pelo rodape e o atalho ?biscoito=1. */
-function biscoitoComeca(){
-  var b = $('#biscoito'); if (!b) return;
-  var vi = '';
-  try { vi = localStorage.getItem('bb_loja_biscoito') || ''; } catch(e){}
-  b.hidden = (vi === '1');
-  /* com ?biscoito=1 no endereco o aviso aparece sempre. Serve para o dono
-     conferir o cartao depois de ja ter respondido. */
-  try { if (/[?&]biscoito=1/.test(String(location.search || ''))) b.hidden = false; } catch(e2){}
-}
-function biscoitoFecha(){
-  try { localStorage.setItem('bb_loja_biscoito', '1'); } catch(e){}
-  var b = $('#biscoito'); if (b) b.hidden = true;
-}
-/* reabre o aviso sem precisar limpar o navegador; o botao fica no rodape */
-function biscoitoAbre(){
-  var b = $('#biscoito'); if (!b) return;
-  b.hidden = false;
-  var ok = $('#btnBiscoito');
-  if (ok && ok.focus) { try { ok.focus(); } catch (e) {} }
-}
+/* p497: o aviso de cookies da loja é um só — o #bbCookies, montado no fim da
+   página. O cartão antigo (p405) foi apagado no p498, junto com o CSS dele.
+   Quem já tinha respondido por ele continua respeitado: a chave
+   bb_loja_biscoito é lida pelo cartão novo e vira bb_cookies_ok. */
 
 /* ---------- sacola esquecida: um lembrete no dia seguinte ---------- */
 function lembreteComeca(){
@@ -4040,7 +3965,7 @@ function montaTopo(){
     tags.push('Frete ' + BRL(CFG.frete));
   }
   if (!(CFG.freteGratis > 0) && (CFG.freteModo === 'faixa' || CFG.freteModo === 'peso')) {
-    tags.push('Frete calculado no carrinho');
+    tags.push('O frete aparece na sacola');
   }
   if (CFG.prazo) tags.push(CFG.prazo);
   /* p451: a capa diz uma coisa so. Saiu o "Compra a qualquer hora", que
@@ -4049,6 +3974,11 @@ function montaTopo(){
   if (lojaFechadaAgora()) tags.push('Loja fechada no momento');
   if (CFG.horario) tags.push('Atendimento: ' + CFG.horario);
   if (rascunhoLigado()) tags.push('Prévia: esta loja ainda não está no ar');
+  /* p505: a chamada grande e o texto da capa. O Studio guardava os dois e a
+     loja nao mostrava nada. Vazio, o campo some sozinho. */
+  var capCh = $('#capaChamada'), capTx = $('#capaTexto');
+  if (capCh) { var tCh = String(CFG.chamada || '').trim(); capCh.textContent = tCh; capCh.hidden = !tCh; }
+  if (capTx) { var tTx = String(CFG.texto || '').trim(); capTx.textContent = tTx; capTx.hidden = !tTx; }
   $('#capaTags').innerHTML = tags.map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join('');
   var cart;
   if (temMP()) cart = 'pela página segura do Mercado Pago, em até 12 vezes, ou por Pix na hora. O número do cartão é digitado lá, nunca aqui.';
@@ -4615,9 +4545,14 @@ function desenhaProd(){
   /* p248: o tamanho saiu da descrição. Ele aparece só na escolha do
      tamanho, logo abaixo, com o nome que está registrado na peça. Aqui
      fica só o "serve para", que é o que ela quer saber antes de escolher. */
+  /* p499: aqui era uma frase fixa ("mesa posta, cesto de pão…") que aparecia
+     em toda peça com medida — e ficava errada em quase todas. O número que a
+     ficha do Studio guarda é o da CAIXA de envio, não o da peça (o tamanho da
+     peça é o nome do tamanho, logo abaixo). Por isso a linha se chama
+     "Embalagem": é o que vai chegar na porta dela. */
   if (p.dim) {
     html += '<div class="medidas-p">' +
-      '<div class="lin"><b>Serve para</b><span>mesa posta, cesto de pão, bandeja de café e rosto</span></div>' +
+      '<div class="lin"><b>Embalagem</b><span>' + esc(medidaBonita(p.dim)) + ' (a caixa do correio)</span></div>' +
       '</div>';
   }
   if (p.obs) html += '<p class="obs-p" style="margin-top:8px">' + esc(p.obs) + '</p>';
@@ -4669,7 +4604,7 @@ function desenhaProd(){
         '" target="_blank" rel="noopener">Chamar no WhatsApp</a></div>';
     }
   } else {
-    html += '<p class="lbl" id="lblQtd">Quantidade</p>' +
+    html += '<p class="lbl" id="lblQtd">Quantas peças</p>' +
       '<div class="qtd" role="group" aria-labelledby="lblQtd"><button type="button" data-q="-1" aria-label="Menos">&minus;</button><b>' + PAINEL.qtd +
       '</b><button type="button" data-q="1" aria-label="Mais"' + (cabe > 0 && PAINEL.qtd < cabe ? '' : ' disabled') + '>+</button></div>';
     /* p248: com uma só pronta, o mais não aumenta nada */
@@ -5067,6 +5002,10 @@ function naSacola(pid, vid){
 function desenhaLista(){
   var corpo = $('#jListaCorpo'), pe = $('#jListaPe'), tit = $('#jListaTit');
   if (!corpo) return;
+  /* p500: as duas portas do enxoval, no alto da janela */
+  var dl = $('#jListaDica');
+  if (dl) dl.innerHTML = dica('lista', 'Como funciona o enxoval') + '<span class="sep">·</span>' +
+    dica('presente', 'Carrinho de presente');
 
   if (LISTA_MODO === 'convidado' && LISTA) {
     var its = listaItens();
@@ -5255,7 +5194,6 @@ function enxTira(pid, vid){
   ENX = enxoval().filter(function(x){ return !(x.p === pid && String(x.v || '') === String(vid || '')); });
   enxSalva();
 }
-function enxLimpa(){ ENX = []; enxSalva(); }
 function enxDaSacola(){
   var ls = linhasDoCarrinho();
   if (!ls.length) { toast('A sacola está vazia.'); return 0; }
@@ -5403,7 +5341,7 @@ function pagarFora(){
   return !!CFG.pagarFora;
 }
 function rotuloPagar(t){
-  if (!temMP()) return 'Pagar · ' + BRL(t);
+  /* p499: os dois caminhos davam o mesmo rótulo; ficou um só */
   return 'Pagar · ' + BRL(t);
 }
 /* p161: a ultima peca que saiu da sacola fica aqui ate a proxima acao */
@@ -5450,7 +5388,7 @@ function desenhaCarrinho(){
   }
   var s = subtotal(), f = frete(), t = totalLoja(), d = desconto(), cAt = cupomAtivo();
   html += '<div style="margin-top:14px">' +
-    '<div class="tot-lin"><span>Subtotal</span><span>' + BRL(s) + '</span></div>' +
+    '<div class="tot-lin"><span>Peças</span><span>' + BRL(s) + '</span></div>' +
     (d > 0 ? '<div class="tot-lin"><span style="color:var(--ok)">Cupom ' + esc(cAt.cod) + '</span><span style="color:var(--ok)">− ' + BRL(d) + '</span></div>' : '') +
     '<div class="tot-lin"><span>Frete' + (LISTA_MODO === 'convidado' && LISTA ? ' <small style="color:var(--mut)">(sua parte)</small>' : '') + (ENTREGA !== 'Entrega' ? ' <small style="color:var(--mut)">(' + esc(ENTREGA === 'Retirada' ? 'retirada no ateliê' : 'a combinar') + ')</small>' : '') + '</span><span>' +
       '<span id="totFrete">' + (ENTREGA !== 'Entrega' ? '—' : (f > 0 ? BRL(f) : '<span class="gr">Grátis</span>')) + '</span></span></div>';
@@ -5469,8 +5407,10 @@ function desenhaCarrinho(){
   if (presenteValor() > 0)
     html += '<div class="tot-lin"><span>Embrulho de presente</span><span>' + BRL(presenteValor()) + '</span></div>';
   html += '<div class="tot-lin grande"><span>Total</span><b id="totGeral">' + BRL(t) + '</b></div>' +
-    '<p class="obs-p" style="margin:8px 0 0">A sacola não separa a peça. ' +
-    'Ela sai do estoque quando o pagamento é confirmado.</p>';
+    '<p class="obs-p" style="margin:8px 0 0">A peça continua à venda até o pagamento ser confirmado. ' +
+    'Só então ela sai do estoque e fica separada para você.</p>' +
+    '<p class="dica-lin">' + dica('sacola', 'Como funciona a sacola') + '<span class="sep">·</span>' +
+    dica('embrulho', 'Como é o embrulho') + '</p>';
   var economia = Math.round((d + jogoDescontoValor()) * 100) / 100;
   if (economia > 0)
     html += '<p class="econ">Você economizou ' + BRL(economia) + ' nesta compra.</p>';
@@ -5601,6 +5541,9 @@ function desenhaCarrinho(){
         '<input class="campo" id="cCpf" aria-required="true" pattern="[0-9]{3}\.?[0-9]{3}\.?[0-9]{3}-?[0-9]{2}" minlength="11" title="O CPF é seu e é obrigatório. Ele prende o pedido ao seu nome." placeholder="CPF" inputmode="numeric" autocomplete="off" maxlength="14" value="' + esc(CLIENTE.cpf || '') + '" enterkeyhint="next">') +
       '<textarea class="campo" id="cObs" title="Observações do pedido: prazo, nome que vai na peça, cor. Até 400 letras." placeholder="Observações" maxlength="400">' + esc(CLIENTE.obs || '') + '</textarea>' +
     '</div>' +
+    '<p class="dica-lin">' + dica('cpf', 'Por que pedimos o CPF') + '<span class="sep">·</span>' +
+    dica('obs', 'O que escrever nas observações') + '<span class="sep">·</span>' +
+    dica('pagamento', 'Como pagar') + '</p>' +
     '<p class="lbl" id="lblPgto" style="margin-top:14px">Como quer pagar?</p>' +
       (temMP()
         ? '<select class="campo" id="cPgto" title="Pix ou cartão, os dois pelo Mercado Pago. A página do Mercado Pago mostra só a forma que você escolher, e devolve você para cá quando o pagamento passar.">' +
@@ -5630,9 +5573,10 @@ function desenhaCarrinho(){
         '<span>Li e aceito os <b>termos de uso</b>, a <b>política de privacidade</b> e o <b>direito de arrependimento</b> de 7 dias (artigo 49 do Código de Defesa do Consumidor).</span></label>' +
       '<p style="margin:7px 0 0"><button type="button" class="link-meus" data-info="termos">Ler os termos</button> · ' +
         '<button type="button" class="link-meus" data-info="privacidade">Privacidade</button> · ' +
-        '<button type="button" class="link-meus" data-info="trocas">Trocas e reembolso</button></p>' +
+        '<button type="button" class="link-meus" data-info="trocas">Devolução do dinheiro</button><br>' +
+    dica('aceite', 'O que são esses direitos') + '</p>' +
     '</div>' +
-    '<button class="btn btn-2 btn-volta" type="button" id="btnVoltarGrade">Continuar comprando</button>';
+    '<button class="btn btn-2 btn-volta" type="button" id="btnVoltarGrade">Voltar para as peças</button>';
 
   $('#jCarrCorpo').innerHTML = html;
   rodaPeCarrinho();
@@ -5653,7 +5597,7 @@ function rodaPeCarrinho(){
       : (ff > 0 ? BRL(ff) : '<span class="gr">Grátis</span>'));
   pe.innerHTML =
     '<div class="pe-tot"><small>' + (faltaF ? 'Frete grátis' : 'Frete') + '</small><b>' + verFrete + '</b></div>' +
-    '<div class="pe-tot" style="flex:1"><small>Total · ' + contaCarrinho() + ' ' + (contaCarrinho() === 1 ? 'item' : 'itens') + '</small><b>' + BRL(t) + '</b></div>' +
+    '<div class="pe-tot" style="flex:1"><small>Total · ' + contaCarrinho() + ' ' + (contaCarrinho() === 1 ? 'peça' : 'peças') + '</small><b>' + BRL(t) + '</b></div>' +
     '<button class="btn" type="button" id="btnPagar">' + rotuloPagar(t) + '</button>';
 }
 
@@ -6071,6 +6015,15 @@ function checa(d, pgto){
   var eC = erroCpfNome(d.cpf, d.nome); if (eC) erros.cCpf = eC;
   var ids = Object.keys(erros);
   if (ids.length) {
+    /* p499: a ordem dos erros era a da conta, não a da tela: o primeiro
+       campo vermelho (o nome) ficava no meio do formulário e a rolagem
+       pulava o endereço, lá em cima. Agora a ordem é a que ela vê, de cima
+       para baixo — o primeiro campo a corrigir é o que aparece primeiro. */
+    ids.sort(function(a, b){
+      var ea = $('#' + a), eb = $('#' + b);
+      if (!ea || !eb) return 0;
+      return (ea.compareDocumentPosition(eb) & 4) ? -1 : 1;
+    });
     ids.forEach(function(id){ marcaRuim(id, erros[id]); });
     sacode(ids[0]);
     avisaErro(ids, erros);
@@ -8324,7 +8277,7 @@ function resumoPedido(d){
       (det ? '<small>' + esc(det) + '</small>' : '') + '</span>' +
       '<span>' + BRL(it.unit * it.qtd) + '</span></div>';
   });
-  h += '<div class="tot-lin" style="margin-top:9px"><span>Subtotal</span><span>' + BRL(d.subtotal) + '</span></div>';
+  h += '<div class="tot-lin" style="margin-top:9px"><span>Peças</span><span>' + BRL(d.subtotal) + '</span></div>';
   if (d.desconto > 0) h += '<div class="tot-lin"><span style="color:var(--ok)">Cupom ' + esc(d.cupom) + '</span><span style="color:var(--ok)">− ' + BRL(d.desconto) + '</span></div>';
   h += '<div class="tot-lin"><span>Frete</span><span>' + (d.entrega !== 'Entrega' ? '—' : (d.frete > 0 ? BRL(d.frete) : 'Grátis')) + '</span></div>';
   if (d.embrulho > 0) h += '<div class="tot-lin"><span>Embrulho de presente</span><span>' + BRL(d.embrulho) + '</span></div>';
@@ -8382,7 +8335,7 @@ function textoPedido(){
     l.push(it.qtd + '× ' + it.peca + (det ? ' (' + det + ')' : '') + ' — ' + BRL(it.unit * it.qtd));
   });
   l.push('');
-  l.push('Subtotal: ' + BRL(d.subtotal));
+  l.push('Peças: ' + BRL(d.subtotal));
   if (d.desconto > 0) l.push('Cupom ' + d.cupom + ': −' + BRL(d.desconto));
   l.push('Frete: ' + (d.entrega !== 'Entrega' ? '—' : (d.frete > 0 ? BRL(d.frete) : 'grátis')));
   if (d.embrulho > 0) l.push('Embrulho de presente: ' + BRL(d.embrulho));
@@ -8935,7 +8888,7 @@ function desenhaEditaConta(){
     + '<p class="obs-p">Para trocar o PIN, volte para a conta e use o botão Trocar o meu PIN.</p>';
   $('#jContaCorpo').innerHTML = h;
   $('#jContaPe').innerHTML = '<button class="btn btn-2" type="button" id="btnCancelaEdita">Cancelar</button>' +
-    '<button class="btn btn-full" type="button" id="btnSalvaEdita">Salvar</button>';
+    '<button class="btn btn-full" type="button" id="btnSalvaEdita">Guardar os meus dados</button>';
 }
 
 /* ---------- pin da conta ---------- */
@@ -9019,7 +8972,7 @@ function esqueciPin(){
   var chamaZap = function(){
     var url = botZap('Oi! Esqueci o meu PIN da loja ' + String(CFG.nome || 'BLACK BIRD') + '.' +
       ' Meu CPF, WhatsApp ou e-mail é ' + chave + '. Pode me mandar um PIN novo?');
-    if (!url) { toast('O WhatsApp do ateliê não está configurado. Fale pelo e-mail da loja.'); return; }
+    if (!url) { toast('O ateliê ainda não pôs o WhatsApp na loja. Fale pelo e-mail do ateliê.'); return; }
     try { window.open(url, '_blank'); } catch (e) {}
     toast('Chame o ateliê no WhatsApp. Ele manda um PIN novo.');
   };
@@ -9036,6 +8989,9 @@ function esqueciPin(){
 
 /* ---------- minha conta ---------- */
 function desenhaConta(){
+  /* p500: a porta da página de ajuda da conta, sempre no alto da janela */
+  var dc = $('#jContaDica');
+  if (dc) dc.innerHTML = dica('conta', 'Para que serve a sua conta');
   /* PIN vencido ou pedido de troca: a ficha de PIN novo vem antes de tudo */
   if (TROCA_PIN) { desenhaTrocaPin(); return; }
   /* quem esta logada e pediu para editar ve a ficha antes de tudo */
@@ -9120,12 +9076,16 @@ function ajudaEm(chave, frase){
    ainda nao vale. So vale quando ela toca no botao de confirmar. */
 var QUER_RETIRAR = false;
 
+/* p500: porta de ajuda (o desenho está no CSS .dica). Abre a página de ajuda k
+   com o texto txt. Serve para a cliente não ficar sem saída na hora da dúvida. */
+function dica(k, txt){ return '<button type="button" class="dica" data-info="' + k + '">' + esc(txt) + '</button>'; }
+
 function desenhaInfo(k){
   var map = {
     instalar: {
-      tit: 'Instalar o app',
-      pad: 'A loja vira um app na tela do seu celular. Abre sem a barra do navegador, ' +
-        'e o icone fica junto dos outros.\n\n' +
+      tit: 'Guardar a loja na tela',
+      pad: 'A loja vira um atalho na tela do seu celular. Abre sem a barra do navegador, ' +
+        'e fica junto dos outros atalhos.\n\n' +
         'No iPhone: toque no botão de compartilhar e escolha Adicionar à Tela de Início.\n\n' +
         'No Android: abra o menu de três pontos e escolha Instalar app.\n\n' +
         'Não paga nada e não ocupa espaço: é a mesma loja, só com atalho.'
@@ -9145,7 +9105,7 @@ function desenhaInfo(k){
       pad: 'O ateliê não faz troca de peça. Quando a peça não serve ou não agradou, o dinheiro volta.\n\n' +
         'Você tem 7 dias para desistir da compra. É o direito de arrependimento do artigo 49 do Código de Defesa do Consumidor. Conta do dia que você recebeu a peça.\n\n' +
         'Para desistir, chame o ateliê no WhatsApp e diga o código do pedido. Não precisa explicar o motivo.\n\n' +
-        'A gente devolve todo o dinheiro que você pagou, inclusive o frete. O reembolso sai no mesmo jeito que você pagou: no Pix, volta para a sua conta; no cartão, estorna na fatura.\n\n' +
+        'A gente devolve todo o dinheiro que você pagou, inclusive o frete. O reembolso sai no mesmo jeito que você pagou: no Pix, volta para a sua conta; no cartão, volta para a sua fatura.\n\n' +
         'A peça volta do mesmo jeito que chegou. O custo de mandar de volta é nosso quando a peça veio com defeito ou diferente do que você pediu.\n\n' +
         'Peça feita sob medida, com nome ou cor escolhida por você, também tem os 7 dias. Volta se vier com defeito.'
     },
@@ -9156,21 +9116,21 @@ function desenhaInfo(k){
         'O que você compra\nAs peças são feitas à mão, uma por uma. Por isso a peça é única: quando vende, não tem outra igual na prateleira. A cor pode variar um pouco da foto, porque a tela do celular mostra a cor de um jeito e o tecido é outro.\n\n' +
         'Preço e pagamento\nO preço que aparece na tela é o preço que vale. O frete é calculado antes de fechar. Você paga no cartão, em até 12 vezes, ou por Pix. O cartão é cobrado na página segura do Mercado Pago, e o Pix é montado na hora. A loja nunca vê o número do seu cartão.\n\n' +
         'Prazo\nO prazo de entrega começa a contar depois que o pagamento é confirmado. O prazo que a gente mostra é uma estimativa dos Correios ou da transportadora.\n\n' +
-        'Desistir da compra\nVocê tem 7 dias para desistir, contando do dia que recebeu. É o direito de arrependimento do artigo 49 do Código de Defesa do Consumidor, e está explicado na página de trocas e reembolso.\n\n' +
+        'Desistir da compra\nVocê tem 7 dias para desistir, contando do dia que recebeu. É um direito seu, o artigo 49 do Código de Defesa do Consumidor. O passo a passo está na página Devolução do dinheiro e desistência.\n\n' +
         'Seu nome e o seu endereço\nA gente usa os seus dados só para entregar a peça, falar com você sobre o pedido e guardar o histórico. Nunca vendemos os seus dados. Para apagar, chame o ateliê.\n\n' +
-        'Problemas\nSe a peça chegar com defeito, fale com a gente em até 7 dias. A gente conserta, e quando não tem conserto o dinheiro volta.'
+        'Problemas\nSe a peça chegar com defeito, fale com a gente em até 30 dias. A gente conserta, e quando não tem conserto o dinheiro volta.'
     },
     privacidade: {
       tit: 'Privacidade',
       pad: 'Quem responde pelos seus dados é o ateliê que vende nesta loja. O nome, o CNPJ e o endereço estão no rodapé desta página. Para qualquer assunto de dados, chame no WhatsApp que está ali também.\n\n' +
         'O que a loja guarda: nome completo, WhatsApp, e-mail, CPF e, quando é entrega, o endereço. Nada além disso.\n\n' +
         'Para que serve: separar, embalar e enviar o seu pedido, falar com você sobre ele, emitir a nota e guardar o registro da venda.\n\n' +
-        'Por que a lei deixa: para cumprir o contrato de compra e venda e para cumprir obrigação fiscal. O CPF é pedido porque a nota e a transportadora exigem; sem ele a compra não fecha.\n\n' +
+        'Por que podemos guardar: para cumprir o contrato de compra e venda e a obrigação fiscal. O CPF é pedido porque a nota e a transportadora exigem; sem ele a compra não fecha.\n\n' +
         'Onde fica: guardado com o ateliê, numa conta do Google do próprio ateliê. O carrinho fica no seu aparelho. Nada disso é vendido, alugado ou trocado.\n\n' +
         'Com quem divide: com a transportadora (nome, endereço e, quando exigido, CPF) e com o Mercado Pago, só quando você escolhe pagar por lá. Fora esses, ninguém.\n\n' +
         'Cartão: a loja não pede e não guarda número de cartão, senha de banco nem código de segurança. Quem recebe isso é a página do Mercado Pago.\n\n' +
         'Por quanto tempo: o registro da venda fica guardado por cinco anos, porque a lei fiscal manda. O resto — conta, endereço, carrinho — fica enquanto você quiser, e some quando você pede.\n\n' +
-        'Seus direitos: você pode confirmar, ver, corrigir, apagar e levar os seus dados para outro lugar. É o artigo 18 da LGPD. Chame no WhatsApp; respondemos em até quinze dias. Se ainda não ficar satisfeita, pode reclamar à ANPD.\n\n' +
+        'Seus direitos: você pode confirmar, ver, corrigir, apagar e levar os seus dados para outro lugar. É o que a lei de proteção de dados manda. Chame no WhatsApp; respondemos em até quinze dias. Se ainda não estiver satisfeita, pode reclamar à ANPD, o órgão do governo que cuida disso.\n\n' +
         'A loja é para maiores de dezoito anos e não usa os seus dados para propaganda sem você pedir.\n\n' +
         'Compra pela internet dá direito de desistir em sete dias, contados do recebimento, como manda o artigo 49 do Código de Defesa do Consumidor. Basta chamar no WhatsApp: devolvemos o valor integral, inclusive o frete.'
     },
@@ -9179,7 +9139,7 @@ function desenhaInfo(k){
       pad: 'Peças prontas saem em até 3 dias úteis.\n\n' +
         'Peça feita sob encomenda leva de 7 a 15 dias úteis, dependendo da quantidade. O prazo certo a gente confirma no WhatsApp, junto com o pagamento.\n\n' +
         'Você pode receber em casa ou retirar no ateliê. Na retirada não tem frete.\n\n' +
-        'O frete é calculado pela quantidade e some quando o pedido passa do valor mínimo que o ateliê combinou.\n\n' +
+        'O frete é calculado pela quantidade e fica de graça quando o pedido passa do valor que o ateliê combinou.\n\n' +
         'O andamento você vê em “Acompanhar pedido”: com o código do pedido, ou com o seu CPF e os quatro últimos números do seu WhatsApp. Cada passo mostra o dia e a hora.'
     },
     duvidas: {
@@ -9189,10 +9149,11 @@ function desenhaInfo(k){
         'Posso cancelar um pedido?\nPode, enquanto a peça não saiu do ateliê. Em “Acompanhar pedido”, ache o pedido e toque em “Cancelar o pedido”. A loja pergunta se você tem certeza e pede o seu PIN de 6 números. Se você já pagou, o dinheiro volta pelo Mercado Pago. Depois de postado, fale com o ateliê no WhatsApp.\n\n' +
         'Posso escolher cor e tamanho?\nSim. Cada peça mostra as variações e os adicionais com o preço do lado.\n\n' +
         'Tem cupom de desconto?\nTem. Escreva o cupom na sacola, antes de pagar.\n\n' +
-        'Preciso criar conta?\nPode criar. A sua conta precisa só do cadastro de um PIN de 6 números: o nome, o WhatsApp, o e-mail e o PIN digitado duas vezes. O CPF é obrigatório e o nome completo tem de casar com ele — é o que impede alguém de usar o CPF de outra pessoa. A conta fica guardada com o ateliê, então você entra em qualquer celular com o WhatsApp e o PIN. Depois de entrar, é você quem corrige o seu nome, o e-mail, o CPF, o aniversário e o endereço, em Minha conta. A conta é o que abre a sacola: sem ela não dá para pôr peça na sacola nem comprar. É de propósito: assim o seu pedido fica preso ao seu nome, com o CPF, e ninguém compra no seu lugar.\n\n' +
+        'Preciso criar conta?\nSim, para comprar. A conta pede o nome, o WhatsApp, o e-mail, o CPF e um PIN de 6 números, digitado duas vezes.\n\nO CPF é obrigatório, e o nome tem de ser o mesmo do CPF. É o que impede alguém de comprar no seu lugar.\n\nA conta fica guardada com o ateliê. Por isso você entra em qualquer celular, com o CPF e o PIN ou com o WhatsApp e o PIN.\n\nDepois de entrar, quem corrige o nome, o e-mail, o CPF, o aniversário e o endereço é você, em Minha conta.\n\nSó com a conta dá para pôr peça na sacola. É de propósito: assim o seu pedido fica preso ao seu nome.\n\n' +
         'Esqueci o PIN. E agora?\nChame o ateliê no WhatsApp. A gente confere os seus dados e cria um PIN novo para você. Se o que você quer é só corrigir um dado, entre em Minha conta: para editar não precisa de PIN.\n\n' +
-        'A loja está aberta?\nPode comprar a qualquer hora do dia ou da noite: o pedido entra na hora. '
-        + 'O que tem horário é só o atendimento no WhatsApp. Fora do horário, aparece um aviso no topo da página dizendo quando a gente responde.\n\n' +
+        'A loja está aberta?\nSim, o dia inteiro. O pedido entra na hora, de madrugada também.\n\n'
+        + 'Se a loja estiver fechada para manutenção, aparece um aviso no lugar da vitrine.\n\n'
+        + 'O que tem horário é só o atendimento no WhatsApp. Fora do horário, um aviso no topo da página diz quando a gente responde.\n\n' +
         'Qual é a medida da peça?\nAs peças de copa vão de 40 × 65 cm até 50 × 80 cm. As de lavabo vão de 30 × 45 cm até 35 × 50 cm. Cada peça mostra as medidas na hora de escolher, com o preço ao lado. O tamanho é medido na peça esticada, de ponta a ponta, sem contar a bainha.'
     }
   };
@@ -9212,22 +9173,28 @@ function desenhaInfo(k){
       'O que fica guardado\nAs peças que você escolheu ficam aqui, mesmo que você feche o site e volte depois.\n\n' +
       'Como finalizar\nToque em Finalizar pedido, escreva seus dados e escolha como pagar.\n\n' +
       'Mudou de ideia\nToque no X da peça para tirar da sacola.' },
-    mais: { tit: 'Mais peças', pad:
-      'Para que serve\nGuarda a sacola, os favoritos e os seus pedidos. Assim você fecha a compra e volta depois sem perder nada.' },
+    conta: { tit: 'A sua conta', pad:
+      'Para que serve\nGuarda a sacola, os favoritos, o seu enxoval e os seus pedidos. ' +
+      'Assim você fecha a compra hoje, some por uns dias e volta sem perder nada.\n\n' +
+      'Precisa de PIN\nPrecisa. O PIN são 6 números, só seus: é ele que abre a sua conta e mostra os seus pedidos. ' +
+      'Ninguém do ateliê vê o seu PIN.\n\n' +
+      'Esqueci o PIN\nChame o ateliê no WhatsApp. A gente confere os seus dados e cria um PIN novo para você. ' +
+      'Para só corrigir um dado, entre em Minha conta: para editar não precisa de PIN.\n\n' +
+      'Em outro aparelho\nÉ o mesmo CPF e o mesmo PIN. A conta é uma só, no celular ou no computador.' },
     pagamento: { tit: 'Como pagar', pad:
       'Pix\nO site monta o código. Você paga no aplicativo do seu banco e volta aqui.\n\n' +
       'Cartão\nO cartão é pago na página do Mercado Pago, em até 12 vezes. Esta loja nunca vê o número do cartão.\n\n' +
       'Não temos maquininha\nO cartão é sempre pela internet, pelo Mercado Pago.' },
     cpf: { tit: 'Por que pedimos o CPF', pad:
       'É obrigatório\nO CPF prende a sua conta e o seu pedido ao seu nome. O mesmo CPF guarda sempre o mesmo nome.\n\n' +
-      'Quem vê\nO ateliê vê, para emitir a declaração de conteúdo. O Mercado Pago vê, para emitir a cobrança.\n\n' +
+      'Quem vê\nO ateliê vê, para fazer a nota da peça que vai no correio. O Mercado Pago vê, para fazer a cobrança.\n\n' +
       'Fica guardado\nFica no seu aparelho, para você não digitar de novo, e no seu pedido.' },
     obs: { tit: 'Observações do pedido', pad:
       'Para que serve\nEscreva aqui o que o ateliê precisa saber: prazo, nome que vai bordado na peça, cor que prefere.\n\n' +
       'Tem limite\nAté 400 letras. Se for muita coisa, chame no WhatsApp.' },
     aceite: { tit: 'Seus direitos', pad:
       'Direito de arrependimento\nVocê tem 7 dias para desistir, contados do dia que receber a peça. É o artigo 49 do Código de Defesa do Consumidor.\n\n' +
-      'Peça feita sob medida\nPeças com nome bordado são feitas para você. Mesmo assim, defeito de fábrica é sempre trocado.\n\n' +
+      'Peça feita sob medida\nPeças com nome bordado são feitas para você. Mesmo assim, se a peça vier com defeito, o ateliê resolve: manda outra igual ou devolve o dinheiro.\n\n' +
       'Como pedir\nChame o ateliê no WhatsApp com o número do pedido.' },
     embrulho: { tit: 'Embrulho de presente', pad:
       'O que vem\nPapel de seda, laço de fita e um cartão escrito à mão.\n\n' +
@@ -9242,7 +9209,7 @@ function desenhaInfo(k){
       'Fica guardado\nFica no seu aparelho, para você não digitar de novo. O ateliê guarda junto com o pedido.\n\n' +
       'O que fica no seu aparelho\nO nome, o WhatsApp, o CPF, o endereço e a sacola ficam guardados aqui, no seu próprio celular ou computador, para você não digitar tudo de novo na próxima compra. Somem quando você limpa os dados do navegador.\n\n' +
       'O que vai para o ateliê\nVai só o que está no pedido: o nome, o WhatsApp, o CPF, o endereço quando a peça é entregue em casa, e o recado que você escreveu. Nada além disso.\n\n' +
-      'O que nunca é guardado\nEsta loja nunca vê e nunca guarda o número do cartão, a validade, o código de segurança, a senha do banco e nem o seu PIN. O cartão é digitado na página do Mercado Pago, que é quem cobra. O código do Pix é montado no seu próprio aparelho. Nada disso passa pelo ateliê.\n\n' +
+      'O que nunca é guardado\nEsta loja nunca vê e nunca guarda o número do cartão, a validade, o código de segurança, a senha do banco e o seu PIN. O cartão é digitado na página do Mercado Pago, que é quem cobra. O código do Pix é montado no seu próprio aparelho. Nada disso passa pelo ateliê.\n\n' +
       'Quem vê\nO ateliê vê o seu pedido e o que você escreveu nele. Ninguém mais vê. Nada é vendido, alugado ou trocado.' },
     comoComprar: { tit: 'Como comprar', pad:
       'Esta página conta o caminho inteiro de uma compra, devagar e em ordem. Não precisa pressa: se você fechar a loja e voltar depois, a sacola continua esperando.\n\n' +
@@ -9253,7 +9220,7 @@ function desenhaInfo(k){
       'Quinto passo: seus dados\nCom a conta feita, os seus dados já vêm preenchidos: não precisa digitar de novo. O nome tem de ser o mesmo do CPF, porque é ele que prende o pedido ao seu nome. O e-mail é obrigatório: é por ele que chega o comprovante do pagamento. Se quiser corrigir alguma coisa, toque em editar dados.\n\n' +
       'Sexto passo: pagar\nEscolha Pix ou cartão. No Pix, a loja monta o código e você paga no aplicativo do seu banco. No cartão, você é levado para a página segura do Mercado Pago, onde digita o número do cartão. Esta loja nunca vê esse número.\n\n' +
       'Sétimo passo: a espera\nA peça é feita à mão, então leva alguns dias. O prazo aparece na ficha de cada peça. Chega um aviso no seu WhatsApp quando o pedido entra, quando a peça fica pronta e quando sai para entrega.\n\n' +
-      'Oitavo passo: receber\nQuando a peça chegar, confira com calma. Se alguma coisa estiver diferente, chame o ateliê no WhatsApp em até sete dias. O dinheiro volta: o ateliê não faz troca de peça, devolve o valor pago, e o frete dessa devolução é por conta do ateliê.\n\n' +
+      'Oitavo passo: receber\nQuando a peça chegar, confira com calma. Se alguma coisa estiver diferente, chame o ateliê no WhatsApp em até 30 dias. O dinheiro volta: o ateliê não faz troca de peça, devolve o valor pago, e o frete dessa devolução é por conta do ateliê.\n\n' +
       'Se ficar em dúvida\nChame no WhatsApp. Do outro lado tem uma pessoa do ateliê, não uma máquina. Pode perguntar qualquer coisa, mesmo que pareça boba.' },
     fita: { tit: 'Como medir os produtos', pad:
       'O que você precisa\nUma fita de costura ou uma trena. Se não tiver nenhuma das duas, use um barbante e depois meça o barbante com uma régua.\n\n' +
@@ -9265,7 +9232,7 @@ function desenhaInfo(k){
       'Não quer medir?\nTudo bem. Escolha o tamanho mais parecido e escreva a medida no campo de recado do pedido. O ateliê confere com você pelo WhatsApp antes de cortar o tecido.' },
     cookies: { tit: 'Cookies e anotações', pad:
       'O que são\nCookies são anotações pequenas que a loja grava no seu próprio celular ou computador. Elas não vão para outras pessoas.\n\n' +
-      'Para que servem aqui\nPara guardar a sua sacola, lembrar da sua conta neste aparelho, manter as suas preferências (como letra maior) e contar quantas pessoas abrem a loja, sem saber quem são.\n\n' +
+      'Para que servem aqui\nPodemos guardar o seu carrinho junto com os cookies: a sua sacola continua aqui quando você fecha a loja e volta depois. Servem também para lembrar da sua conta neste aparelho, manter as suas preferências (como letra maior) e contar quantas pessoas abrem a loja, sem saber quem são.\n\n' +
       'O que nunca fica guardado\nNúmero de cartão, código do Pix, PIN e senha. O cartão é digitado na página do Mercado Pago, que não é esta loja.\n\n' +
       'Se você escolher "Só o necessário"\nA loja continua funcionando: a sacola e a sua conta ficam neste aparelho. Só não conta visitas.\n\n' +
       'Para apagar\nNas opções do seu navegador, em "Limpar dados de navegação". A sua conta continua existindo: entre de novo com o CPF e o PIN.' },
@@ -9494,7 +9461,6 @@ document.addEventListener('click', function(ev){
     return;
   }
   if (t.hasAttribute('data-qrloja')) { docCartaoLoja(); return; }
-  if (t.hasAttribute('data-chama')) { esperaChamaPede(t.getAttribute('data-chama')); return; }
 
   if (t.hasAttribute('data-acomp')) {
     /* p422: traz de volta o cartao do pagamento que esta no canto */
@@ -9893,10 +9859,8 @@ document.addEventListener('click', function(ev){
   }
   /* 14: o lembrete da sacola */
   if (el.id === 'btnLembrete') { lembreteViu(); desenhaCarrinho(); abreJanela('#jCarr'); return; }
-  /* 4: o aviso de biscoito */
-  if (el.id === 'btnBiscoito') { biscoitoFecha(); return; }
-  /* p405: "Cookies" no rodape reabre o aviso para ler de novo ou aceitar */
-  if (el.id === 'btnCookies') { biscoitoAbre(); return; }
+  /* p497: "Cookies" no rodape reabre o aviso — o único que a loja tem agora. */
+  if (el.id === 'btnCookies') { if (typeof window.bbCookiesAbre === 'function') window.bbCookiesAbre(); return; }
   /* 15: indique e ganhe */
   if (el.id === 'btnIndique') { indiqueAbre(); return; }
   if (el.id === 'btnIndiqueCopia') {
@@ -10311,14 +10275,6 @@ document.addEventListener('keydown', function(ev){
   }
 });
 
-/* ============================================================
-   PAINEL DO ATELIE
-   A dona entra aqui dentro da loja e mexe em tudo: pedido,
-   etapa, rastreio, Pix, frete e o que o site mostra.
-   A senha NAO mora nesta pagina. Quem confere e a central.
-   O aparelho guarda so uma sessao de 12 horas.
-   ============================================================ */
-var ADM = { sessao: '', aba: 'pedidos', dados: null, cfg: null, zapDica: null, pend: '', restaura: '', apaga: '' };
 /* ---------- etiqueta e recibo ----------
    Quem imprime e o navegador. Para PDF, a dona escolhe
    "Salvar como PDF" na janela de impressao. Nada de biblioteca de fora. */
@@ -10621,21 +10577,6 @@ function aplicaFechada(){
   if (fala) { try { (box.querySelector('.tf-zap') || {}).focus && box.querySelector('.tf-zap').focus(); } catch (e1) {} }
 }
 
-/* bb_loja_espera_chama · some da fila depois de chamar no WhatsApp */
-function esperaChamaPede(id){
-  if (!id) return;
-  mandaCentral('esperaChama', { id: id }).then(function(r){
-    if (!r || !r.ok) throw new Error((r && r.error) || 'sem resposta');
-    var d = ADM.dados || {};
-    if (Array.isArray(d.esperas)) d.esperas = d.esperas.filter(function(e){ return String(e.id || '') !== String(id); });
-    try { admDesenha(); } catch (e) {}
-    toast('Pronto. Saiu da lista de espera.');
-  }).catch(function(){
-    toast('Não deu para marcar agora. Tente de novo.');
-  });
-}
-
-
 /* ---------- 19: pagina de privacidade ---------- */
 function textoPadraoPrivacidade(){
   return 'A BLACK BIRD guarda pouca coisa, e só o que precisa para vender e entregar.\n\n' +
@@ -10822,7 +10763,7 @@ function desenhaAjuda(cod){
     h += '<div class="aj-lin"><span>Prazo combinado</span><b>' + esc(o.prazo) + '</b></div>';
   }
   if (String(o.contato || '').trim()) {
-    h += '<div class="aj-lin"><span>Contato do pedido</span><b>' + esc(o.contato) + '</b></div>';
+    h += '<div class="aj-lin"><span>O seu WhatsApp neste pedido</span><b>' + esc(o.contato) + '</b></div>';
   }
   if (String(o.rastreio || '').trim()) {
     h += '<div class="aj-lin"><span>Rastreio</span><b>' + esc(o.rastreio) +
@@ -10873,7 +10814,7 @@ function ajudaTexto(tipo){
     '<textarea class="campo" id="ajTexto" rows="5" maxlength="600" ' +
       'placeholder="' + (tipo === 'devolver'
         ? 'A peça chegou com um furo na barra.'
-        : 'Quero trocar o tamanho.') + '"></textarea>' +
+        : 'O nome bordado ficou diferente do que eu pedi.') + '"></textarea>' +
     '<p class="obs-p">Vai junto: o seu nome, o seu WhatsApp, o número do pedido e o que você levou. Você não precisa escrever nada disso.</p>' +
     '<div id="ajAviso" aria-live="polite"></div>';
   if (c) c.innerHTML = h;
@@ -11127,7 +11068,11 @@ function parcelas(preco){
   var q = PARCELAS, v = n / q;
   while (q > 1 && v < 5) { q--; v = n / q; }
   if (q < 2) return '';
-  return 'em até ' + q + 'x de ' + BRL(v) + ' sem juros';
+  /* p499: a parcela era arredondada para cima e a conta não fechava — 12x de
+     R$ 6,66 dá R$ 79,92 numa peça de R$ 79,90. Agora a parcela é arredondada
+     para baixo, então quem multiplicar nunca acha mais do que o preço. */
+  var parcela = Math.floor(v * 100) / 100;
+  return 'em até ' + q + 'x de ' + BRL(parcela) + ' sem juros';
 }
 function parcelasCurto(preco){
   var t = parcelas(preco);
@@ -11784,7 +11729,6 @@ try { ligaFala(); } catch (e) {}
 montaTopo(); rotuloConta();
 try { pwaComeca(); } catch (e) {}
 try { indicado(); } catch (e) {}
-try { biscoitoComeca(); } catch (e) {}
 try { lembreteComeca(); } catch (e) {}
 try { cupomdePrimeira(); } catch (e) {}
 try { satisfacaoAutomatica(); } catch (e) {}
@@ -12127,7 +12071,18 @@ try { setTimeout(sacolaPuxa, 2200); } catch (e) {}
   if (!box) return;
   var ja = '';
   try { ja = String(localStorage.getItem(CHAVE) || ''); } catch (e) { ja = ''; }
-  if (ja) return;
+  /* p497: o aviso é um só. Quem já tinha respondido ao cartão antigo (p405,
+     chave bb_loja_biscoito) não vê este de novo — a marca dele é trazida para
+     a chave nova. Antes existiam dois cartões e, em aparelho limpo, os dois
+     apareciam na mesma tela. */
+  if (!ja) {
+    try {
+      if (localStorage.getItem('bb_loja_biscoito') === '1') {
+        ja = 'tudo|' + new Date().toISOString().slice(0, 10);
+        localStorage.setItem(CHAVE, ja);
+      }
+    } catch (e0) {}
+  }
   function grava(qual) {
     try { localStorage.setItem(CHAVE, qual + '|' + new Date().toISOString().slice(0, 10)); } catch (e) {}
     box.hidden = true;
@@ -12136,16 +12091,22 @@ try { setTimeout(sacolaPuxa, 2200); } catch (e) {}
   function pinta() {
     box.hidden = false;
     box.innerHTML =
-      '<div style="position:fixed;left:0;right:0;bottom:0;z-index:9000;padding:10px 12px">'
-      + '<div style="max-width:760px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px">'
-      + '<b style="font-size:19px;display:block;margin-bottom:6px">A gente usa cookies</b>'
-      + '<p style="margin:0 0 12px;font-size:16px;line-height:1.5;color:var(--mut)">'
-      + 'São anotações pequenas que ficam no seu aparelho. Servem para guardar a sua sacola, lembrar da sua conta e contar quantas pessoas abrem a loja. '
+      /* p499: o aviso fica ABAIXO das janelas (41). Antes, quem abria a peça
+         na primeira visita tinha o rodapé da peça — preço, "Pôr na sacola" e
+         "Comprar agora" — coberto pelo cartão de cookies. */
+      '<div style="position:fixed;left:0;right:0;bottom:0;z-index:39;padding:8px 10px">'
+      /* p499: o cartão era alto (três linhas de texto) e cobria quase a
+         vitrine inteira numa tela de celular. Ficou uma frase só, com o
+         resto atrás do "Saber mais". */
+      + '<div style="max-width:760px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px">'
+      + '<b style="font-size:18px;display:block;margin-bottom:2px">A gente usa cookies</b>'
+      + '<p style="margin:0 0 10px;font-size:16px;line-height:1.4;color:var(--mut)">'
+      + 'Guardamos neste aparelho a sua sacola e o seu nome, para você não perder nada. '
       + 'Número de cartão e PIN nunca ficam aqui.</p>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
-      + '<button type="button" id="bbCkOk" class="btn" style="min-height:52px;font-size:17px;flex:1 1 180px">Aceitar</button>'
-      + '<button type="button" id="bbCkMin" class="btn btn-2" style="min-height:52px;font-size:17px;flex:1 1 180px">Só o necessário</button>'
-      + '<button type="button" id="bbCkMais" class="btn btn-2" style="min-height:52px;font-size:17px;flex:1 1 140px">Saber mais</button>'
+      + '<button type="button" id="bbCkOk" class="btn" style="min-height:46px;font-size:16px;flex:1 1 120px">Aceitar</button>'
+      + '<button type="button" id="bbCkMin" class="btn btn-2" style="min-height:46px;font-size:16px;flex:1 1 140px">Só o necessário</button>'
+      + '<button type="button" id="bbCkMais" class="btn btn-2" style="min-height:46px;font-size:16px;flex:1 1 110px">Saber mais</button>'
       + '</div></div></div>';
     var ok = document.getElementById('bbCkOk');
     var min = document.getElementById('bbCkMin');
@@ -12153,12 +12114,22 @@ try { setTimeout(sacolaPuxa, 2200); } catch (e) {}
     if (ok) ok.onclick = function () { grava('tudo'); };
     if (min) min.onclick = function () { grava('min'); };
     if (mais) mais.onclick = function () {
-      grava('tudo');
+      /* p499: "Saber mais" gravava "tudo" — quem só queria ler acabava
+         aceitando sem saber. Agora só esconde o cartão e abre a página
+         que explica; o aviso volta na próxima visita se ela não decidir. */
+      box.hidden = true;
+      box.innerHTML = '';
       var alvo = document.querySelector('[data-info="cookies"]');
       if (alvo) alvo.click();
     };
   }
-  setTimeout(pinta, 900);
+  /* p497: o rodapé da loja (botão "Cookies") reabre este aviso, que agora é
+     o único da página. A função fica exposta para o clique do rodapé chamar. */
+  try { window.bbCookiesAbre = function () { pinta(); }; } catch (e1) {}
+  var forca = false;
+  try { forca = /[?&]biscoito=1/.test(String(location.search || '')); } catch (e2) {}
+  if (ja && !forca) return;
+  setTimeout(pinta, forca ? 0 : 900);
 })();
 </script>
 <!-- p214 -->

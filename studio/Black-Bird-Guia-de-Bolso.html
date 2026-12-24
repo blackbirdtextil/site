@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia de bolso · Black Bird</title>
+<meta name="description" content="Uma folha só: onde fica cada coisa no Studio e na Loja, o que apertar e o que fazer quando algo dá errado.">
+<style>
+/* p499: uma folha só, letra grande, para ler no celular e imprimir.
+   Sem imagem, sem script: abre em qualquer aparelho e funciona sem internet. */
+:root{
+  --cl:#FAF5EC; --card:#FFFDF8; --line:#E2D6C3; --ink:#241F1B; --ink2:#4A423A;
+  --mut:#6E645A; --anil:#3E5C49; --anilSoft:#E9EFE3; --carmim:#8C2F2F; --ouro:#8A6100;
+}
+@media (prefers-color-scheme: dark){
+  :root{--cl:#15130F;--card:#221E19;--line:#3A342C;--ink:#F5EEE3;--ink2:#D1C7B8;
+        --mut:#ABA08F;--anil:#93BC9F;--anilSoft:#22322A;--carmim:#E39A9A;--ouro:#D9B45B}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--cl); color:var(--ink);
+  font:19px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:20px 16px 40px;
+}
+.folha{max-width:900px;margin:0 auto}
+header{border-bottom:2px solid var(--line);padding-bottom:12px;margin-bottom:18px}
+h1{font-size:30px;line-height:1.2;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mut);font-size:17px;margin:0}
+h2{
+  font-size:22px;line-height:1.3;margin:26px 0 8px;
+  display:flex;align-items:center;gap:10px;
+}
+h2 .n{
+  flex:none;width:34px;height:34px;border-radius:50%;
+  background:var(--anilSoft);color:var(--anil);border:1.5px solid var(--anil);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:700;
+}
+ul,ol{margin:0 0 4px;padding-left:24px}
+li{margin:0 0 7px}
+li b{font-weight:700}
+p{margin:0 0 10px}
+.caixa{
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:12px 14px;margin:8px 0 4px;
+}
+.duas{display:grid;gap:14px}
+@media (min-width:760px){.duas{grid-template-columns:1fr 1fr}}
+table{width:100%;border-collapse:collapse;font-size:18px}
+td{border-bottom:1px solid var(--line);padding:9px 6px;vertical-align:top}
+td:first-child{width:46%;color:var(--ink2)}
+tr:last-child td{border-bottom:0}
+.perigo{
+  background:var(--card);border:2px solid var(--carmim);border-radius:12px;
+  padding:12px 14px;margin-top:8px;
+}
+.perigo b{color:var(--carmim)}
+.atalho{color:var(--mut);font-size:16px}
+footer{
+  margin-top:26px;padding-top:12px;border-top:2px solid var(--line);
+  color:var(--mut);font-size:16px;
+}
+kbd{
+  font:600 15px/1 ui-monospace,Menlo,Consolas,monospace;
+  border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;
+  padding:2px 6px;background:var(--card);
+}
+@media print{
+  body{padding:0;font-size:11.5pt}
+  h1{font-size:19pt}
+  h2{font-size:13pt;margin:12pt 0 4pt;break-after:avoid}
+  h2 .n{width:22pt;height:22pt;font-size:11pt}
+  .caixa,.perigo{break-inside:avoid}
+  a{color:inherit;text-decoration:none}
+  @page{size:A4;margin:12mm}
+}
+</style>
+</head>
+<body>
+<div class="folha">
+
+<header>
+  <h1>Guia de bolso do ateliê</h1>
+  <p class="sub">Uma folha só. Se perder, é este arquivo: abra no celular e leia.</p>
+</header>
+
+<h2><span class="n">1</span> Entrar no Studio</h2>
+<div class="caixa">
+  <p>Abra o endereço da sua loja e acrescente <b>/studio/</b> no fim.</p>
+  <p>A primeira vez em cada aparelho pede o seu e-mail e a sua senha. Depois, ele
+  lembra. Aparelho novo não cria senha nova: é sempre a mesma conta.</p>
+  <p>Se pedir a <b>senha da central</b> e você não lembra: aba <b>Conexões</b> e o
+  botão <b>Criar uma senha da central agora</b>. Ele resolve sem você digitar nada.</p>
+</div>
+
+<h2><span class="n">2</span> O caminho de uma peça</h2>
+<ol>
+  <li><b>Peças</b> — a ficha: tecido, tamanhos, preço de venda.</li>
+  <li><b>Quadro</b> — mude o pedido de coluna arrastando o cartão no computador, ou
+  pelo botão <b>situação</b> no celular. O passinho do meio do cartão (aguardando,
+  cortando, costurando…) anda com um toque nele.</li>
+  <li><b>Pedidos</b> — o pedido que veio da loja cai aqui sozinho.</li>
+  <li><b>Conexões</b> → <b>A loja no ar</b> → <b>Publicar o site</b>. É este botão que
+  põe a peça nova na vitrine. Sem ele, a loja continua mostrando a foto de ontem.</li>
+  <li><b>Embalar e enviar</b> — ponha o código do correio no pedido; a cliente vê o
+  rastreio em <b>Meus pedidos</b>.</li>
+</ol>
+
+<h2><span class="n">3</span> As abas, uma linha cada</h2>
+<div class="duas">
+  <div class="caixa">
+    <ul>
+      <li><b>Agenda</b> — o que vence hoje e o que atrasou.</li>
+      <li><b>Peças</b> — cada peça, com tamanhos e preço.</li>
+      <li><b>Quadro</b> — o que está aguardando, em andamento e concluído.</li>
+      <li><b>Pedidos</b> — quem comprou, o que pagou, o que já saiu.</li>
+      <li><b>Clientes</b> — nome, WhatsApp e o que já comprou.</li>
+      <li><b>Estoque</b> — os tecidos e aviamentos que você tem.</li>
+    </ul>
+  </div>
+  <div class="caixa">
+    <ul>
+      <li><b>Compras</b> — notas e entradas de material.</li>
+      <li><b>Sobras e perdas</b> — o que sobra do corte.</li>
+      <li><b>Fornecedores</b> — quem vende o quê.</li>
+      <li><b>Tarefas e mural</b> — o que fazer hoje e recado para quem ajuda.</li>
+      <li><b>Dinheiro</b> — quanto entrou, quanto custou, quanto sobrou.</li>
+      <li><b>Conexões</b> — ligar e testar tudo, e <b>publicar a loja</b>.</li>
+    </ul>
+  </div>
+</div>
+<p class="atalho">No alto da tela: <b>+ Novo pedido</b>, a lupa (procurar), a seta
+(desfazer), o sino (avisos), o sol/lua (tema) e <b>Sair</b>.
+No computador: <kbd>Ctrl</kbd> + <kbd>K</kbd> procura, <kbd>Ctrl</kbd> +
+<kbd>Z</kbd> desfaz.</p>
+
+<h2><span class="n">4</span> A Loja, do lado da cliente</h2>
+<ol>
+  <li>Ela escolhe a peça e toca nela.</li>
+  <li>Escolhe o tamanho.</li>
+  <li>Toca em <b>Pôr na sacola</b> ou em <b>Comprar agora</b>.</li>
+  <li>Na sacola escreve nome, e-mail, WhatsApp, CPF e endereço.</li>
+  <li>Toca em <b>Pagar</b>: Pix na hora ou cartão na página do Mercado Pago.</li>
+  <li>Depois acompanha em <b>Meus pedidos</b>, com o CPF e os 4 últimos números do
+  WhatsApp. Não precisa senha.</li>
+</ol>
+
+<h2><span class="n">5</span> Quando algo dá errado</h2>
+<table>
+  <tr>
+    <td>Pede a senha da central e você não lembra</td>
+    <td><b>Conexões</b> → <b>Criar uma senha da central agora</b>.</td>
+  </tr>
+  <tr>
+    <td>A loja não mostra a peça nova</td>
+    <td><b>Conexões</b> → <b>Publicar o site</b>.</td>
+  </tr>
+  <tr>
+    <td>A loja está fechada ou em manutenção</td>
+    <td><b>Conexões</b> → <b>Abrir a loja</b>.</td>
+  </tr>
+  <tr>
+    <td>O pagamento não confirmou</td>
+    <td><b>Pedidos</b> → abra o pedido e olhe o cartão do pagamento. Ele diz o que
+    o Mercado Pago respondeu e oferece tentar de novo.</td>
+  </tr>
+  <tr>
+    <td>A cliente não acha o pedido</td>
+    <td><b>Meus pedidos</b> → CPF e os 4 últimos números do WhatsApp dela.</td>
+  </tr>
+  <tr>
+    <td>Aparece "a central não respondeu"</td>
+    <td><b>Conexões</b> → o cartão da central mostra o motivo por escrito. Toque em
+    <b>Testar tudo</b> antes de mexer em qualquer outra coisa.</td>
+  </tr>
+  <tr>
+    <td>Esqueci a senha do Studio</td>
+    <td>Na porta do Studio, <b>Esqueci a senha</b>: chega um e-mail para trocar.</td>
+  </tr>
+</table>
+
+<h2><span class="n">6</span> O que nunca sai por mensagem</h2>
+<div class="perigo">
+  <p><b>A senha do Studio, a chave do GitHub e o token do Mercado Pago não vão por
+  WhatsApp, e-mail, foto nem impresso.</b> Eles moram só dentro do Google, na aba
+  Conexões.</p>
+  <p>O PIN é da cliente: ele não fica no seu aparelho e você não precisa dele para
+  nada.</p>
+  <p>Se uma dessas chaves aparecer numa conversa ou numa captura de tela, troque a
+  chave na hora. Chave que saiu de casa não volta.</p>
+</div>
+
+<h2><span class="n">7</span> O que a loja promete à cliente</h2>
+<ul>
+  <li><b>Defeito:</b> ela chama você em até <b>30 dias</b>, com foto e o código do pedido, e o
+  dinheiro volta — não há troca de peça.</li>
+  <li><b>Desistir:</b> <b>7 dias</b> do recebimento, sem motivo, e volta tudo, inclusive o frete.</li>
+  <li><b>Pagamento:</b> Pix na hora ou cartão em <b>até 12 vezes</b>, na página do Mercado Pago;
+  a loja nunca vê o cartão.</li>
+  <li><b>Frete:</b> grátis acima do valor de <b>Ajustes → Frete grátis a partir de</b>.</li>
+  <li><b>PIN:</b> <b>6 números</b> da cliente, guardados embaralhados, nunca no aparelho dela.</li>
+</ul>
+
+<footer>
+  Black Bird · artigos têxteis · ateliê — guia de bolso, p503 · 23/12/2026
+</footer>
+
+</div>
+</body>
+</html>

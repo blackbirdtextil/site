@@ -13,6 +13,26 @@ visitante precisa para ver as peças e comprar:
   preciso subir nada à mão. Desde o p468 a loja **não** tem link para ele: a
   vitrine não mostra o painel a quem só quer comprar. Quem é do ateliê abre
   pelo endereço, ou pelo arquivo no computador.
+- `studio/Black-Bird-Configurar.html` — a página da **primeira configuração**,
+  em cinco passos: o cofre do GitHub, a central, as contas, a loja no ar e o
+  resumo. Cada passo é testado antes de liberar o seguinte. Ela só abre pelo
+  botão **Abrir a primeira configuração**, dentro da aba **Conexões** do
+  Studio, e pede a senha da central; a loja não tem link para ela. Não guarda
+  chave nem senha: no aparelho ficam só o repositório, o site, o endereço da
+  central e o passo em que parou.
+- `studio/Black-Bird-Guia-de-Bolso.html` — o **guia de bolso** do ateliê: uma
+  folha só, em letra grande, com onde fica cada coisa no Studio e na Loja e o
+  que apertar quando algo dá errado. Abre no celular sem internet e imprime em
+  uma folha A4. Só o Studio tem o botão que o abre (aba **Conexões**); a loja
+  não tem link para ele. Não guarda dado nenhum — é só papel de ateliê.
+- `studio/Black-Bird-Imprimir.html` — o **caderno de imprimir**: vinte e uma
+  páginas A4 com as telas do Studio desenhadas, o guia de bolso na frente e a
+  capa com o sumário. Para imprimir e deixar ao lado do balcão. Abre pelo
+  Studio, aba **Conexões**, painel **Papel para imprimir**. É papel: não tem
+  script, não lê dado do ateliê e não guarda nada.
+- `studio/Black-Bird-Imprimir-Guia.html` — só o guia de bolso, em duas páginas
+  A4 (frente e verso), para quando o caderno inteiro não é preciso. Abre no
+  mesmo painel.
 - `app.html` — a porta de entrada do celular; mostra o logo e abre a loja.
 - `manifest.json` — o nome, o ícone e o ponto de partida que o celular usa ao
   instalar.

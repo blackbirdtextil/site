@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Black Bird · o guia de bolso para imprimir e levar</title>
+<style>
+:root{
+  color-scheme:light;
+  --cloth:#F4F2EA; --cloth-2:#EAE7DA;
+  --card:#FFFEFB; --card-2:#F8F6EE;
+  --line:#DAD5C6; --line-2:#877E6C;
+  --ink:#191D25; --ink-2:#444A56; --muted:#645F56;
+  --anil:#2B4066; --anil-soft:#E6EAF2;
+  --carmim:#A62F3D; --carmim-soft:#F8E7E6;
+  --oliva:#55663A; --oliva-soft:#EDF0E2;
+  --mostarda:#965C08; --mostarda-soft:#F8EEDA;
+  --ok:#3B6349; --ok-soft:#E3EEE7;
+  --sans:"Work Sans","Segoe UI",Roboto,Arial,sans-serif;
+  --slab:"Zilla Slab",Rockwell,"Roboto Slab",Georgia,serif;
+  --mono:"IBM Plex Mono",Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--cloth-2); color:var(--ink);
+  font-family:var(--sans); font-size:12.5pt; line-height:1.5;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact;
+}
+
+/* ---------- a folha ---------- */
+.folha{
+  width:210mm; min-height:297mm; margin:10mm auto; padding:16mm 16mm 14mm;
+  background:var(--card); box-shadow:0 6px 22px rgba(27,34,51,.12);
+  display:flex; flex-direction:column;
+}
+.kicker{
+  font-family:var(--mono); font-size:7.5pt; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--muted);
+}
+.folha h1{
+  font-family:var(--slab); font-size:22pt; line-height:1.15;
+  margin:2mm 0 1mm; font-weight:600;
+}
+.folha h1 .num{
+  font-family:var(--mono); font-size:10pt; color:var(--carmim);
+  letter-spacing:.08em; display:block; margin-bottom:1.5mm;
+}
+.lead{font-size:11.5pt; color:var(--ink-2); margin:0 0 6mm; max-width:150mm}
+.lead b{color:var(--ink)}
+
+.pe{font-size:8.5pt; color:var(--muted); margin-top:auto; padding-top:6mm;
+  border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:6mm}
+.pe span:last-child{font-family:var(--mono); white-space:nowrap}
+
+/* ---------- peças de tela ---------- */
+.tela{
+  border:1px solid var(--line); border-radius:7px; overflow:hidden;
+  background:var(--card); font-size:9.5pt; line-height:1.35;
+}
+.tela + .tela{margin-top:5mm}
+.barra{
+  background:var(--card-2); border-bottom:1px solid var(--line);
+  padding:2.6mm 4mm; display:flex; align-items:center; gap:3mm; flex-wrap:wrap;
+}
+.barra .titulo{font-family:var(--slab); font-size:11pt; font-weight:600; margin-right:auto}
+.corpo{padding:4mm}
+.rodape-tela{
+  border-top:1px solid var(--line); background:var(--card-2);
+  padding:2.4mm 4mm; display:flex; gap:2.5mm; align-items:center; flex-wrap:wrap
+}
+
+.kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:3mm}
+.kpi{border:1px solid var(--line); border-radius:5px; background:var(--card-2); padding:3mm}
+.kpi .r{font-family:var(--mono); font-size:7pt; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+.kpi .v{font-family:var(--slab); font-size:15pt; line-height:1.15; margin-top:1mm}
+.kpi .s{font-size:8pt; color:var(--muted)}
+.kpi.alerta{border-color:var(--carmim); background:var(--carmim-soft)}
+.kpi.alerta .v{color:var(--carmim)}
+
+table{width:100%; border-collapse:collapse; font-size:9pt}
+th{
+  font-family:var(--mono); font-size:7pt; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--muted); text-align:left; font-weight:400;
+  border-bottom:1px solid var(--line-2); padding:2mm 2mm;
+}
+td{padding:2.2mm 2mm; border-bottom:1px solid var(--line); vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right; font-family:var(--mono)}
+.cod{font-family:var(--mono); font-size:8.5pt; letter-spacing:.02em}
+.nome{font-weight:600}
+
+.chip{
+  display:inline-block; border:1px solid var(--line-2); border-radius:99px;
+  padding:.4mm 2.4mm; font-size:8pt; background:var(--card); white-space:nowrap;
+}
+.chip.on{background:var(--anil); border-color:var(--anil); color:#fff}
+.chip.ok{background:var(--ok-soft); border-color:var(--ok); color:var(--ok)}
+.chip.ruim{background:var(--carmim-soft); border-color:var(--carmim); color:var(--carmim)}
+.chip.espera{background:var(--mostarda-soft); border-color:var(--mostarda); color:var(--mostarda)}
+
+.botao{
+  display:inline-block; border:1px solid var(--anil); border-radius:5px;
+  background:var(--anil); color:#fff; padding:1.6mm 3.4mm; font-size:9pt; font-weight:600;
+}
+.botao.claro{background:var(--card); color:var(--anil)}
+.botao.perigo{background:var(--card); border-color:var(--carmim); color:var(--carmim)}
+.campo{
+  border:1px solid var(--line-2); border-radius:5px; background:var(--card);
+  padding:1.8mm 2.6mm; font-size:9pt; color:var(--ink-2);
+}
+.campo .rot{display:block; font-family:var(--mono); font-size:6.8pt; letter-spacing:.08em;
+  text-transform:uppercase; color:var(--muted); margin-bottom:.4mm}
+.campo.vazio{color:var(--muted); font-style:italic}
+.linha-campos{display:grid; grid-template-columns:1fr 1fr; gap:3mm}
+.linha-campos.tres{grid-template-columns:1fr 1fr 1fr}
+
+.aviso{
+  border-left:3px solid var(--mostarda); background:var(--mostarda-soft);
+  padding:2.4mm 3mm; font-size:8.8pt; color:var(--ink-2); border-radius:0 5px 5px 0;
+}
+.aviso.ruim{border-color:var(--carmim); background:var(--carmim-soft)}
+.nota{font-size:8.5pt; color:var(--muted); margin-top:2.5mm}
+.nota b{color:var(--ink-2)}
+
+/* sete selos */
+.selos{display:grid; grid-template-columns:1fr 1fr; gap:3mm}
+.selo{
+  border:1px solid var(--line); border-radius:5px; padding:3mm;
+  display:flex; gap:3mm; align-items:flex-start; background:var(--card-2);
+}
+.selo .marca{
+  font-family:var(--mono); font-size:7pt; color:var(--muted);
+  border:1px solid var(--line-2); border-radius:4px; padding:.6mm 1.6mm; white-space:nowrap;
+}
+.selo .t{font-weight:600; font-size:9.5pt}
+.selo .d{font-size:8.2pt; color:var(--muted); line-height:1.35}
+
+/* etiqueta dos correios */
+.etiqueta{
+  border:2px solid #111; background:#fff; color:#111; padding:0;
+  font-family:Arial,Helvetica,sans-serif;
+}
+.etq-topo{
+  display:flex; justify-content:space-between; align-items:flex-start;
+  padding:4mm 5mm; border-bottom:2px solid #111;
+}
+.etq-topo .esq{font-size:8pt; letter-spacing:.12em}
+.etq-topo .dir{font-size:8pt; letter-spacing:.12em; text-align:right}
+.etq-rot{
+  font-size:6.5pt; letter-spacing:.16em; text-transform:uppercase;
+  border-bottom:1px solid #999; padding:2mm 5mm 1mm; color:#333;
+}
+.etq-nome{font-size:16pt; font-weight:700; line-height:1.2; padding:1.5mm 5mm 0}
+.etq-end{font-size:11.5pt; line-height:1.35; padding:0 5mm}
+.etq-cep{
+  font-family:"Courier New",monospace; font-size:17pt; font-weight:700; letter-spacing:.12em;
+  padding:2mm 5mm 3mm;
+}
+.etq-cod{
+  display:flex; align-items:center; gap:5mm; padding:3mm 5mm;
+  border-top:2px solid #111; border-bottom:2px solid #111;
+}
+.etq-cod .qr{width:26mm; height:26mm; flex:0 0 auto}
+.etq-cod .qtexto{font-family:"Courier New",monospace; font-size:10.5pt; letter-spacing:.06em}
+.etq-cod .qm{font-size:7pt; letter-spacing:.14em; text-transform:uppercase; color:#444}
+.etq-linha{
+  font-family:"Courier New",monospace; font-size:9pt; padding:2mm 5mm;
+  border-bottom:1px solid #ccc;
+}
+.etq-rem{padding:3mm 5mm; font-size:8.5pt; line-height:1.4}
+.etq-rem .r{font-size:6.5pt; letter-spacing:.16em; text-transform:uppercase; color:#333}
+
+/* folha de inventário: linhas para escrever à mão */
+.contagem td{height:9mm}
+.contagem .linha{display:block; border-bottom:1px solid #999; width:100%; height:5mm}
+
+/* margem real */
+.conta{font-size:9.5pt}
+.conta .l{display:flex; justify-content:space-between; gap:6mm; padding:1.8mm 0;
+  border-bottom:1px solid var(--line)}
+.conta .l.sub{padding-left:6mm; color:var(--ink-2); font-size:9pt}
+.conta .l.tot{border-bottom:0; border-top:2px solid var(--ink); margin-top:2mm; padding-top:2.5mm;
+  font-family:var(--slab); font-size:13pt}
+.conta .l.tot .v{color:var(--oliva)}
+.conta .v{font-family:var(--mono); white-space:nowrap}
+.conta .v.neg{color:var(--carmim)}
+
+/* capa */
+.capa{justify-content:center; text-align:left}
+.capa .selo-capa{
+  font-family:var(--mono); font-size:8pt; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--carmim); margin-bottom:8mm;
+}
+.capa h1{font-size:34pt; line-height:1.1; margin:0 0 6mm}
+.capa .sub{font-family:var(--slab); font-size:14pt; color:var(--ink-2); margin:0 0 10mm; max-width:140mm}
+.capa .lista{font-size:10pt; color:var(--ink-2); columns:2; column-gap:10mm}
+.capa .lista div{padding:1.2mm 0; border-bottom:1px dotted var(--line); break-inside:avoid}
+.capa .lista .n{font-family:var(--mono); color:var(--muted); font-size:8pt; margin-right:2mm}
+.capa .lista .pg{float:right; font-family:var(--mono); color:var(--ink-2); font-size:8.5pt; font-weight:600}
+.capa .soma-tit{display:flex; justify-content:space-between; font-size:8.5pt; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); border-bottom:1.5px solid var(--line-2); padding-bottom:1.2mm; margin:0 0 1.5mm}
+.capa .pe{margin-top:14mm}
+
+/* p500: o guia de bolso do ateliê. Ele era um arquivo separado; agora é a
+   primeira folha deste caderno, para sair tudo numa impressão só. As classes
+   começam com gb para não brigar com o desenho das telas. */
+.gb h1{font-size:19pt;line-height:1.15;margin:2mm 0 3mm}
+.gb .gb-sub{font-size:10.5pt;color:var(--ink-2);margin:0 0 4mm}
+.gb h2{font-family:var(--slab);font-size:12.5pt;line-height:1.2;margin:5mm 0 2mm;display:flex;align-items:center;gap:2.5mm}
+.gb h2 .n{flex:none;width:6.5mm;height:6.5mm;border-radius:50%;background:var(--anil-soft);color:var(--anil);border:1px solid var(--anil);display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:9pt;font-weight:700}
+.gb p,.gb li{font-size:10.5pt;line-height:1.45;margin:0 0 2mm}
+.gb b{color:var(--ink)}
+.gb .caixa{background:var(--card-2);border:1px solid var(--line);border-radius:2mm;padding:2.5mm 3mm;margin:0 0 2mm}
+.gb ul,.gb ol{margin:0;padding-left:5.5mm}
+.gb .duas{display:grid;grid-template-columns:1fr 1fr;gap:3mm}
+.gb table{width:100%;border-collapse:collapse;font-size:10pt}
+.gb td{border-bottom:1px solid var(--line);padding:1.4mm 1mm;vertical-align:top}
+.gb td:first-child{width:45%;color:var(--ink-2)}
+.gb tr:last-child td{border-bottom:0}
+.gb .perigo{background:var(--card-2);border:1.5pt solid var(--carmim);border-radius:2mm;padding:2.5mm 3mm}
+.gb .perigo b{color:var(--carmim)}
+.gb .atalho{color:var(--muted);font-size:9pt;margin-top:1mm}
+.gb kbd{font:600 8.5pt/1 var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:1mm;padding:.5mm 1.2mm;background:var(--card)}
+
+/* ---------- impressão ---------- */
+@page{ size:A4; margin:0 }
+@media print{
+  body{background:#fff}
+  .folha{
+    width:auto; min-height:0; margin:0; padding:14mm 16mm 10mm;
+    box-shadow:none; break-after:page; page-break-after:always;
+  }
+  .folha:last-child{break-after:auto; page-break-after:auto}
+  .tela, .selo, .etiqueta, .aviso, .kpi{break-inside:avoid}
+  tr, .l{break-inside:avoid}
+}
+
+/* marca no alto da capa */
+.capa-marca{display:flex; align-items:center; gap:3mm; margin-bottom:5mm}
+.capa-marca img{width:13mm; height:13mm; object-fit:contain; border-radius:2.5mm; background:#1B2233; padding:1mm}
+.capa-marca span{font-family:var(--slab); font-size:14pt; font-weight:600; letter-spacing:.06em; color:var(--ink)}
+</style>
+</head>
+<body>
+
+<!-- ======================= 0. GUIA DE BOLSO ======================= -->
+<section class="folha gb">
+  <div class="kicker">Para levar no bolso</div>
+  <h1><span class="num">00</span>O guia do ateliê, numa folha</h1>
+  <p class="gb-sub">Se perder, é esta folha: onde fica cada coisa no Studio e na Loja,
+  o que apertar e o que fazer quando algo dá errado.</p>
+
+  <h2><span class="n">1</span> Entrar no Studio</h2>
+  <div class="caixa">
+    <p>Abra o endereço da sua loja e acrescente <b>/studio/</b> no fim.</p>
+    <p>A primeira vez em cada aparelho pede o seu e-mail e a sua senha. Depois, ele
+    lembra. Aparelho novo não cria senha nova: é sempre a mesma conta.</p>
+    <p>Se pedir a <b>senha da central</b> e você não lembra: aba <b>Conexões</b> e o botão
+    <b>Criar uma senha da central agora</b>. Ele resolve sem você digitar nada.</p>
+  </div>
+
+  <h2><span class="n">2</span> O caminho de uma peça</h2>
+  <ol>
+    <li><b>Peças</b> — a ficha: tecido, tamanhos, preço de venda.</li>
+    <li><b>Quadro</b> — mude o pedido de coluna arrastando o cartão no computador, ou pelo
+    botão <b>situação</b> no celular. O passinho do meio do cartão (aguardando, cortando,
+    costurando…) anda com um toque nele.</li>
+    <li><b>Pedidos</b> — o pedido que veio da loja cai aqui sozinho.</li>
+    <li><b>Conexões</b> → <b>A loja no ar</b> → <b>Publicar o site</b>. É este botão que põe a
+    peça nova na vitrine. Sem ele, a loja continua mostrando a foto de ontem.</li>
+    <li><b>Embalar e enviar</b> — ponha o código do correio no pedido; a cliente vê o rastreio
+    em <b>Meus pedidos</b>.</li>
+  </ol>
+
+  <h2><span class="n">3</span> As abas, uma linha cada</h2>
+  <div class="duas">
+    <div class="caixa">
+      <ul>
+        <li><b>Agenda</b> — o que vence hoje e o que atrasou.</li>
+        <li><b>Peças</b> — cada peça, com tamanhos e preço.</li>
+        <li><b>Quadro</b> — o que está aguardando, em andamento e concluído.</li>
+        <li><b>Pedidos</b> — quem comprou, o que pagou, o que já saiu.</li>
+        <li><b>Clientes</b> — nome, WhatsApp e o que já comprou.</li>
+        <li><b>Estoque</b> — os tecidos e aviamentos que você tem.</li>
+      </ul>
+    </div>
+    <div class="caixa">
+      <ul>
+        <li><b>Compras</b> — notas e entradas de material.</li>
+        <li><b>Sobras e perdas</b> — o que sobra do corte.</li>
+        <li><b>Fornecedores</b> — quem vende o quê.</li>
+        <li><b>Tarefas e mural</b> — o que fazer hoje e recado para quem ajuda.</li>
+        <li><b>Dinheiro</b> — quanto entrou, quanto custou, quanto sobrou.</li>
+        <li><b>Conexões</b> — ligar e testar tudo, e <b>publicar a loja</b>.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="atalho">No alto da tela: <b>+ Novo pedido</b>, a lupa (procurar), a seta
+  (desfazer), o sino (avisos), o sol/lua (tema) e <b>Sair</b>.
+  No computador: <kbd>Ctrl</kbd> + <kbd>K</kbd> procura, <kbd>Ctrl</kbd> + <kbd>Z</kbd> desfaz.</p>
+
+  <div class="pe"><span>Black Bird · artigos têxteis · ateliê — guia de bolso, p503</span><span>página 1 de 2 · frente</span></div>
+</section>
+
+<section class="folha gb">
+  <div class="kicker">Para levar no bolso · o verso</div>
+  <h1><span class="num">00</span>O guia, continuando</h1>
+  <p class="gb-sub">A segunda metade: a compra do lado da cliente, o que fazer quando algo dá errado
+  e o que nunca sai por mensagem.</p>
+
+  <h2><span class="n">4</span> A Loja, do lado da cliente</h2>
+  <ol>
+    <li>Ela escolhe a peça e toca nela.</li>
+    <li>Escolhe o tamanho.</li>
+    <li>Toca em <b>Pôr na sacola</b> ou em <b>Comprar agora</b>.</li>
+    <li>Na sacola escreve nome, e-mail, WhatsApp, CPF e endereço.</li>
+    <li>Toca em <b>Pagar</b>: Pix na hora ou cartão na página do Mercado Pago.</li>
+    <li>Depois acompanha em <b>Meus pedidos</b>, com o CPF e os 4 últimos números do WhatsApp.
+    Não precisa senha.</li>
+  </ol>
+
+  <h2><span class="n">5</span> Quando algo dá errado</h2>
+  <table>
+    <tr><td>Pede a senha da central e você não lembra</td>
+        <td><b>Conexões</b> → <b>Criar uma senha da central agora</b>.</td></tr>
+    <tr><td>A loja não mostra a peça nova</td>
+        <td><b>Conexões</b> → <b>Publicar o site</b>.</td></tr>
+    <tr><td>A loja está fechada ou em manutenção</td>
+        <td><b>Conexões</b> → <b>Abrir a loja</b>.</td></tr>
+    <tr><td>O pagamento não confirmou</td>
+        <td><b>Pedidos</b> → abra o pedido e olhe o cartão do pagamento. Ele diz o que o
+        Mercado Pago respondeu e oferece tentar de novo.</td></tr>
+    <tr><td>A cliente não acha o pedido</td>
+        <td><b>Meus pedidos</b> → CPF e os 4 últimos números do WhatsApp dela.</td></tr>
+    <tr><td>Aparece "a central não respondeu"</td>
+        <td><b>Conexões</b> → o cartão da central mostra o motivo por escrito. Toque em
+        <b>Testar tudo</b> antes de mexer em qualquer outra coisa.</td></tr>
+    <tr><td>Esqueci a senha do Studio</td>
+        <td>Na porta do Studio, <b>Esqueci a senha</b>: chega um e-mail para trocar.</td></tr>
+  </table>
+
+  <h2><span class="n">6</span> O que nunca sai por mensagem</h2>
+  <div class="perigo">
+    <p><b>A senha do Studio, a chave do GitHub e o token do Mercado Pago não vão por WhatsApp,
+    e-mail, foto nem impresso.</b> Eles moram só dentro do Google, na aba Conexões.</p>
+    <p>O PIN é da cliente: ele não fica no seu aparelho e você não precisa dele para nada.</p>
+    <p>Se uma dessas chaves aparecer numa conversa ou numa captura de tela, troque a chave na
+    hora. Chave que saiu de casa não volta.</p>
+  </div>
+
+  <h2><span class="n">7</span> O que a loja promete à cliente</h2>
+  <p style="font-size:10pt;line-height:1.45">Defeito: ela chama você em até <b>30 dias</b>, com foto e o código do pedido, e o dinheiro
+  volta — não há troca de peça. Desistir: <b>7 dias</b> do recebimento, sem motivo, e volta tudo,
+  inclusive o frete. Pagamento: Pix na hora ou cartão em <b>até 12 vezes</b>, na página do Mercado
+  Pago; a loja nunca vê o cartão. Frete: grátis acima do valor de <b>Ajustes → Frete grátis a
+  partir de</b>. PIN: <b>6 números</b> da cliente, guardados embaralhados, nunca no aparelho dela.</p>
+
+  <div class="pe"><span>Black Bird · artigos têxteis · ateliê — guia de bolso, p503</span><span>página 2 de 2 · verso</span></div>
+</section>
+</body>
+</html>
