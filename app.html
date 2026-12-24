@@ -29,17 +29,48 @@ p{margin:0 0 24px;font-size:17px;color:#544B43}
  font-weight:600;padding:19px 22px;border-radius:12px;min-height:60px;line-height:22px;
  box-shadow:0 3px 0 #29402F,0 8px 18px rgba(44,30,18,.18)}
 .bt:active{transform:translateY(1px);box-shadow:0 2px 0 #29402F}
+/* p506: a tela de manutenção do atalho do celular. Aparece só quando a pasta
+   loja/ ainda não subiu, para a cliente não cair numa página de erro. */
+#manut[hidden],#abrindo[hidden]{display:none}
+#manut h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:26px;
+ line-height:1.2;margin:0 0 10px}
+#manut p{margin:0 0 22px}
 </style>
 </head>
 <body>
 <div class="cx">
+<div id="abrindo">
 <img src="ico-192.png" alt="">
 <h1>BLACK BIRD</h1>
 <p>Abrindo a loja...</p>
 <a class="bt" href="./loja/">Abrir a loja</a>
 </div>
+<div id="manut" hidden>
+<h2>Estamos em manutenção</h2>
+<p>Voltamos em breve. Estamos arrumando as peças para você.</p>
+<a class="bt" href="./loja/">Tentar de novo</a>
+</div>
+</div>
 <script>
-try{setTimeout(function(){location.replace('./loja/');},600);}catch(e){}
+/* p506: se a pasta da loja ainda não subiu, o atalho do celular avisa em vez
+   de mandar a cliente para uma página de erro. */
+(function(){
+  var foi = 0;
+  function vai(){ if (foi) return; foi = 1; try { location.replace('./loja/'); } catch (e) { location.href = './loja/'; } }
+  function manut(){
+    if (foi) return; foi = 1;
+    var a = document.getElementById('abrindo'), m = document.getElementById('manut');
+    if (a) a.hidden = true;
+    if (m) m.hidden = false;
+    try { document.title = 'Black Bird · em manutenção'; } catch (e) {}
+  }
+  setTimeout(vai, 600);
+  try {
+    fetch('./loja/', { method: 'GET', cache: 'no-store' }).then(function(r){
+      if (r && (r.status === 404 || r.status === 403)) manut(); else vai();
+    }, vai);
+  } catch (e) { vai(); }
+})();
 </script>
 </body>
 </html>
